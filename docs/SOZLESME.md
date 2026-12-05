@@ -78,6 +78,7 @@ Beklenen plan (`plan_expected.json`, elle hesap `tests/test_contract_toy.py` ba�
 | S2-V01 | C→M | 08:05 | 08:30 | 12 | 6.287,58 | 6,48 | 6.300,54 |
 | Toplam | 2 araç, 9 koltuk (7 kesin + 2 tahmini) | | | 28 | 12.549,80 | 15,12 | 12.580,04 |
 
-Doğrulayıcının yakalaması gerekenler: N1 A→C→B→M tek araç → yalnız `INCOMPATIBLE_COMPANIES`;
+Doğrulayıcının yakalaması gerekenler: N1 A→C→B→M tek araçta (S1-V01) → yalnız şirket ihlalleri
+(`INCOMPATIBLE_COMPANIES`, `VEHICLE_COMPANY`), süre/pencere ihlali yok (A 43 ≤ 45, C 28 ≤ 37,5, B 20 ≤ 30);
 N2 B→A→M → `RIDE_TIME` (42 > 30); N3 C grubu planda yok ama `served_all=true` → `MISSING_DEMAND`+`UNSERVED_FLAG`;
 N4 S1-V01 varış 08:35 → `WINDOW`; 24 yolcu geçer, 25 → `CAPACITY`.
