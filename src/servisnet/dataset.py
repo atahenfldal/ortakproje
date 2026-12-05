@@ -9,6 +9,9 @@
   reservations.csv   employee_id, service_date, status, stop_id, updated_at
   p_hat.csv          (isteğe bağlı) employee_id, p_hat  -> yoksa history.csv'den tahmin
   history.csv        (sentetik) geçmiş günler; bkz. docs/VERI_SOZLUGU.md
+  day_truth.csv      (sentetik) servis gününün gerçekleşenleri — yalnız simülasyon, planlamaya GİRMEZ
+  employee_truth.csv (sentetik) üreticinin gizli çalışan özellikleri — planlamaya GİRMEZ
+  manifest.json      (sentetik) tohum, parametre özeti, dosya hash'leri
 """
 from __future__ import annotations
 

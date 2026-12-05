@@ -1,0 +1,267 @@
+# ServisNet — Yazılım Tasarım Tanımı (SDD)
+
+IEEE Std 1016-2009 görünüm yapısına göre. Bu belge **gerçekleştirilmiş** tasarımı anlatır: her bileşen için
+kaynak dosya ve onu doğrulayan test adı verilir. Gereksinim–test izlenebilirliği `docs/sdd/izlenebilirlik.md`
+dosyasındadır ve `python scripts/trace.py` ile pytest koşusundan yeniden üretilir.
+
+| Alan | Değer |
+|---|---|
+| Proje | IND 496 Grup 6 — ServisNet, bilgisayar mühendisliği kısmı (ara rapor maddeleri 6–9) |
+| Sürüm | sözleşme v0.1 (`contract.SCHEMA_VERSION`), paket 0.1.0 |
+| Kapsam dışı | gerçek mobil uygulama, gerçek GPS, ödeme, akşam dönüşleri (K-10), garaj boş gidişi (K-14) |
+| Kaynak belgeler | `docs/kaynak/ara_rapor.txt` (R), `docs/kaynak/sunum.txt` (S) |
+| Karar günlüğü | `docs/KARARLAR.md` (K-xx); veri sözleşmesi `docs/SOZLESME.md` |
+
+## 1. Giriş
+
+### 1.1 Amaç
+Maslak pilotunda iki şirketin (Ş1: 350 kayıtlı, Ş2: 520 kayıtlı çalışan; R 5 tablo) sabah servislerini,
+çalışanların bir gün önceki bildirimine ve geçmiş verisinden yapılan tahmine göre her gün yeniden planlayan
+sistemin tasarımı. Sistem internet bağlantısı ve API anahtarı olmadan, tek bilgisayarda kurulup çalışır.
+
+### 1.2 Kapsam
+Girdi: çalışan–durak eşlemesi, rezervasyon olayları, geçmiş biniş kaydı, durak–Maslak süre/mesafe matrisi,
+filo ve maliyet parametreleri. Çıktı: araç rotaları, çalışan başına durak/alış saati/tahmini varış, şirket
+göstergeleri, servis firmasına manifest, senaryo ve duyarlılık tabloları.
+
+### 1.3 Sistem bağlamı
+```
+ çalışan ekranı (Streamlit)        şirket paneli (Streamlit)        servis firması
+      │ bildirim (EVET/HAYIR)            ▲ doluluk, araç, TL, CO₂          ▲ manifest.csv
+      ▼                                 │                                  │
+ reservations.csv ──► talep kurucu ──► PlanningInput ──► çözücü ──► PlanOutput ──► doğrulayıcı
+                         ▲ p̂ (tahmin)                                   │            │
+ history.csv ──► tahmin ─┘                                              ▼            ▼
+                                                                runs/<veri>/<gün>/plan.json, validation.json
+ simülasyon (günün gerçekleşmesi) ──► history'ye ekleme ──► ertesi günün p̂'si (geri besleme)
+```
+Dış sistem bağlantısı yoktur. OSRM, İBB açık verisi ve harita karoları kullanılmaz (K-06, K-15, K-16);
+yerine etiketli yerel sentetik veri vardır.
+
+## 2. Kaynaklar
+- IEEE Std 1016-2009, *Software Design Descriptions*.
+- Ara rapor (R) bölüm 3, 4, 5.f, 5.h–i, 6, 7; ara sunum (S) slayt 20–30.
+- OR-Tools 9.x (`pywraplp`, SCIP arka ucu) belgeleri.
+
+## 3. Sözlük
+| Terim | Anlam |
+|---|---|
+| T | şirketin mesai başlangıcı (dk, 08:30 = 510) |
+| Pencere | varış aralığı: sabit [T−30, T], esnek30 [T−30, T+30], tam_esnek [T−60, T+60] (R 6.4) |
+| Grup | aynı durak + şirket + pencere sınıfındaki talep; `G-<durak>-<şirket>-<esneklik>` |
+| Parça (chunk) | kapasiteyi aşan grubun araç kapasitesine göre bölünmüş ziyareti |
+| p̂ | yanıt vermeyen çalışanın binme olasılığı tahmini (K-08) |
+| Kesim | planın bilgi kesimi, D−1 20:00 (K-07) |
+| Etkin kapasite | ⌊0,90 × koltuk⌋ (27→24, 45→40) |
+| dᵢ | durak i'den Maslak'a matris süresi (K-02) |
+
+## 4. Paydaşlar ve tasarım kaygıları
+| Paydaş | Kaygı | Karşılayan görünüm |
+|---|---|---|
+| Çalışan | durağım, alış saatim, varışım; binmeyeceğimi bildirmek | 5.6 arayüz, 5.7 etkileşim |
+| Şirket İK / yönetim | doluluk, araç sayısı, maliyet, CO₂ — aynı plandan | 5.6, 5.4 bilgi |
+| Servis firması | araç başına durak sırası ve kişi sayısı (kişisel veri olmadan) | 5.6 manifest |
+| Jüri / değerlendirici | sonuçların yeniden üretilebilmesi, iddiaların kanıtı, çözüm durumunun dürüst gösterimi | 5.9 algoritma, 6 gerekçe, 7 izlenebilirlik |
+| Geliştiriciler (A, B) | ortak sözleşme, bağımsız test, dosya sahipliği | 5.2 bileşim, 5.3 bağımlılık |
+| KVKK | ad ve adres yok; manifestte kimlik yok | 5.4 bilgi |
+
+## 5. Tasarım görünümleri
+
+### 5.1 Bağlam görünümü
+Bkz. 1.3. Tek kullanıcı rolü demoda "planlayıcı" ile çalışan/şirket ekranları aynı makinede çalışır.
+Zaman demoda SİMÜLASYON saatidir (kesimden 1 saat önce, `demo.demo_clock`).
+
+### 5.2 Bileşim görünümü
+| Bileşen | Dosya(lar) | Sorumluluk | Doğrulayan testler |
+|---|---|---|---|
+| Sözleşme | `src/servisnet/contract.py` | tüm veri modelleri, birimler, kurallar (kapasite, pencere, uyumluluk) | `test_contract_toy.py` |
+| Veri yükleme | `dataset.py` | veri klasörünü (CSV/JSON) okur | `test_demand_toy.py` |
+| Talep kurucu | `demand/build_input.py` | rezervasyon son durumu + p̂ → `PlanningInput` | `test_demand_toy.py` |
+| Coğrafya | `geo/matrix.py` | sentetik süre/mesafe matrisi, toplu taşıma süre tahmini | `test_generate.py` |
+| Sentetik veri | `data/generate.py`, `data/reference/*` | 870 çalışan × 66 iş günü, sabit seed | `test_generate.py` |
+| Tahmin | `forecast/` | M0 ve karşılaştırma yöntemleri, ileri tarihli değerlendirme | `test_forecast.py` |
+| Değerlendirici | `routing/evaluate.py` | ziyaret dizisinden çizelge, km, maliyet, plan nesnesi | `test_routing_toy.py` |
+| Tam sayım | `routing/exact_small.py` | ≤ 8 parçada kanıtlı optimum | `test_routing_toy.py` |
+| Clarke–Wright + yerel arama | `routing/cw.py`, `routing/local_search.py` | tam ölçek sezgisel | `test_routing_cw.py` |
+| MILP | `routing/milp.py` | R 6.4 modeli, OR-Tools SCIP, alt sınır ve gap | `test_routing_milp.py` |
+| Çözücü seçici | `routing/solve.py` | `auto`/`exact_small`/`cw`/`milp` | `test_routing_*.py` |
+| Doğrulayıcı | `validate/checker.py` | çözücüden bağımsız kısıt denetimi | `test_validator_cases.py` |
+| Günlük akış | `pipeline.py` | koşu klasörü, tek `plan.json` | `test_pipeline.py`, `test_integration_toy.py` |
+| Rapor | `report/manifest.py`, `report/metrics.py` | manifest, şirket göstergeleri | `test_pipeline.py` |
+| Simülasyon | `sim/position.py`, `sim/realize.py` | araç konumu, günün gerçekleşmesi, geri besleme | `test_pipeline.py` |
+| Demo durumu | `demo.py` | demo saati, rezervasyon değişikliği, çalışan görünümü | `test_pipeline.py`, `test_app.py` |
+| Arayüz | `app/Home.py`, `app/pages/1_Calisan.py`, `app/pages/2_Sirket_Paneli.py` | Streamlit ekranları | `test_app.py` |
+| Senaryolar | `scenarios/baseline_fixed.py`, `scenarios/run.py` | S0/S1/S2, λ, MILP–sezgisel deneyleri | `results/*.md` |
+| Komut satırı | `__main__.py` | `python -m servisnet …` | README komutları |
+
+### 5.3 Bağımlılık görünümü
+```
+contract ◄── dataset ◄── demand ◄── pipeline ◄── app
+   ▲            ▲                      │  ▲
+   │            └── geo ◄── data       │  └── demo, report, sim
+   ├── routing (evaluate ◄ exact_small, cw/local_search, milp ◄ solve)
+   ├── validate   (routing'i İMPORT ETMEZ — K-11, `test_independence`)
+   └── forecast ◄── pipeline, sim, scenarios
+```
+Kural: `validate/` yalnız `contract` ve standart kütüphaneyi kullanır; kısıtları sözleşme belgesinden
+bağımsız olarak yeniden hesaplar. Böylece çözücüdeki bir hata doğrulayıcıya taşınmaz.
+
+### 5.4 Bilgi görünümü
+Sözleşme ayrıntısı `docs/SOZLESME.md`'de, veri alanlarının GÖZLEM/SENTETİK/VARSAYIM etiketleri
+`docs/VERI_SOZLUGU.md`'dedir. Kalıcı dosyalar:
+
+| Dosya | İçerik | Üreten | Okuyan |
+|---|---|---|---|
+| `<veri>/config.json` | şirketler, araç tipleri, filo, parametreler, servis günü, kesim | üretici / elle | `dataset` |
+| `<veri>/employees.csv` | `employee_id, company_id, flex_class, shift_start_min` (ad/adres yok) | üretici | talep, simülasyon |
+| `<veri>/origins.csv` | çalışan başına aday duraklar, yürüme dk, varsayılan | üretici | talep |
+| `<veri>/stops.csv`, `matrix.json`/`travel.csv` | durak koordinatı (sentetik), süre/mesafe | `geo` | çözücüler, doğrulayıcı |
+| `<veri>/history.csv` | gün × çalışan: ofise geldi, bindi, ön bildirim, bildirim durağı | üretici, geri besleme | tahmin |
+| `<veri>/reservations.csv` | servis günü için bildirim olayları (zaman damgalı) | üretici, çalışan ekranı | talep |
+| `runs/<veri>/<gün>/planning_input.json` | o koşunun girdisi | `pipeline` | doğrulayıcı, ekranlar |
+| `runs/<veri>/<gün>/plan.json` | **tek** plan; ekranların hepsi bunu okur | `pipeline` | çalışan ekranı, panel, manifest |
+| `runs/<veri>/<gün>/validation.json` | doğrulayıcı raporu | `pipeline` | panel |
+| `runs/<veri>/<gün>/manifest.csv` | araç × durak sırası, alış, kişi sayısı (kimlik yok) | `report.manifest` | servis firması |
+
+Talep kuralı (K-07): her çalışanın kesimden önceki **son** durumu tek kovaya düşer — EVET → seçtiği durakta 1
+kesin koltuk; HAYIR → 0; yanıt yok → varsayılan durağında p̂. Bir çalışan iki kovada olamaz (sözleşme
+doğrulaması). Grup koltuğu = kesin + ⌈Σp̂⌉. Böylece kesin rezervasyon ile tahmin aynı kişiyi iki kez saymaz.
+
+### 5.5 Mantıksal görünüm (ana tipler)
+`PlanningInput` → çözücü → `PlanOutput{routes[Route{visits[Visit]}], assignments[Assignment], unserved[Unserved], totals}`.
+`Route` açıktır: ilk alıştan başlar, `M`'de biter; depoya dönüş satırı yoktur. Çözüm durumu `OPTIMAL` yalnız
+kanıt (tam sayım ya da MILP'in kapattığı alt sınır) varsa; sezgisel her zaman `FEASIBLE`.
+
+### 5.6 Arayüz görünümü
+**Komut satırı** (`python -m servisnet`): `demo-toy`, `generate`, `plan --data … --method …`,
+`experiment {forecast,scenarios,lambda,milp,all}`, `validate <girdi> <plan>`, `app`.
+
+**Çalışan ekranı** (`app/pages/1_Calisan.py`): çalışan kimliği seçilir (ad yok); yarın için
+bineceğim/binmeyeceğim/yanıt yok ve durak seçilir; "Kaydet ve planı yeniden çalıştır" rezervasyonu
+`reservations.csv`'ye ekler ve planı yeniden kurar. Plan satırı: durak, alış saati, Maslak'a varış (ETA),
+dayanak (KESİN rezervasyon / TAHMİNİ koltuk). Toplu taşıma süresi TAHMİN etiketlidir; araç konumu
+SİMÜLASYON etiketli kaydırıcıyla gösterilir.
+
+**Şirket paneli** (`app/pages/2_Sirket_Paneli.py`): şirket başına araç, koltuk, yolcu, doluluk, km, TL/gün,
+CO₂, kişi başı TL, karşılanamayan koltuk; doğrulayıcı sonucu; rota tablosu ve çizimi; manifest indirme;
+"Günü simüle et" (gerçekleşen biniş ve p̂ geri beslemesi); `results/scenarios.md` varsa senaryo tablosu.
+
+**Etiketler**: KESİN, TAHMİN, HESAPLANAN, SİMÜLASYON, SENTETİK — her ekranda renkli rozetle.
+
+### 5.7 Etkileşim görünümü (demo akışı)
+1. Çalışan E1-006 "binmeyeceğim" der → `demo.set_reservation` olayı demo saatinde (kesimden önce) ekler.
+2. `pipeline.run_day` → `build_planning_input` B durağının talebini düşürür → çözücü → doğrulayıcı → yeni `plan.json`.
+3. Çalışan ekranı yeni durak/alış/ETA'yı, panel yeni araç/km/TL/CO₂'yi **aynı** `plan.json`'dan okur.
+4. Panelde "Günü simüle et": kim bindi (EVET → biner, HAYIR → binmez, yanıtsız → sentetik gerçek ya da p̂ çekilişi),
+   araç başına binen/koltuk; gün geçmişe eklenir ve ertesi iş gününün p̂'si önce/sonra gösterilir.
+toy3 için bu akış `tests/test_pipeline.py::test_reservation_change_updates_plan` ve `tests/test_app.py` ile sınanır.
+
+### 5.8 Durum dinamiği
+Rezervasyon durumu: (yok) → EVET/HAYIR, kesime kadar istenen kadar değişebilir; kesimden sonraki olay o
+günün planına girmez (`test_demand_toy.py::test_cutoff_and_latest_status`). Plan durumu: koşu başına yeni
+`plan_id`; ekranlar her zaman koşu klasöründeki son planı okur.
+
+### 5.9 Algoritma görünümü
+
+#### 5.9.1 Talep kurucu (`demand/build_input.py`, K-07)
+1. Her çalışan için kesimden (D−1 20:00) önceki **son** rezervasyon olayı alınır; kesimden sonraki olay yok sayılır.
+2. EVET → seçilen duraktaki gruba kesin yolcu; HAYIR → `declined_ids`; olay yok → varsayılan durağındaki gruba p̂ ile.
+3. Grup = (durak, şirket, esneklik sınıfı); pencere sınıftan (R 6.4). `planned_seats = |kesin| + ⌈Σp̂⌉`.
+4. Sözleşme doğrulaması: bir çalışan en fazla bir kovada; `forecast_expected = Σp̂`.
+
+#### 5.9.2 Tahmin (`forecast/baseline.py`, K-08)
+M0: p̂ₑ = (kₑ + α·p_c) / (nₑ + α), α = 5. nₑ: çalışanın D'den önceki CEVAP_YOK günü sayısı, kₑ: bu günlerde bindiği gün
+sayısı, p_c: şirketin aynı orandaki ortalaması. Yalnız `date < D` satırları kullanılır (`test_forecast.py` sızıntı testi).
+Karşılaştırma yöntemleri: hafta günü (aynı hafta günü, M0'a çekilmiş) ve yalnız rezervasyon. İleri tarihli değerlendirme
+(`forecast/evaluate.py`): son 22 iş gününün her biri için yalnız o günden önceki geçmişle p̂, şirket ve durak×şirket
+düzeyinde MAE, açık ve boş planlı koltuk → `results/forecast_eval.md`. Yuvarlama kuralının etkisi `results/rounding_compare.md`.
+
+#### 5.9.3 Sentetik veri (`data/generate.py`)
+870 çalışan (Ş1 350, Ş2 520) × 66 iş günü, numpy PCG64 tohum 496; aynı tohum bayt bayt aynı dosyaları verir. Olaylar ayrıdır:
+ofise geldi ~ Bernoulli(p × gün çarpanı), servise bindi | geldi ~ Bernoulli(r_şirket), ön bildirim bildirim tipine göre.
+r_şirket günlük ortalama binen ≈ 184 / 260 olacak biçimde analitik seçilir (`results/calibration.md`). Konut ilçesi
+paylaşımı anketten (GÖZLEM), ilçe merkezleri ve durak konumları sentetik (YAKLAŞIK). Her alanın etiketi `docs/VERI_SOZLUGU.md`.
+
+#### 5.9.4 Süre/mesafe matrisi (`geo/matrix.py`, K-06)
+Yol km = haversine × 1,35; süre = km / 22 km/sa (+15 dk yaka değişirse). Ortalama doğrudan süre 40,8 dk, yürüme 5,5 dk;
+anketteki 56 dk kapıdan kapıya servis süresiyle uyumludur (K-18). Toplu taşıma süresi ayrıca kaba bir TAHMİNDİR.
+
+#### 5.9.5 Çizelge ve değerlendirme (`routing/evaluate.py`, K-02, K-03)
+Bir ziyaret dizisi için: varış A = min(araçtaki grupların pencere sonu) − emniyet payı; alışlar geriye doğru
+sᵢ = s_{i+1} − t(i, i+1) − bekleme. Bekleme hiçbir kısıtı gevşetmediğinden (pencere üst sınırı ve 1,5 kat kuralı varışın
+erken olmasını ister) bu beklemesiz çizelge, dizi uygunsa uygun bir çizelgedir. Denetimler: kapasite ⌊0,9×koltuk⌋, şirket
+uyumu, her grubun penceresi, sᵢ ≥ T − 90, A − sᵢ ≤ 1,5·dᵢ. Amaç: Σ (f_k + (c_km + λ·e_k)·km). `split_chunks`: grubun
+koltuğu en küçük uyumlu etkin kapasiteyi aşarsa grup parçalara bölünür (R 6.4 kısıt 1).
+
+#### 5.9.6 Tam sayım (`routing/exact_small.py`)
+≤ 8 parça: parçaların bütün bölümlemeleri × her bloğun bütün sıralamaları; her bloğun en düşük amaçlı uygun sırası, sonra
+kapsamlı araç ataması. Bütün alan tarandığı için sonuç kanıtlı optimumdur (`OPTIMAL`). Tek başına uygun olmayan parça
+`TEK_BASINA_UYGUN_ROTA_YOK` ile karşılanamayan listesine yazılır.
+
+#### 5.9.7 Clarke–Wright + yerel arama (`routing/cw.py`, `routing/local_search.py`, K-12, K-17)
+1. Her parça kendi açık rotası (parça → M). Tasarruf s(i, j) = f + c·(km(i→M) − km(i→j)); her iki yön aday; birleşim
+   `eval_sequence` ile denetlenir; heterojen filoda büyük rotaların büyük araçlara sığması korunur.
+2. Yerel arama: 2-opt, relocate, swap, rota boşaltma, 2-opt\*, çıkarma zinciri; kabul: (filo açığı, amaç) kesin azalma.
+3. Çok başlangıç: süre sınırına kadar karıştırılmış tasarruf sırasıyla 1–2 yeniden; en iyi (karşılanamayan koltuk, amaç).
+4. Araç ataması `assign_vehicles`; araç bulunamayan rota parçaları onarılır, kalanı `FILO_YETERSIZ`.
+Sonuç her zaman `FEASIBLE` (kanıt yok). Toy ve rastgele küçük örneklerde tam sayımla, 15–25 duraklı örneklerde MILP ile
+kıyaslanır (`test_routing_cw.py`, `results/milp_vs_heuristic.md`).
+
+#### 5.9.8 MILP (`routing/milp.py`, R 6.4)
+Değişkenler xᵢⱼₖ (parça→parça/M), yₖ, sᵢ (alış), Aₖ (varış). Amaç günlük TL. Kısıtlar R 6.4 numaralarıyla: her parça tam
+bir araç; kapasite; akış; araç sahibi ve şirket uyumu; zaman yayılımı (büyük M parça bazında sıkı); pencere; T−90;
+Aₖ − sᵢ ≤ 1,5·dᵢ. Simetri kırma ve optimumu değiştirmeyen geçerli kesmeler (2'li alt tur, klik, araç sayısı alt sınırı).
+OR-Tools `pywraplp` + SCIP, göreli gap toleransı 0, süre sınırı. Durum: süre içinde kapanırsa `OPTIMAL`, değilse
+`FEASIBLE` + alt sınır + gap; çözüm yoksa `NO_SOLUTION`. İsteğe bağlı CW sıcak başlangıç ipucu. Çözümden yalnız ziyaret
+sırası alınır; zaman ve maliyet `build_plan` ile yeniden hesaplanıp MILP amacıyla karşılaştırılır.
+
+#### 5.9.9 Doğrulayıcı (`validate/checker.py`, K-11)
+Girdi ve plan JSON'unu okur, `routing`'i import etmez. Her rota için matristen mesafe, maliyet, CO₂, amaç; her grup için
+pencere, T−90, araç içi süre (planın kendi alış/varış saatleriyle), kapasite, şirket ve araç sahibi uyumu, talep dengesi
+(planlanan = rotalardaki + karşılanamayan), atama tutarlılığı, toplamlar. 16 ihlal kodu (`docs/SOZLESME.md` §5).
+Bekleme içeren tutarlı çizelgeleri de kabul eder; yani çözücünün çizelge kuralına bağımlı değildir.
+
+#### 5.9.10 Sabit sistem tabanı ve senaryolar (`scenarios/`, K-13, K-19)
+S0: kayıtlı çalışanların varsayılan durakları Maslak etrafında açıya göre sıralanır, kayıtlı sayısı eşit 12 (Ş1) / 20 (Ş2)
+hatta bölünür, hat içinde en uzaktan en yakın komşuyla ilerlenir; Ş2'nin en kalabalık 4 hattı otobüs. Her gün aynı talep
+S0, S1 (rapor kuralları), S1 T−150 ve S2 karşılıklı izinli havuz (T−150, karşı-olgusal) ile taşınır; dinamik planlar
+doğrulanır; aylık filo = en yüksek günlük araç × aylık ücret. Tasarruf yalnız her gün tüm talebi karşılayan senaryoda.
+
+### 5.10 Kaynak görünümü
+- Bağımlılıklar: Python ≥ 3.11, numpy, pandas, pydantic 2, ortools (SCIP içinde), streamlit; geliştirme için pytest.
+  Lisanslı çözücü yok (Gurobi kullanılmaz, K-12). İnternet, API anahtarı ve harita karosu gerekmez.
+- Süreler (bu repodaki ölçümler; makineye göre değişir): toy3 tam sayım < 1 sn; sentetik tam gün (≈ 360 grup) CW+LS
+  temel geçiş ≈ 4 sn, çok başlangıçla süre sınırına kadar; MILP 15–25 durak süreleri `results/milp_vs_heuristic.md`.
+- Bellek: tam sentetik gün için matris 121 × 121; tüm deneyler dizüstü bilgisayarda çalışır.
+
+## 6. Tasarım gerekçesi
+Kararların tamamı, dayanağı ve durumu (KARAR / VARSAYIM / EM-GİRDİ) `docs/KARARLAR.md`'dedir. Öne çıkanlar:
+
+| Karar | Neden | Vazgeçilen seçenek |
+|---|---|---|
+| Tek plan dosyası, ekranlar yalnız okur (K-16) | çalışan ekranı ile panel aynı sayıları göstermek zorunda | ekran başına ayrı hesap |
+| Doğrulayıcı çözücüden bağımsız (K-11) | çözücü hatası doğrulayıcıya taşınmasın; jüriye kanıt | çözücünün kendi uygunluk denetimi |
+| Beklemesiz çizelge (K-03) | dizi verildiğinde çizelge tek ve kapalı biçimde hesaplanır; MILP ile aynı uygun küme | çizelgeyi de optimize etmek |
+| Tam sayım + MILP + CW (K-12) | küçükte kanıt, gerçek ölçekte hız; durum etiketi dürüst | yalnız sezgisel ya da yalnız MILP |
+| OR-Tools SCIP (K-12) | jüri makinesinde lisans gerektirmez | Gurobi (rapor 6.8) |
+| Grup başına yukarı yuvarlama (K-07, K-20) | yanıt vermeyen her olası yolcunun durağı ziyaret edilir | toplam düzeyde yuvarlama (durak atlanır) |
+| Yerel sentetik matris (K-06) | internetsiz demo; anket ortalamasıyla uyumlu | OSRM (rapor 6.8) — bağlantı ve veri gerekir |
+| Yalnız sabah (K-10) | rapor modeli sabah varışlıdır | akşam dönüşleri; aylık filo iddiası bu yüzden sınırlı |
+
+**dᵢ tanımı notu (K-02):** R 6.4 kısıt 5 ve sunum s.27 "doğrudan süre" için duraktan Maslak'a süreyi kullanır; sunum s.4
+"evinden", R 1.5 "bulunduğu noktadan" der. Uygulama durak→Maslak matris süresini kullanır; yürüme süresi araç içi süreye
+katılmaz, ayrı sınırlanır (≤ 10 dk).
+
+## 7. İzlenebilirlik
+Gereksinimler `docs/sdd/gereksinimler.csv` (kaynakça R/S bölüm numarasıyla), doğrulama tablosu `docs/sdd/izlenebilirlik.md`.
+Tablo `python scripts/trace.py` ile pytest koşusundan üretilir; her satırın sonucu (GEÇTİ / KALDI / ATLANDI / YOK) o koşudan
+gelir. Deney kanıtı olan gereksinimler `results/*.md` dosyasına bağlanır; bu dosyalar `python -m servisnet experiment …`
+ile yeniden üretilir ve başlıklarında komut, tohum ve kod sürümü (git kısa karması) yazar.
+
+## 8. Bilinen sınırlar
+- Coğrafya, süreler ve talep sentetiktir; sonuçlar yöntemi gösterir, gerçek tasarruf iddiası değildir.
+- Rapor kuralı T−90 ile bazı uzak duraklar doğrudan servisle karşılanamaz (K-18); EM kararı gerekir.
+- Akşam dönüşleri (Ş2 17:45 / 19:00), garaj boş gidişi, gerçek trafik, gerçek GPS modellenmedi.
+- Km bedeli ile aylık ücretin birlikte kullanılması çift sayım riski taşır (K-04, EM onayı bekleniyor).
+- Tabu arama ve ALNS uygulanmadı (K-12); sezgisel kalite kanıtı MILP/tam sayım kıyasıyla sınırlı örneklerdedir.
+

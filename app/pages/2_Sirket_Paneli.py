@@ -36,8 +36,18 @@ for row in k.itertuples():
     c[6].metric("Karşılanamayan", row.karsilanamayan)
 st.caption("Maliyet günlüktür: araç sabit bedeli (aylık ücret / 22) + km × km bedeli (K-04). "
            "Aylık filo maliyeti ayrı tabloda (senaryolar) raporlanır; ikisi toplanmaz.")
+REASONS = {
+    "TEK_BASINA_UYGUN_ROTA_YOK": "durak tek başına bile kurallara uyan rota bulamıyor (ör. doğrudan süre > pencerenin izin verdiği; T−90 kuralı)",
+    "FILO_YETERSIZ": "şirketin araç sayısı ya da kapasitesi yetmiyor",
+    "ATANMADI": "çözücü bu talebe araç atamadı",
+}
 if plan.unserved:
-    st.warning(f"Karşılanamayan talep: {[(u.group_id, u.seats, u.reason) for u in plan.unserved]}")
+    groups = {g.group_id: g for g in inp.demand_groups}
+    st.warning(f"Karşılanamayan talep: {sum(u.seats for u in plan.unserved)} koltuk. Plan bunları gizlemez; "
+               "bu koltuklar maliyet karşılaştırmasında tasarruf sayılmaz.")
+    st.dataframe(pd.DataFrame([{"grup": u.group_id, "şirket": groups[u.group_id].company_id, "durak": groups[u.group_id].stop_id,
+                                "koltuk": u.seats, "gerekçe": u.reason, "açıklama": REASONS.get(u.reason, "")}
+                               for u in plan.unserved]), width="stretch", hide_index=True)
 if validation:
     if validation["ok"]:
         st.success("Bağımsız doğrulayıcı: 0 ihlal")

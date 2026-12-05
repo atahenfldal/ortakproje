@@ -102,10 +102,10 @@ def feedback_p_hat(ds: Dataset, outcome: DayOutcome) -> Optional[tuple[date, dic
     """Gerçekleşen günü geçmişe ekle; ertesi iş günü için (önce, sonra) p̂ döndür. Geçmiş yoksa None."""
     if ds.history is None:
         return None
-    from servisnet.forecast.baseline import p_hat_m0
+    from servisnet.forecast.baseline import append_realized, p_hat_m0
 
     nxt = next_business_day(ds.service_date)
     before = p_hat_m0(ds.history, nxt, ds.employees)
-    hist2 = pd.concat([ds.history, outcome.history_rows.astype({"weekday": int})], ignore_index=True)
+    hist2 = append_realized(ds.history, outcome.history_rows)  # aynı gün iki kez eklenirse çift sayım yok
     after = p_hat_m0(hist2, nxt, ds.employees)
     return nxt, before, after

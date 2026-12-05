@@ -27,9 +27,9 @@ from servisnet.routing.solve import solve
 from servisnet.scenarios.baseline_fixed import build_fixed_lines, evaluate_fixed
 
 RESULTS = REPO / "results"
-MONTHLY_NOW = {"S1": 1_440_000, "S2": 2_660_000}          # rapor 5.f tablo
-FLEET_NOW = {"S1": 12, "S2": 20}
-FLEET_REF = {"S1": 10, "S2": 14}                          # fizibilite tahmini (rapor 5.f)
+MONTHLY_NOW = {"S1": 1_440_000, "S2": 2_660_000, "TOPLAM": 4_100_000}          # rapor 5.f tablo
+FLEET_NOW = {"S1": 12, "S2": 20, "TOPLAM": 32}
+FLEET_REF = {"S1": 10, "S2": 14, "TOPLAM": 24}                          # fizibilite tahmini (rapor 5.f)
 
 
 def _git_rev() -> str:
@@ -94,8 +94,8 @@ def _validate(inp, plan) -> int:
     return len(validate_plan(inp, plan).violations)
 
 
-def _shortfall(ds: Dataset, inp: PlanningInput, plan, realized: pd.DataFrame) -> int:
-    """Gerçekleşen biniş − plandaki koltuk (grup bazında, pozitif kısım): tahmin hatasının plana etkisi."""
+def _shortfall(ds: Dataset, inp: PlanningInput, plan, realized: pd.DataFrame) -> dict[str, int]:
+    """Şirket başına: gerçekleşen biniş − plandaki koltuk (grup bazında, pozitif kısım) — tahmin hatasının plana etkisi."""
     flex = ds.employees.set_index("employee_id")["flex_class"]
     served: dict[tuple, int] = {}
     groups = {g.group_id: g for g in inp.demand_groups}
@@ -105,7 +105,10 @@ def _shortfall(ds: Dataset, inp: PlanningInput, plan, realized: pd.DataFrame) ->
             k = (g.stop_id, g.company_id, g.flex_class)
             served[k] = served.get(k, 0) + v.seats
     real = realized.assign(flex=realized["employee_id"].map(flex)).groupby(["origin_stop_id", "company_id", "flex"]).size()
-    return int(sum(max(0, int(n) - served.get(k, 0)) for k, n in real.items()))
+    out: dict[str, int] = {}
+    for k, n in real.items():
+        out[k[1]] = out.get(k[1], 0) + max(0, int(n) - served.get(k, 0))
+    return out
 
 
 def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0) -> pd.DataFrame:
@@ -118,6 +121,11 @@ def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0) 
         for cid, m in f.items():
             rows.append({"gun": d.isoformat(), "senaryo": "S0_sabit_hat", "sirket": cid, **m, "ihlal": None,
                          "acikta_kalan": None, "cozum_sn": 0.0, "durum": "SABIT"})
+        tot = {k: sum(m[k] for m in f.values()) for k in ("arac", "koltuk", "yolcu", "km", "maliyet_tl", "co2_kg", "amac_tl",
+                                                           "koltuk_asimi", "yuzde90_asan_hat", "karsilanamayan", "t90_oncesi_hat")}
+        rows.append({"gun": d.isoformat(), "senaryo": "S0_sabit_hat", "sirket": "TOPLAM", **tot,
+                     "doluluk": tot["yolcu"] / tot["koltuk"], "max_sure_orani": max(m["max_sure_orani"] for m in f.values()),
+                     "sure_orani_1_5_asan_durak_payi": None, "ihlal": None, "acikta_kalan": None, "cozum_sn": 0.0, "durum": "SABIT"})
         for scen, sinp in (("S1_sirket_ici", inp), ("S1_sirket_ici_T150", relaxed(inp)),
                            ("S2_izinli_havuz_KARSI_OLGUSAL_T150", pooled(relaxed(inp)))):
             t0 = time.perf_counter()
@@ -137,8 +145,18 @@ def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0) 
                              "koltuk_asimi": 0, "yuzde90_asan_hat": 0,
                              "max_sure_orani": float(mine["en_buyuk_sure_orani"].max()) if len(mine) else 0.0,
                              "sure_orani_1_5_asan_durak_payi": 0.0, "karsilanamayan": int(kk["karsilanamayan"]),
-                             "ihlal": nviol, "acikta_kalan": short, "cozum_sn": round(dt, 2), "durum": plan.solver_status,
+                             "ihlal": nviol, "acikta_kalan": short.get(c.company_id, 0), "cozum_sn": round(dt, 2), "durum": plan.solver_status,
                              "arac_tipleri": ",".join(sorted(r.type_id for r in plan.routes if c.company_id in r.company_ids))})
+            t = plan.totals
+            seats_tot = sum(next(x.seats for x in sinp.vehicle_types if x.type_id == r.type_id) for r in plan.routes)
+            pax = sum(v.seats for r in plan.routes for v in r.visits)
+            rows.append({"gun": d.isoformat(), "senaryo": scen, "sirket": "TOPLAM", "arac": t.vehicles, "koltuk": seats_tot,
+                         "yolcu": pax, "doluluk": pax / seats_tot if seats_tot else 0.0, "km": t.distance_km,
+                         "maliyet_tl": t.cost_tl, "co2_kg": t.co2_kg, "amac_tl": t.objective_tl, "koltuk_asimi": 0,
+                         "yuzde90_asan_hat": 0, "max_sure_orani": float(rt["en_buyuk_sure_orani"].max()) if len(rt) else 0.0,
+                         "sure_orani_1_5_asan_durak_payi": 0.0, "karsilanamayan": sum(u.seats for u in plan.unserved),
+                         "ihlal": nviol, "acikta_kalan": sum(short.values()), "cozum_sn": round(dt, 2), "durum": plan.solver_status,
+                         "arac_tipleri": ",".join(sorted(r.type_id for r in plan.routes))})
         print(d, "tamam", flush=True)
     df = pd.DataFrame(rows)
     RESULTS.mkdir(exist_ok=True)
@@ -173,7 +191,7 @@ SCEN_LABEL = {
 
 
 def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str) -> None:
-    names = {"S1": "Ş1", "S2": "Ş2"}
+    names = {"S1": "Ş1", "S2": "Ş2", "TOPLAM": "**İki şirket**"}
     scens = list(SCEN_LABEL)
     out = [_header("Senaryo karşılaştırması (yalnız sabah)", "python -m servisnet experiment scenarios")]
     out.append(f"Değerlendirme: son {n_days} iş günü ({df.gun.min()} – {df.gun.max()}). Her gün dört senaryo **aynı** talebi taşır "
@@ -182,7 +200,7 @@ def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str)
     out.append("| Şirket | Senaryo | Ort. araç/gün | En çok araç | Ort. planlı yolcu | Ort. doluluk | Ort. km/gün | "
                "Ort. maliyet TL/gün | Ort. CO₂ kg/gün | En büyük süre oranı | Karşılanamayan koltuk (toplam) | Doğrulayıcı ihlali | Açıkta kalan (gerçekleşen > plan) |")
     out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
-    for cid in ("S1", "S2"):
+    for cid in ("S1", "S2", "TOPLAM"):
         for s in scens:
             x = df[(df.sirket == cid) & (df.senaryo == s)]
             if x.empty:
@@ -192,7 +210,9 @@ def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str)
             out.append(f"| {names[cid]} | {SCEN_LABEL[s]} | {x.arac.mean():.1f} | {int(x.arac.max())} | {x.yolcu.mean():.1f} | {x.doluluk.mean():.0%} | "
                        f"{x.km.mean():.0f} | {x.maliyet_tl.mean():,.0f} | {x.co2_kg.mean():.0f} | {x.max_sure_orani.max():.2f} | "
                        f"{int(x.karsilanamayan.sum())} | {viol} | {short} |")
-    s0 = df[df.senaryo == "S0_sabit_hat"]
+    out.append("\nHavuz satırlarında şirket sütunları o şirketin yolcusunu taşıyan araç sayısıdır (paylaşılan araç iki şirkette de sayılır); "
+               "maliyet ve CO₂ yolcu payına göre bölünür. Toplam araç 'İki şirket' satırındadır.\n")
+    s0 = df[(df.senaryo == "S0_sabit_hat") & (df.sirket != "TOPLAM")]
     out.append("\nS0 notu: sabit hatlarda 1,5 kat kuralı yoktur; 1,5'i aşan durak payı ortalama "
                f"{s0.sure_orani_1_5_asan_durak_payi.mean():.0%}, ilk alışı T−90'dan önce olan hat sayısı ortalama "
                f"{s0.t90_oncesi_hat.mean():.1f}; %90 konfor sınırını aşan hat ortalama {s0.yuzde90_asan_hat.mean():.1f}, "
@@ -203,19 +223,22 @@ def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str)
                "**Tasarruf yalnız her gün bütün talebi karşılayan senaryo için** hesaplanır; yolcu düşürerek elde edilen azalma tasarruf sayılmaz.\n")
     out.append("| Şirket | Senaryo | Bugünkü filo (rapor) | Fizibilite tahmini (rapor 5.f) | Gereken araç | Aylık filo TL | Bugünkü aylık TL (rapor) | Fark | Not |")
     out.append("|---|---|---|---|---|---|---|---|---|")
-    for cid in ("S1", "S2"):
+    for cid in ("S1", "S2", "TOPLAM"):
         for s in scens[1:]:
             x = df[(df.sirket == cid) & (df.senaryo == s)]
             if x.empty:
                 continue
             n, m = _monthly_fleet(ds, df, s, cid)
             all_served = int(x.karsilanamayan.sum()) == 0 and int(x.ihlal.sum()) == 0
+            if cid == "TOPLAM" and not s.startswith("S2"):
+                continue
             if all_served and s.startswith("S1"):
                 diff = f"{(m - MONTHLY_NOW[cid]) / MONTHLY_NOW[cid]:+.1%}"
                 note = "her gün tüm talep karşılandı"
             elif s.startswith("S2"):
                 diff = "—"
-                note = "havuz: maliyet yolcu payıyla bölünür; aylık ücret bölüşümü sözleşme konusu (EM)"
+                note = ("toplam havuz filosu; bugünkü iki filo 32 araç" if cid == "TOPLAM" else
+                        "paylaşılan araç her iki şirkette sayılır; aylık ücret bölüşümü sözleşme konusu (EM)")
             else:
                 diff = "hesaplanmadı"
                 note = f"{int(x.karsilanamayan.sum())} koltuk karşılanamadı"
@@ -240,14 +263,14 @@ def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str)
     (RESULTS / "scenarios.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
-def lambda_sensitivity(n_days: int = 3, grid=(0, 1, 2, 5, 10, 50), method: str = "cw") -> pd.DataFrame:
+def lambda_sensitivity(n_days: int = 3, grid=(0, 1, 2, 5, 10, 50), method: str = "cw", time_limit_s: float = 20.0) -> pd.DataFrame:
     ds = load_dataset(dataset_dir("sentetik"))
     rows = []
     for d in eval_dates(ds, n_days):
         inp, _ = day_input(ds, d)
         for lam in grid:
             li = inp.model_copy(update={"params": inp.params.model_copy(update={"lambda_tl_per_kg_co2": float(lam)})})
-            plan = solve(li, method)
+            plan = solve(li, method, time_limit_s=time_limit_s)
             t = plan.totals
             rows.append({"gun": d.isoformat(), "lambda_tl_kg": lam, "arac": t.vehicles, "km": t.distance_km,
                          "maliyet_tl": t.cost_tl, "co2_kg": t.co2_kg, "emisyon_bedeli_tl": t.emission_cost_tl,
@@ -286,7 +309,7 @@ def restrict(inp: PlanningInput, stop_ids: list[str], company: str) -> PlanningI
     return PlanningInput.model_validate(d)
 
 
-def milp_vs_heuristic(sizes=(15, 20, 25), seeds=(1, 2), time_limit_s: float = 120.0) -> pd.DataFrame:
+def milp_vs_heuristic(sizes=(15, 20, 25), seeds=(1, 2), time_limit_s: float = 60.0) -> pd.DataFrame:
     ds = load_dataset(dataset_dir("sentetik"))
     d = eval_dates(ds, 1)[0]
     inp, _ = day_input(ds, d)

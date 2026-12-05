@@ -91,7 +91,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "app":
         from servisnet.pipeline import REPO
 
-        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(REPO / "app" / "Home.py")])
+        # internetsiz demo: kullanım istatistiği gönderimi kapalı (ayrıca .streamlit/config.toml)
+        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(REPO / "app" / "Home.py"),
+                                "--browser.gatherUsageStats", "false"], cwd=REPO)
     return 2
 
 

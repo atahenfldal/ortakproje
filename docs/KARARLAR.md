@@ -21,3 +21,12 @@ R = ara rapor (docs/kaynak/ara_rapor.txt), S = ara sunum slaytı.
 | K-14 | Garaj boş gidişi | R 6.4 kısıt 3 "ayrıca eklenir" diyor ama garaj konumu yok → hesaplanmıyor, raporda kapsam dışı yazılır | R 6.4 | EM-GİRDİ |
 | K-15 | Gün etkisi | İBB M2 istasyon verisi [34] repoda yok → `data/reference/day_multipliers.csv` VARSAYIM deseni (Pzt 0,92, Sa 1,06, Ça 1,06, Pe 1,04, Cu 0,92; ort. 1). Gerçek veri gelirse aynı dosya değiştirilir | R 7.3 adım 3, R 5 tablo (Ş1 "Pzt-Cuma yarı boş"), [3] | VARSAYIM |
 | K-16 | Arayüz | Tek Python paketi + Streamlit (iki sayfa, aynı `plan.json`); harita karosu yok (internet gerektirir) | Kullanıcı şartı: internetsiz demo | KARAR |
+
+## Entegrasyonda eklenen kararlar (koordinatör)
+
+| Kod | Konu | Karar | Dayanak | Durum |
+|---|---|---|---|---|
+| K-17 | Sezgisel ayrıntısı | CW + yerel arama operatörleri: 2-opt, relocate, swap, rota boşaltma, 2-opt\* (rotalar arası kuyruk değişimi), çıkarma zinciri. Ardından süre sınırına kadar çok başlangıç (tasarruf sırası ±%15 karıştırılmış, μ ∈ {0,6 … 1,4}); en iyi (karşılanamayan koltuk, amaç) tutulur | `results/milp_vs_heuristic.md`; MILP kıyasında tek başlangıçla 25 duraklı örnekte %16,5 fark vardı, çok başlangıçla kapandı | KARAR |
+| K-18 | Uzak durak – T−90 çatışması | K-06 ile bazı Anadolu yakası duraklarının (Kartal, Sancaktepe, Maltepe; sentetik) doğrudan süresi pencerenin izin verdiğini aşar → tek başına bile uygun rota yok, `TEK_BASINA_UYGUN_ROTA_YOK` ile görünür. K-06 değiştirilmedi: ortalama doğrudan süre 40,8 dk + yürüme 5,5 dk, anketteki 56 dk kapıdan kapıya ortalamasıyla uyumlu (R 5.c) | `python -m servisnet plan --data sentetik`, `docs/VERI_SOZLUGU.md` | KARAR; kuralın uzak ilçelerde nasıl uygulanacağı **EM-GİRDİ** |
+| K-19 | Senaryo varyantı T−150 | Karşılaştırma tüm talebi taşıyabilsin diye ek varyant: yalnız ilk alış sınırı T−150 (1,5 kat ve pencereler aynı). Rapor kurallı satır ayrıca gösterilir; tasarruf yalnız her gün tüm talebi karşılayan satırda | Kullanıcı şartı: yolcu düşürerek tasarruf sayma | VARSAYIM |
+| K-20 | Yuvarlamanın etkisi (K-07) | Grup başına ⌈Σp̂⌉ son 22 günde günde 126,7 boş planlı koltuk, 7,7 açık koltuk verir; en yakın tam sayıya yuvarlama 16,6 boş, 45,5 açık. Temkinli kural tutuldu (rapor R4: "yedek kapasite") | `results/rounding_compare.md` (`python scripts/rounding_compare.py`), `results/forecast_eval.md` | KARAR; servis düzeyi hedefi **EM-GİRDİ** |

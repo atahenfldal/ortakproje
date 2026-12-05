@@ -1,15 +1,75 @@
 # ServisNet (IND 496 Grup 6 — BM kısmı)
 
-Kurumsal servis için talep tahmini ve dinamik sabah rota planlaması. Plan: `docs/PLAN.md`, kararlar: `docs/KARARLAR.md`,
-veri sözleşmesi: `docs/SOZLESME.md`.
+Kurumsal servis için talep tahmini ve dinamik sabah rota planlaması (Maslak pilotu). İnternet bağlantısı ve API
+anahtarı gerektirmez. Belgeler: plan `docs/PLAN.md`, kararlar `docs/KARARLAR.md`, veri sözleşmesi `docs/SOZLESME.md`,
+veri sözlüğü `docs/VERI_SOZLUGU.md`, tasarım `docs/sdd/SDD.md`, izlenebilirlik `docs/sdd/izlenebilirlik.md`,
+demo senaryosu `docs/DEMO.md`.
 
-## Kurulum (Windows PowerShell, repo kökünden)
+Bütün komutlar Windows PowerShell'de, repo kökünden. Türkçe karakterli konsol çıktısı için önce:
+```
+$env:PYTHONIOENCODING="utf-8"
+```
+
+## 1. Temiz kurulum
+Python 3.11 veya üstü gerekir.
 ```
 python -m venv .venv
 .venv\Scripts\python -m pip install -e ".[dev]"
 ```
+Kurulum yalnız PyPI paketlerini indirir (numpy, pandas, pydantic, ortools, streamlit, pytest). Kurulumdan sonra hiçbir
+komut internete çıkmaz.
 
-## Test
+## 2. Test
 ```
 .venv\Scripts\python -m pytest -q
+```
+Gereksinim–test tablosunu pytest koşusundan yeniden üretmek için:
+```
+.venv\Scripts\python scripts/trace.py
+```
+
+## 3. Küçük uçtan uca örnek (toy3, elle doğrulanabilir)
+```
+.venv\Scripts\python -m servisnet demo-toy
+```
+Beklenen: 2 araç, 28 km, 12.549,80 TL/gün, doğrulayıcı 0 ihlal, durum OPTIMAL (tam sayım). Elle hesap: `docs/SOZLESME.md` §6.
+
+## 4. Sentetik veri ve tam ölçek plan
+```
+.venv\Scripts\python -m servisnet generate --seed 496
+.venv\Scripts\python -m servisnet plan --data sentetik --method cw
+```
+`generate` aynı tohumla bayt bayt aynı dosyaları `data/synthetic/` altına yazar (`plan` veri yoksa kendisi üretir).
+Plan `runs/synthetic/<gün>/` altına yazılır: `plan.json`, `validation.json`, `manifest.csv`.
+Bir planı ayrıca doğrulamak için: `.venv\Scripts\python -m servisnet validate <planning_input.json> <plan.json>`.
+
+## 5. Deneyler (her sonuç tablosu tek komut)
+| Tablo | Komut | Süre (yaklaşık) |
+|---|---|---|
+| `results/calibration.md` | `.venv\Scripts\python -m servisnet.data.generate --seed 496 --out data/synthetic` | < 1 sn |
+| `results/forecast_eval.md` | `.venv\Scripts\python -m servisnet experiment forecast` | ~5 sn |
+| `results/rounding_compare.md` | `.venv\Scripts\python scripts/rounding_compare.py` | ~5 sn |
+| `results/scenarios.md` | `.venv\Scripts\python -m servisnet experiment scenarios --days 10` | ~10 dk |
+| `results/lambda_sensitivity.md` | `.venv\Scripts\python -m servisnet experiment lambda` | ~6 dk |
+| `results/milp_vs_heuristic.md` | `.venv\Scripts\python -m servisnet experiment milp` | ~5–12 dk |
+
+Her tablonun başında komut, tohum ve kod sürümü (git kısa karması) yazar. Sentetik veri, süreler ve maliyet parametreleri
+VARSAYIM içerir (`docs/KARARLAR.md`); tablolar gerçek tasarruf iddiası değildir.
+
+## 6. Demo
+```
+.venv\Scripts\python -m servisnet app
+```
+Tarayıcıda `http://localhost:8501` açılır (yerel sunucu; internet gerekmez). Sol menüden veri (`toy3` / `sentetik`) seçilir.
+Adım adım jüri senaryosu: `docs/DEMO.md`.
+
+## Klasörler
+```
+src/servisnet/   contract (sözleşme), dataset, demand, forecast, data, geo, routing, validate, pipeline, report, sim, scenarios
+app/             Streamlit: Home, 1_Calisan, 2_Sirket_Paneli
+examples/toy3/   elle doğrulanabilir 3 duraklı örnek
+tests/           pytest
+results/         deney tabloları (komutla yeniden üretilir)
+scripts/         izlenebilirlik ve yuvarlama karşılaştırması
+docs/            plan, kararlar, sözleşme, veri sözlüğü, SDD, demo, kaynak metinler
 ```
