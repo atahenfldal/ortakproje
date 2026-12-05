@@ -69,12 +69,21 @@ def day_input(ds: Dataset, d: date, scenario: str = "S1_sirket_ici") -> tuple[Pl
     return inp, realized
 
 
+RELAXED_OFFSET_MIN = 150.0   # VARSAYIM: yalnız ilk alış sınırı gevşetilir (rapor T−90); 1,5×d ve pencereler aynı
+
+
+def relaxed(inp: PlanningInput) -> PlanningInput:
+    """Uzak durakların (doğrudan süre > pencerenin izin verdiği) taşınabilmesi için ilk alış ≥ T−150."""
+    return inp.model_copy(update={"params": inp.params.model_copy(update={"earliest_pickup_offset_min": RELAXED_OFFSET_MIN}),
+                                  "scenario": f"{inp.scenario}_T150"})
+
+
 def pooled(inp: PlanningInput) -> PlanningInput:
     d = inp.model_dump(mode="json")
     ids = [c["company_id"] for c in d["companies"]]
     for c in d["companies"]:
         c["pool_partners"] = [x for x in ids if x != c["company_id"]]
-    d["scenario"] = "S2_izinli_havuz_KARSI_OLGUSAL"
+    d["scenario"] = "S2_izinli_havuz_KARSI_OLGUSAL" + ("_T150" if d["params"]["earliest_pickup_offset_min"] > 90 else "")
     d["notes"] = d.get("notes", []) + ["KARŞI-OLGUSAL: Ş2 gerçekte paylaşıma kapalıdır (rapor 5 tablo, form s.17)."]
     return PlanningInput.model_validate(d)
 
@@ -99,7 +108,7 @@ def _shortfall(ds: Dataset, inp: PlanningInput, plan, realized: pd.DataFrame) ->
     return int(sum(max(0, int(n) - served.get(k, 0)) for k, n in real.items()))
 
 
-def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 60.0) -> pd.DataFrame:
+def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0) -> pd.DataFrame:
     ds = load_dataset(dataset_dir("sentetik"))
     lines = build_fixed_lines(ds)
     rows = []
@@ -109,7 +118,8 @@ def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 60.0) 
         for cid, m in f.items():
             rows.append({"gun": d.isoformat(), "senaryo": "S0_sabit_hat", "sirket": cid, **m, "ihlal": None,
                          "acikta_kalan": None, "cozum_sn": 0.0, "durum": "SABIT"})
-        for scen, sinp in (("S1_sirket_ici", inp), ("S2_izinli_havuz_KARSI_OLGUSAL", pooled(inp))):
+        for scen, sinp in (("S1_sirket_ici", inp), ("S1_sirket_ici_T150", relaxed(inp)),
+                           ("S2_izinli_havuz_KARSI_OLGUSAL_T150", pooled(relaxed(inp)))):
             t0 = time.perf_counter()
             plan = solve(sinp, method, time_limit_s=time_limit_s)
             dt = time.perf_counter() - t0
@@ -154,16 +164,24 @@ def _monthly_fleet(ds: Dataset, df: pd.DataFrame, scen: str, cid: str) -> tuple[
     return int(sub["arac"].max()), sum(n * fee[t] for t, n in peak.items())
 
 
+SCEN_LABEL = {
+    "S0_sabit_hat": "S0 sabit hat (bugünkü sistemin kurgusu)",
+    "S1_sirket_ici": "S1 şirket içi dinamik — rapor kuralları (T−90)",
+    "S1_sirket_ici_T150": "S1 şirket içi dinamik — ilk alış T−150 (VARSAYIM)",
+    "S2_izinli_havuz_KARSI_OLGUSAL_T150": "S2 izinli havuz, KARŞI-OLGUSAL — ilk alış T−150",
+}
+
+
 def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str) -> None:
     names = {"S1": "Ş1", "S2": "Ş2"}
+    scens = list(SCEN_LABEL)
     out = [_header("Senaryo karşılaştırması (yalnız sabah)", "python -m servisnet experiment scenarios")]
-    out.append(f"Değerlendirme: son {n_days} iş günü ({df.gun.min()} – {df.gun.max()}), aynı günlük talep "
-               "(kesin rezervasyon + yanıtsızlar için tahmini koltuk) üç senaryoda. Dinamik planlar `" + method +
-               "` (Clarke–Wright + yerel arama, kanıtsız → FEASIBLE) ile çözüldü ve bağımsız doğrulayıcıdan geçti.\n")
-    out.append("| Şirket | Senaryo | Ort. araç/gün | En çok araç (filo ihtiyacı) | Ort. yolcu | Ort. doluluk | Ort. km/gün | "
-               "Ort. maliyet TL/gün | Ort. CO₂ kg/gün | En büyük süre oranı | Karşılanamayan | Doğrulayıcı ihlali | Açıkta kalan (gerçekleşen>plan) |")
+    out.append(f"Değerlendirme: son {n_days} iş günü ({df.gun.min()} – {df.gun.max()}). Her gün dört senaryo **aynı** talebi taşır "
+               "(kesin rezervasyon + yanıtsızlar için ⌈Σp̂⌉ tahmini koltuk, K-07). Dinamik planlar `" + method +
+               "` (Clarke–Wright + yerel arama + çok başlangıç; kanıt yok → FEASIBLE) ile çözüldü; her plan bağımsız doğrulayıcıdan geçti.\n")
+    out.append("| Şirket | Senaryo | Ort. araç/gün | En çok araç | Ort. planlı yolcu | Ort. doluluk | Ort. km/gün | "
+               "Ort. maliyet TL/gün | Ort. CO₂ kg/gün | En büyük süre oranı | Karşılanamayan koltuk (toplam) | Doğrulayıcı ihlali | Açıkta kalan (gerçekleşen > plan) |")
     out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
-    scens = ["S0_sabit_hat", "S1_sirket_ici", "S2_izinli_havuz_KARSI_OLGUSAL"]
     for cid in ("S1", "S2"):
         for s in scens:
             x = df[(df.sirket == cid) & (df.senaryo == s)]
@@ -171,29 +189,54 @@ def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str)
                 continue
             viol = "—" if s == "S0_sabit_hat" else int(x["ihlal"].sum())
             short = "—" if s == "S0_sabit_hat" else int(x["acikta_kalan"].sum())
-            out.append(f"| {names[cid]} | {s} | {x.arac.mean():.1f} | {int(x.arac.max())} | {x.yolcu.mean():.1f} | {x.doluluk.mean():.0%} | "
+            out.append(f"| {names[cid]} | {SCEN_LABEL[s]} | {x.arac.mean():.1f} | {int(x.arac.max())} | {x.yolcu.mean():.1f} | {x.doluluk.mean():.0%} | "
                        f"{x.km.mean():.0f} | {x.maliyet_tl.mean():,.0f} | {x.co2_kg.mean():.0f} | {x.max_sure_orani.max():.2f} | "
                        f"{int(x.karsilanamayan.sum())} | {viol} | {short} |")
-    out.append("\n## Aylık filo (sabah filosu) ve rapordaki referans\n")
-    out.append("| Şirket | Bugünkü filo (rapor) | Fizibilite tahmini (rapor 5.f) | S1 en çok araç | S1 aylık filo TL | S2 (havuz) en çok araç* | Bugünkü aylık TL (rapor) |")
-    out.append("|---|---|---|---|---|---|---|")
+    s0 = df[df.senaryo == "S0_sabit_hat"]
+    out.append("\nS0 notu: sabit hatlarda 1,5 kat kuralı yoktur; 1,5'i aşan durak payı ortalama "
+               f"{s0.sure_orani_1_5_asan_durak_payi.mean():.0%}, ilk alışı T−90'dan önce olan hat sayısı ortalama "
+               f"{s0.t90_oncesi_hat.mean():.1f}; %90 konfor sınırını aşan hat ortalama {s0.yuzde90_asan_hat.mean():.1f}, "
+               f"fiziksel koltuğu aşan yolcu toplamı {int(s0.koltuk_asimi.sum())}.\n")
+
+    out.append("## Aylık sabah filosu ve rapordaki referans\n")
+    out.append("Filo ihtiyacı = değerlendirme günlerindeki en yüksek günlük araç sayısı (tip bazında) × aylık ücret (K-04). "
+               "**Tasarruf yalnız her gün bütün talebi karşılayan senaryo için** hesaplanır; yolcu düşürerek elde edilen azalma tasarruf sayılmaz.\n")
+    out.append("| Şirket | Senaryo | Bugünkü filo (rapor) | Fizibilite tahmini (rapor 5.f) | Gereken araç | Aylık filo TL | Bugünkü aylık TL (rapor) | Fark | Not |")
+    out.append("|---|---|---|---|---|---|---|---|---|")
     for cid in ("S1", "S2"):
-        n1, m1 = _monthly_fleet(ds, df, "S1_sirket_ici", cid)
-        n2, _ = _monthly_fleet(ds, df, "S2_izinli_havuz_KARSI_OLGUSAL", cid)
-        out.append(f"| {names[cid]} | {FLEET_NOW[cid]} | {FLEET_REF[cid]} | {n1} | {m1:,.0f} | {n2} | {MONTHLY_NOW[cid]:,.0f} |")
-    out.append("\n*Havuz senaryosunda bir araç iki şirkete hizmet verebilir; şirket sütunu o şirketin yolcusunu taşıyan araç sayısıdır, "
-               "maliyet yolcu payına göre bölünür.\n")
+        for s in scens[1:]:
+            x = df[(df.sirket == cid) & (df.senaryo == s)]
+            if x.empty:
+                continue
+            n, m = _monthly_fleet(ds, df, s, cid)
+            all_served = int(x.karsilanamayan.sum()) == 0 and int(x.ihlal.sum()) == 0
+            if all_served and s.startswith("S1"):
+                diff = f"{(m - MONTHLY_NOW[cid]) / MONTHLY_NOW[cid]:+.1%}"
+                note = "her gün tüm talep karşılandı"
+            elif s.startswith("S2"):
+                diff = "—"
+                note = "havuz: maliyet yolcu payıyla bölünür; aylık ücret bölüşümü sözleşme konusu (EM)"
+            else:
+                diff = "hesaplanmadı"
+                note = f"{int(x.karsilanamayan.sum())} koltuk karşılanamadı"
+            out.append(f"| {names[cid]} | {SCEN_LABEL[s]} | {FLEET_NOW[cid]} | {FLEET_REF[cid]} | {n} | {m:,.0f} | {MONTHLY_NOW[cid]:,.0f} | {diff} | {note} |")
+    out.append("")
     out.append("## Okuma notları ve sınırlar\n")
-    out.append("- **Yalnız sabah** modellendi (K-10). Ş2'nin 17:45 ve 19:00 dönüşleri modellenmediği için aylık filo ve tasarruf "
-               "iddiası sabah filosu ile sınırlıdır; akşam iki dalga ayrı araç isterse gerçek filo ihtiyacı daha yüksek olabilir.")
-    out.append("- S0 sabit hatlar gerçek hat verisi olmadan yeniden kurgulandı (K-13); her hat her gün bütün duraklarına gider. "
-               "S0'da 1,5 kat süre kuralı uygulanmaz (mevcut sistemde yoktur); sütun yalnız gözlem içindir.")
-    out.append("- Aylık filo = değerlendirme günlerindeki en yüksek günlük araç sayısı × aylık ücret (K-04). Günlük maliyet ile toplanmaz.")
+    out.append("- **Yalnız sabah** modellendi (K-10). Ş2'nin 17:45 ve 19:00 dönüşleri modellenmediği için aylık filo ve fark "
+               "sabah filosu ile sınırlıdır; akşam iki dalga ayrı araç isterse gerçek filo ihtiyacı daha yüksek olabilir.")
+    out.append("- **Rapor kuralları (T−90) ile uzak duraklar:** K-06 süre varsayımıyla bazı Anadolu yakası duraklarının Maslak'a doğrudan süresi "
+               "pencerenin izin verdiğini aşar (ör. sabit pencerede > 90 dk); bu gruplar tek başına bile uygun rota bulamaz "
+               "(`TEK_BASINA_UYGUN_ROTA_YOK`). Bu bir çözücü hatası değil, kural ile coğrafyanın çatışmasıdır. T−150 satırları "
+               "yalnız ilk alış sınırını gevşetir (VARSAYIM); 1,5 kat ve pencere kuralları aynıdır. EM kararı gerekir.")
+    out.append("- S0 sabit hatlar gerçek hat verisi olmadan yeniden kurgulandı (K-13); her hat her gün bütün duraklarına gider.")
     out.append("- Km bedeli (50,48 TL/km) ve aylık ücret/22 birlikte kullanıldı; EM onayı bekleniyor (K-04). λ = 0 (K-05).")
-    out.append("- Coğrafya, süreler ve talep sentetiktir (K-06, K-15). Fizibilite tahminiyle fark coğrafya, varış pencereleri, "
-               "1,5 kat kuralı ve araç tipi farkından doğabilir; tablo bu farkı göstermek içindir, iddia için değil.")
-    out.append("- 'Açıkta kalan': o gün gerçekten binen kişi sayısının, aynı durak+şirket+pencere grubuna planda ayrılan koltuğu aştığı kısım "
-               "(tahmin hatasının plana etkisi). Doğrulayıcı ihlali 0 değilse plan geçersizdir.")
+    out.append("- Tahmini koltuk grup başına yukarı yuvarlanır (K-07); `results/forecast_eval.md` bunun günde ~127 boş planlı koltuk "
+               "eklediğini gösterir. Araç sayıları bu temkinli kuralla hesaplanmıştır.")
+    out.append("- Coğrafya, süreler ve talep sentetiktir (K-06, K-15). Fizibilite tahminiyle fark; coğrafya, varış pencereleri, "
+               "1,5 kat kuralı ve tahmin yuvarlamasından doğabilir. Tablo bu farkı göstermek içindir, gerçek tasarruf iddiası değildir.")
+    out.append("- 'Açıkta kalan': o gün gerçekten binen kişi sayısının aynı durak+şirket+pencere grubuna planda ayrılan koltuğu aştığı kısım "
+               "(tahmin hatasının etkisi; araçtaki boş koltukla karşılanabilir). Doğrulayıcı ihlali 0 değilse plan geçersizdir.")
+    out.append("- Günlük satırlar: `results/scenarios_daily.csv`.")
     (RESULTS / "scenarios.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 

@@ -43,6 +43,9 @@ best_bound_tl, gap, time_limit_s, runtime_s, served_all, unserved[{group_id, sea
   distance_km, duration_min, fixed_cost_tl, var_cost_tl, co2_kg, emission_cost_tl, objective_tl`.
   Rota ilk alıştan başlar, `M`'de biter; depoya dönüş yoktur. `M` bir ziyaret olamaz.
 - `Assignment`: `employee_id, group_id, vehicle_id, stop_id, pickup_min, eta_min, basis (REZERVASYON|TAHMINI_KOLTUK)`.
+  Kesin yolcu bir koltuğa bağlıdır. `TAHMINI_KOLTUK` bir koltuk garantisi değildir: grubun ⌈Σp̂⌉ tahmini koltuğu
+  gruptaki bütün yanıtsız çalışanlarla ilişkilendirilir (toy3'te 1 tahmini koltuk, 2 yanıtsız çalışan). Bu yüzden
+  doğrulayıcı koltuk sayımında tahmini atamaları saymaz.
 - Karşılanamayan her koltuk `unserved` içinde; `served_all = (unserved boş)`. Yolcu düşürülmüş plan tasarruf karşılaştırmasına girmez.
 
 ## 5. Kısıtlar (doğrulayıcının denetlediği)
@@ -58,7 +61,7 @@ best_bound_tl, gap, time_limit_s, runtime_s, served_all, unserved[{group_id, sea
 | `TIME_INCONSISTENT` | `pickup_{k+1} ≥ pickup_k + t(k,k+1)` (+ durak değişirse bekleme), `arrival ≥ pickup_son + t(son,M)` | matris |
 | `MISSING_DEMAND` | Grubun planlanan koltukları = rotalardaki koltuklar + `unserved` | R 6.4 kısıt 1 |
 | `OVER_SERVED` | Gruba planlanandan fazla koltuk verilmiş | |
-| `UNSERVED_FLAG` | `served_all` ile `unserved` tutarsız | |
+| `UNSERVED_FLAG` | `served_all` ile `unserved` tutarsız, ya da `served_all=true` iken rotalarda eksik koltuk var | |
 | `VEHICLE_REUSED` | Bir araç birden çok rotada | sabah tek sefer |
 | `UNKNOWN_REF` | Bilinmeyen araç/grup/durak, ziyaret durağı grubun durağı değil, `M` ziyaret | |
 | `COST_MISMATCH` | Rota mesafe/maliyet/CO₂/amaç yeniden hesapla tutmuyor (±0,01) | R 6.4 amaç |

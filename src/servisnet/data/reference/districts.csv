@@ -1,0 +1,19 @@
+district,side,share_raw_pct,share,lat,lon,coord_source,share_source
+Beşiktaş,Avrupa,21,0.214286,41.0620,29.0120,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),GOZLEM: anket soru 1 (R 6.6)
+Üsküdar,Anadolu,11,0.112245,41.0280,29.0350,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),GOZLEM: anket soru 1 (R 6.6)
+Şişli,Avrupa,9,0.091837,41.0600,28.9870,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),GOZLEM: anket soru 1 (R 6.6)
+Sarıyer,Avrupa,9,0.091837,41.1450,29.0350,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),GOZLEM: anket soru 1 (R 6.6)
+Gaziosmanpaşa,Avrupa,7,0.071429,41.0700,28.9050,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),GOZLEM: anket soru 1 (R 6.6)
+Ümraniye,Anadolu,5,0.051020,41.0200,29.1150,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),GOZLEM: anket soru 1 (R 6.6)
+Kâğıthane,Avrupa,5,0.051020,41.0850,28.9700,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),GOZLEM: anket soru 1 (R 6.6)
+Sancaktepe,Anadolu,5,0.051020,41.0000,29.2300,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),GOZLEM: anket soru 1 (R 6.6)
+Beyoğlu,Avrupa,2.75,0.028061,41.0370,28.9770,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),VARSAYIM: R 6.6 'diğer 10 ilçe' adlandırılmamış; Avrupa kalan %11 dört ilçeye eşit bölündü
+Eyüpsultan,Avrupa,2.75,0.028061,41.0550,28.9300,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),VARSAYIM: R 6.6 'diğer 10 ilçe' adlandırılmamış; Avrupa kalan %11 dört ilçeye eşit bölündü
+Bakırköy,Avrupa,2.75,0.028061,40.9900,28.8600,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),VARSAYIM: R 6.6 'diğer 10 ilçe' adlandırılmamış; Avrupa kalan %11 dört ilçeye eşit bölündü
+Başakşehir,Avrupa,2.75,0.028061,41.0950,28.8000,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),VARSAYIM: R 6.6 'diğer 10 ilçe' adlandırılmamış; Avrupa kalan %11 dört ilçeye eşit bölündü
+Kadıköy,Anadolu,2.5,0.025510,40.9900,29.0550,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),VARSAYIM: R 6.6 'diğer 10 ilçe' adlandırılmamış; Anadolu kalan %15 altı ilçeye eşit bölündü
+Ataşehir,Anadolu,2.5,0.025510,40.9850,29.1150,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),VARSAYIM: R 6.6 'diğer 10 ilçe' adlandırılmamış; Anadolu kalan %15 altı ilçeye eşit bölündü
+Maltepe,Anadolu,2.5,0.025510,40.9450,29.1400,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),VARSAYIM: R 6.6 'diğer 10 ilçe' adlandırılmamış; Anadolu kalan %15 altı ilçeye eşit bölündü
+Kartal,Anadolu,2.5,0.025510,40.9050,29.1950,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),VARSAYIM: R 6.6 'diğer 10 ilçe' adlandırılmamış; Anadolu kalan %15 altı ilçeye eşit bölündü
+Beykoz,Anadolu,2.5,0.025510,41.1300,29.1050,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),VARSAYIM: R 6.6 'diğer 10 ilçe' adlandırılmamış; Anadolu kalan %15 altı ilçeye eşit bölündü
+Çekmeköy,Anadolu,2.5,0.025510,41.0350,29.1800,YAKLASIK: ilçe merkezi elle girildi (harita verisi değil),VARSAYIM: R 6.6 'diğer 10 ilçe' adlandırılmamış; Anadolu kalan %15 altı ilçeye eşit bölündü

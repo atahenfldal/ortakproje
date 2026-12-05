@@ -98,7 +98,7 @@ def evaluate_fixed(ds: Dataset, inp: PlanningInput, lines: list[FixedLine], arri
                 lid = stop_line[near]
             load[lid] += g.planned_seats
         km = cost = co2 = 0.0
-        seats = over = over90 = 0
+        seats = over = over90 = t90 = 0
         ratios = []
         for ln in cl:
             t = types[ln.type_id]
@@ -116,6 +116,7 @@ def evaluate_fixed(ds: Dataset, inp: PlanningInput, lines: list[FixedLine], arri
                 tt += T[idx[seq[k]]][m] if k == len(seq) - 1 else T[idx[seq[k]]][idx[seq[k + 1]]]
                 if T[idx[seq[k]]][m] > 0:
                     ratios.append(tt / T[idx[seq[k]]][m])
+            t90 += int(tt > inp.params.earliest_pickup_offset_min + 1e-9)  # varış T'de ise ilk alış T−90'dan önce
         pax = sum(load.values())
         res[cid] = {
             "arac": len(cl), "koltuk": seats, "yolcu": pax, "doluluk": pax / seats if seats else 0.0,
@@ -123,6 +124,6 @@ def evaluate_fixed(ds: Dataset, inp: PlanningInput, lines: list[FixedLine], arri
             "koltuk_asimi": over, "yuzde90_asan_hat": over90,
             "max_sure_orani": max(ratios) if ratios else 0.0,
             "sure_orani_1_5_asan_durak_payi": sum(r > 1.5 + 1e-9 for r in ratios) / len(ratios) if ratios else 0.0,
-            "karsilanamayan": 0,
+            "karsilanamayan": 0, "t90_oncesi_hat": t90,
         }
     return res

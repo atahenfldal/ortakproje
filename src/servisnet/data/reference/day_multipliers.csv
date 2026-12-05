@@ -1,0 +1,6 @@
+weekday,weekday_name,multiplier,source
+0,Pazartesi,0.92,"VARSAYIM (K-15): İBB M2 istasyon verisi [34] repoda yok; desen R 5 tablo (Ş1 'Pzt-Cuma yarı boş') ve [3] (Salı-Perşembe yığılması) ile uyumlu seçildi; ortalama 1"
+1,Salı,1.06,"VARSAYIM (K-15): İBB M2 istasyon verisi [34] repoda yok; ortalama 1"
+2,Çarşamba,1.06,"VARSAYIM (K-15): İBB M2 istasyon verisi [34] repoda yok; ortalama 1"
+3,Perşembe,1.04,"VARSAYIM (K-15): İBB M2 istasyon verisi [34] repoda yok; ortalama 1"
+4,Cuma,0.92,"VARSAYIM (K-15): İBB M2 istasyon verisi [34] repoda yok; desen R 5 tablo (Ş1 'Pzt-Cuma yarı boş'); ortalama 1"
