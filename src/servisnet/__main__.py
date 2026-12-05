@@ -1,0 +1,99 @@
+"""Komut satırı.
+
+  python -m servisnet demo-toy                      toy3 uçtan uca (rezervasyon -> plan -> doğrulama)
+  python -m servisnet generate [--seed 496]         sentetik veri (data/synthetic)
+  python -m servisnet plan --data sentetik [--method cw] [--lam 0]
+  python -m servisnet experiment {forecast,scenarios,lambda,milp,all}
+  python -m servisnet validate <input.json> <plan.json>
+  python -m servisnet app                           Streamlit demo
+"""
+from __future__ import annotations
+
+import argparse
+import subprocess
+import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
+
+def _summary(r) -> None:
+    from servisnet.contract import fmt_min
+
+    p = r.plan
+    print(f"veri: {r.inp.instance_id} [{r.inp.data_label}]  p̂: {r.p_hat_source}")
+    print(f"yöntem: {p.method}  durum: {p.solver_status}  koşu: {r.run_dir}")
+    for x in p.routes:
+        stops = " -> ".join(f"{v.stop_id}({v.seats}) {fmt_min(v.pickup_min)}" for v in x.visits)
+        print(f"  {x.vehicle_id}: {stops} -> M {fmt_min(x.arrival_min)} | {x.distance_km:.1f} km")
+    t = p.totals
+    print(f"araç {t.vehicles} | koltuk {t.planned_seats} (kesin {t.reserved_seats} + tahmini {t.forecast_seats}) | "
+          f"{t.distance_km:.1f} km | maliyet {t.cost_tl:,.2f} TL/gün | CO2 {t.co2_kg:.2f} kg | amaç {t.objective_tl:,.2f} TL")
+    if p.unserved:
+        print("karşılanamayan:", [(u.group_id, u.seats, u.reason) for u in p.unserved])
+    if r.validation is None:
+        print("doğrulayıcı: YOK")
+    else:
+        print("doğrulayıcı:", "0 ihlal" if r.validation["ok"] else r.validation["violations"])
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="servisnet")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("demo-toy")
+    g = sub.add_parser("generate")
+    g.add_argument("--seed", type=int, default=496)
+    g.add_argument("--out", default="data/synthetic")
+    pl = sub.add_parser("plan")
+    pl.add_argument("--data", default="sentetik")
+    pl.add_argument("--method", default="auto")
+    pl.add_argument("--lam", type=float, default=None)
+    pl.add_argument("--time-limit", type=float, default=60.0)
+    ex = sub.add_parser("experiment")
+    ex.add_argument("name", choices=["forecast", "scenarios", "lambda", "milp", "all"])
+    ex.add_argument("--days", type=int, default=10)
+    v = sub.add_parser("validate")
+    v.add_argument("input")
+    v.add_argument("plan")
+    sub.add_parser("app")
+    a = ap.parse_args(argv)
+
+    if a.cmd == "demo-toy":
+        from servisnet.pipeline import run_day
+
+        r = run_day("toy3")
+        _summary(r)
+        return 0 if (r.validation and r.validation["ok"]) else 1
+    if a.cmd == "generate":
+        from servisnet.data.generate import generate
+
+        generate(a.out, seed=a.seed)
+        print("yazıldı:", a.out)
+        return 0
+    if a.cmd == "plan":
+        from servisnet.pipeline import run_day
+
+        r = run_day(a.data, method=a.method, lambda_tl_per_kg=a.lam, time_limit_s=a.time_limit)
+        _summary(r)
+        return 0 if (r.validation and r.validation["ok"]) else 1
+    if a.cmd == "experiment":
+        from servisnet.scenarios import run as R
+
+        R.main(a.name, days=a.days)
+        return 0
+    if a.cmd == "validate":
+        from servisnet.contract import load_input, load_plan
+        from servisnet.validate.checker import validate_plan
+
+        rep = validate_plan(load_input(a.input), load_plan(a.plan))
+        print("0 ihlal" if rep.ok else "\n".join(f"{x.code} {x.vehicle_id or ''} {x.group_id or ''} {x.message}" for x in rep.violations))
+        return 0 if rep.ok else 1
+    if a.cmd == "app":
+        from servisnet.pipeline import REPO
+
+        return subprocess.call([sys.executable, "-m", "streamlit", "run", str(REPO / "app" / "Home.py")])
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

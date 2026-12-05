@@ -6,3 +6,4 @@ runs/
 *.egg-info/
 build/
 .streamlit/secrets.toml
+data/synthetic/
