@@ -1,0 +1,262 @@
+{
+  "schema_version": "0.1",
+  "instance_id": "toy3-2026-12-08",
+  "scenario": "S1_sirket_ici",
+  "data_label": "TOY",
+  "service_date": "2026-12-08",
+  "period": "sabah",
+  "timezone": "Europe/Istanbul",
+  "knowledge_cutoff": "2026-12-07T20:00:00+03:00",
+  "params": {
+    "capacity_factor": 0.9,
+    "max_ride_ratio": 1.5,
+    "earliest_pickup_offset_min": 90.0,
+    "max_walk_min": 10.0,
+    "dwell_min_per_stop": 0.0,
+    "arrival_buffer_min": 0.0,
+    "lambda_tl_per_kg_co2": 2.0,
+    "forecast_rounding": "ceil_per_group"
+  },
+  "destination": {
+    "node_id": "M",
+    "label": "Maslak (toy varış)",
+    "lat": 41.112,
+    "lon": 29.021
+  },
+  "companies": [
+    {
+      "company_id": "S1",
+      "name": "Ş1",
+      "shift_start_min": 510.0,
+      "pool_partners": []
+    },
+    {
+      "company_id": "S2",
+      "name": "Ş2",
+      "shift_start_min": 510.0,
+      "pool_partners": []
+    }
+  ],
+  "vehicle_types": [
+    {
+      "type_id": "midi27_S1",
+      "seats": 27,
+      "fixed_cost_tl_per_day": 5454.545454545455,
+      "var_cost_tl_per_km": 50.48,
+      "co2_kg_per_km": 0.54,
+      "source": "sabit: Ş1 120.000 TL/ay / 22 (rapor 5.f, 6.4); km: İBB tarifesi 50,48 TL/km (rapor 5.d) GEÇİCİ K-04; CO2: rapor 5.f"
+    },
+    {
+      "type_id": "midi27_S2",
+      "seats": 27,
+      "fixed_cost_tl_per_day": 5681.818181818182,
+      "var_cost_tl_per_km": 50.48,
+      "co2_kg_per_km": 0.54,
+      "source": "sabit: Ş2 125.000 TL/ay / 22 (rapor 5.f, 6.4); km: İBB tarifesi 50,48 TL/km GEÇİCİ K-04; CO2: rapor 5.f"
+    }
+  ],
+  "fleet": [
+    {
+      "vehicle_id": "S1-V01",
+      "type_id": "midi27_S1",
+      "company_id": "S1"
+    },
+    {
+      "vehicle_id": "S1-V02",
+      "type_id": "midi27_S1",
+      "company_id": "S1"
+    },
+    {
+      "vehicle_id": "S2-V01",
+      "type_id": "midi27_S2",
+      "company_id": "S2"
+    },
+    {
+      "vehicle_id": "S2-V02",
+      "type_id": "midi27_S2",
+      "company_id": "S2"
+    }
+  ],
+  "stops": [
+    {
+      "stop_id": "A",
+      "label": "Toy durak A (sentetik)",
+      "lat": 41.045,
+      "lon": 29.005,
+      "district": "TOY"
+    },
+    {
+      "stop_id": "B",
+      "label": "Toy durak B (sentetik)",
+      "lat": 41.075,
+      "lon": 29.01,
+      "district": "TOY"
+    },
+    {
+      "stop_id": "C",
+      "label": "Toy durak C (sentetik)",
+      "lat": 41.06,
+      "lon": 29.06,
+      "district": "TOY"
+    }
+  ],
+  "demand_groups": [
+    {
+      "group_id": "G-A-S1-sabit",
+      "stop_id": "A",
+      "company_id": "S1",
+      "shift_start_min": 510.0,
+      "window_start_min": 480.0,
+      "window_end_min": 510.0,
+      "flex_class": "sabit",
+      "reserved": [
+        {
+          "employee_id": "E1-001",
+          "walk_min": 4.0
+        },
+        {
+          "employee_id": "E1-002",
+          "walk_min": 7.0
+        }
+      ],
+      "no_response": [
+        {
+          "employee_id": "E1-004",
+          "p_hat": 0.5,
+          "walk_min": 6.0
+        },
+        {
+          "employee_id": "E1-005",
+          "p_hat": 0.4,
+          "walk_min": 3.0
+        }
+      ],
+      "declined_ids": [
+        "E1-003"
+      ],
+      "forecast_expected": 0.9,
+      "planned_seats": 3
+    },
+    {
+      "group_id": "G-B-S1-esnek30",
+      "stop_id": "B",
+      "company_id": "S1",
+      "shift_start_min": 510.0,
+      "window_start_min": 480.0,
+      "window_end_min": 540.0,
+      "flex_class": "esnek30",
+      "reserved": [
+        {
+          "employee_id": "E1-006",
+          "walk_min": 5.0
+        },
+        {
+          "employee_id": "E1-007",
+          "walk_min": 9.0
+        }
+      ],
+      "no_response": [],
+      "declined_ids": [],
+      "forecast_expected": 0.0,
+      "planned_seats": 2
+    },
+    {
+      "group_id": "G-C-S2-sabit",
+      "stop_id": "C",
+      "company_id": "S2",
+      "shift_start_min": 510.0,
+      "window_start_min": 480.0,
+      "window_end_min": 510.0,
+      "flex_class": "sabit",
+      "reserved": [
+        {
+          "employee_id": "E2-001",
+          "walk_min": 2.0
+        },
+        {
+          "employee_id": "E2-002",
+          "walk_min": 8.0
+        },
+        {
+          "employee_id": "E2-003",
+          "walk_min": 5.0
+        }
+      ],
+      "no_response": [
+        {
+          "employee_id": "E2-004",
+          "p_hat": 0.3,
+          "walk_min": 6.0
+        }
+      ],
+      "declined_ids": [],
+      "forecast_expected": 0.3,
+      "planned_seats": 4
+    }
+  ],
+  "matrix": {
+    "nodes": [
+      "M",
+      "A",
+      "B",
+      "C"
+    ],
+    "time_min": [
+      [
+        0.0,
+        30.0,
+        20.0,
+        25.0
+      ],
+      [
+        30.0,
+        0.0,
+        12.0,
+        15.0
+      ],
+      [
+        20.0,
+        12.0,
+        0.0,
+        8.0
+      ],
+      [
+        25.0,
+        15.0,
+        8.0,
+        0.0
+      ]
+    ],
+    "dist_km": [
+      [
+        0.0,
+        15.0,
+        10.0,
+        12.0
+      ],
+      [
+        15.0,
+        0.0,
+        6.0,
+        7.0
+      ],
+      [
+        10.0,
+        6.0,
+        0.0,
+        4.0
+      ],
+      [
+        12.0,
+        7.0,
+        4.0,
+        0.0
+      ]
+    ],
+    "source": "TOY_EL_YAPIMI"
+  },
+  "notes": [
+    "TOY: elle hazırlanmış 3 duraklı örnek; koordinatlar ve süreler sentetiktir.",
+    "lambda = 2 TL/kg yalnız birimleri göstermek için örnek değerdir; belgede lambda değeri yok (K-05)."
+  ]
+}

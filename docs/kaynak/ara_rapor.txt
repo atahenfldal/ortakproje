@@ -1,0 +1,2179 @@
+
+===== PAGE 1 =====
+ 
+ 
+ 
+IND 496 – ENDÜSTRİ MÜHENDİSLİĞİNDE ARAŞTIRMA 
+YÖNTEMLERİ 
+Proje Çalışması Ara Raporu 
+ServisNet : Kurumsal Şirketler için Ortak Servis Havuzu ve   
+Dinamik Rota Optimizasyonu 
+ 
+Atahan Güldal 
+Ahmet Metin 
+Göktuğ Çuhadar 
+Ahmet Efe Demirci 
+Kevser Beyza Selvi 
+ 
+ 
+Galatasaray Üniversitesi – 2026/2027 Güz Dönemi 
+
+===== PAGE 2 =====
+ 
+İçindekiler...................................................................................................................................................... 2 
+1. Proje Konusunun Tanıtımı......................................................................................................................... 4 
+1.1 Problem tanımı.................................................................................................................................. 4 
+1.2 Kapsam: neden Maslak?....................................................................................................................4 
+1.3 Önerilen çözüm..................................................................................................................................5 
+1.4 İş modeli............................................................................................................................................ 5 
+1.5 Projenin amaçları...............................................................................................................................5 
+1.6 Çalışma yöntemi................................................................................................................................6 
+2. Proje Planı ve Ana Hatları..........................................................................................................................6 
+2.1 Proje akış şeması............................................................................................................................... 7 
+2.2 Organizasyon şeması......................................................................................................................... 7 
+3. Endüstri ve Bilgisayar Mühendisliği Sorumlulukları................................................................................ 8 
+4. Gantt Şeması.............................................................................................................................................. 8 
+5. Sistem Analizi............................................................................................................................................ 9 
+5.a Mevcut durum analizi...................................................................................................................... 10 
+5.b SWOT ve PEST analizleri...............................................................................................................13 
+5.c Pazar araştırması (anket, görüşme, Kano)....................................................................................... 14 
+5.d Pazar ve rekabet analizi................................................................................................................... 17 
+5.e Müşteri analizi................................................................................................................................. 19 
+5.f Fizibilite çalışmaları.........................................................................................................................21 
+5.g Risk analizi...................................................................................................................................... 23 
+5.h-i Yeni sistem tasarımı: ihtiyaçlar ve tasarım gereksinimleri (Kalite Evleri)................................... 24 
+6. Sistem Tasarım Araçları ve Gerekçeleri...................................................................................................27 
+6.1 Literatür taraması.............................................................................................................................27 
+6.2 Varsayımların dayanağı................................................................................................................... 28 
+6.3 Problem türü.................................................................................................................................... 29 
+6.4 Model taslağı................................................................................................................................... 29 
+6.5 Çözüm yaklaşımı............................................................................................................................. 30 
+6.6 Talep tarafı.......................................................................................................................................30 
+6.7 Sistem akışı......................................................................................................................................31 
+6.8 Araçlar ve gerekçeleri......................................................................................................................31 
+7. Proje İçin Gerekli Veri Seti...................................................................................................................... 32 
+7.1 Veri setinin kapsamı.........................................................................................................................32 
+7.2 Veri setleri........................................................................................................................................32 
+7.3 Sentetik verinin üretilmesi...............................................................................................................33 
+7.4 Veri gizliliği..................................................................................................................................... 33 
+Kaynakça......................................................................................................................................................34 
+
+===== PAGE 3 =====
+1. Proje Konusunun Tanıtımı 
+Onaylanan proje konusu "Kurumsal Şirketler için Ortak Servis Havuzu ve Dinamik Rota 
+Optimizasyonu"dur ve geliştirilen ürün ServisNet olarak adlandırılmıştır. Proje, dersin girişimcilik 
+projeleri kategorisinde yer almaktadır. 
+1.1 Problem tanımı 
+İstanbul'daki şirket servisleri büyük ölçüde sabit güzergâh ve sabit kayıt esasına göre çalışmaktadır. Her 
+çalışan belirli bir hatta kayıtlıdır ve servis her gün aynı güzergâhı izler. Hibrit çalışmanın 
+yaygınlaşmasıyla birlikte ise ofise gelen çalışanlar günden güne değişmektedir. Bunun sonucunda araçlar 
+düşük dolulukla çalışmakta, kişi başı maliyet artmakta ve servislerin neden olduğu emisyon düzenli 
+olarak ölçülememektedir. Çalışan açısından da servisin konumu ve varış saati bilinmemekte, farklı bir 
+noktadan binmek mümkün olmamaktadır. Memnun olmayan çalışan servisi bırakarak toplu taşımaya ya 
+da özel araca yönelmektedir. 
+Raporda düşük memnuniyet, boş koltukların nedenlerinden biri olarak da ele alınmıştır. Servisi bırakan 
+her çalışan doluluğu düşürür, düşen doluluk da kişi başı maliyeti artırır. Memnuniyet arttıkça servise 
+binen kişi sayısı ve buna bağlı olarak doluluk da artacaktır. 
+Problemin ölçeği İstanbul verilerinden izlenebilmektedir. 2022 yılında İstanbul'da 66.000 servis aracı 
+99.402 güzergâh için izin belgesi almış, bu belgelerin %52,7'si (52.396) personel servisine aittir [1]. Şubat 
+2021'de servisler hafta içi günde 781.609 yolculukla toplu taşıma yolculuklarının yaklaşık %11'ini 
+karşılamıştır [2]. Bu ölçüm pandemi kısıtlamaları döneminde yapıldığından güncel değerin daha yüksek 
+olması beklenmektedir. Pandemi sonrasında hibrit çalışmanın kalıcı hale gelmesi [3], bu sabit kapasitenin 
+önemli bir bölümünün her gün kullanılmadan kalmasına yol açmaktadır. 
+1.2 Kapsam: neden Maslak? 
+Proje başlangıçta İstanbul'un tamamı için düşünülmüştür. Ancak her noktadan her noktaya çalışan bir 
+servis ağı hem modeli hem de veri toplama sürecini önemli ölçüde zorlaştırmaktadır. Bu nedenle kapsam 
+tek bir iş merkezine daraltılmış ve Maslak seçilmiştir. Maslak'ta yaklaşık 790 bin m² ofis alanı [21] ve 
+tahminen 71 bin çalışan bulunmaktadır (hesap 5.d'de verilmiştir); bu yoğunluk havuzlamanın etkili 
+olabilmesi için yeterlidir. Tüm şirketlerin varış noktasının aynı bölge olması da problemi 
+sadeleştirmektedir. Maslak pilot bölge olarak ele alınmış olup aynı yapının daha sonra Levent ve Ataşehir 
+gibi iş merkezlerine uygulanması mümkündür. 
+•​
+Şirketler yalnızca Maslak'ta, çalışanlar ise İstanbul'un farklı bölgelerinde yer almaktadır. Problem 
+bu yüzden birçok noktadan tek bir bölgeye yönelen bir ulaşım problemidir. 
+•​
+Platformun Maslak'taki birden fazla şirket tarafından kullanıldığı varsayılmıştır. Katılan şirket 
+sayısı arttıkça havuzlamadan elde edilen tasarruf da artar. 
+•​
+Proje bir girişim tasarımı olarak ele alındığından finansal ve operasyonel değerler tahmine 
+dayanmaktadır. 
+1.3 Önerilen çözüm 
+ServisNet, Maslak'taki şirketlere yönelik bir servis planlama ve havuzlama yazılımıdır (B2B SaaS). 
+Aşağıdaki tabloda mevcut servis düzeni ile ServisNet'in önerdiği düzen karşılaştırılmaktadır. 
+
+===== PAGE 4 =====
+Bileşen 
+Mevcut durum 
+ServisNet ile 
+Talep 
+Sabit kayıt; o gün kimin 
+bineceği bilinmez 
+Bir gün önceden "yarın biniyorum / binmiyorum" 
+bildirimi ve geçmiş veriden tahmin 
+Güzergâh ve durak 
+Yılda bir belirlenen sabit hat 
+Durak, güzergâh ve araç sayısı her gün o günün talebine 
+göre yeniden belirlenir 
+Araç kullanımı 
+Her şirket kendi araçlarını ayrı 
+çalıştırır 
+Aynı bölgeden gelen farklı şirket çalışanları aynı araca 
+atanabilir (havuzlama) 
+Çalışan bilgisi 
+Konum ve varış saati bilinmez 
+Mobil uygulamada durak, kalkış saati, tahmini varış ve 
+araç konumu 
+Şirkete raporlama 
+Doluluk ve emisyon ölçülmez 
+Doluluk, maliyet ve emisyon raporu 
+Ek özellik 
+Yok 
+Çalışana servis ile toplu taşıma süresinin karşılaştırması 
+1.4 İş modeli 
+ServisNet'in müşterisi servis hizmeti alan şirkettir; satın alma kararını genellikle insan kaynakları veya 
+idari işler birimi verir. Uygulama çalışanlar için ücretsizdir ve servis firmalarına satılmaz. 
+ServisNet'in kendine ait aracı veya şoförü yoktur. Araçlar mevcut servis firmalarından sağlanır, bu yüzden 
+ServisNet her servis firmasıyla çalışabilen tarafsız bir planlama platformudur. 
+Şirkete sunulan değer, servisin talep tahmini ve matematiksel optimizasyonla her gün yeniden 
+planlanmasıdır. Projenin endüstri mühendisliği katkısı da bu planlama modelidir. Rakiplerle ayrıntılı 
+karşılaştırma 5.d'de verilmiştir. 
+1.5 Projenin amaçları 
+1.​ Araç doluluğunu artırmak ve kişi başı servis maliyetini düşürmek. 
+2.​ Aynı sayıda yolcuyu daha az araçla taşıyarak bölgedeki servis aracı sayısını ve buna bağlı trafik 
+yükünü azaltmak. 
+3.​ Servis emisyonunu ölçülebilir hale getirmek ve azaltmak. 
+4.​ Yolculuk süresini kabul edilebilir bir sınırda tutarak çalışan memnuniyetini artırmak. 
+5.​ Şirkete doluluk, maliyet ve emisyon bilgisini düzenli olarak sunmak. 
+Daha az servis aracının yola çıkması, özellikle Maslak gibi sabah ve akşam saatlerinde yoğun bir bölgede 
+trafiğe olumlu katkı sağlar. Bununla birlikte bir yolcu açısından daha az araç her zaman daha kısa 
+yolculuk anlamına gelmez; havuzlanan bir araç daha fazla durağa uğrayabilir. Bu nedenle modelde her 
+yolcunun yolculuk süresi, bulunduğu noktadan Maslak'a doğrudan gidiş süresinin en fazla 1,5 katı ile 
+sınırlandırılmıştır (6.4). Araç sayısındaki azalma bu sınırın içinde kalınarak sağlanır. 
+1.6 Çalışma yöntemi 
+Problem ve çözüm fikri önce gözlem ve literatür taramasıyla oluşturulmuş, ardından iki veri kaynağıyla 
+sınanmıştır: Maslak'taki ofislerde çalışan 56 kişinin yanıtladığı 22 soruluk çevrimiçi çalışan anketi ve 
+şirketlerin servis sistemini incelemek için hazırlanan 20 soruluk şirket görüşme formu. Bunlara ek olarak 
+İBB verileri, sektör raporları ve rakip firmaların yayınladığı bilgiler kullanılmıştır. Anketin yapısı ve 
+sonuçları 5.c'de verilmiştir; raporda geçen "soru n" ifadeleri çalışan anketine, "form soru n" ifadeleri ise 
+şirket görüşme formuna aittir. 
+
+===== PAGE 5 =====
+2. Proje Planı ve Ana Hatları 
+Projenin iş akışı aşağıdaki şemada gösterilmiştir. Akış şeması işlerin hangi sırayla yapıldığını ve hangi 
+kararlara bağlı olduğunu gösterir; işlerin ne zaman yapılacağı ise 4. bölümdeki Gantt şemasında 
+verilmiştir. Akışta iki karar noktası vardır. Birincisi, veri toplamanın ardından havuzlamanın projede nasıl 
+yer alacağına karar verilmesidir. İkincisi model kodlandıktan sonra gelir: model sonuçları, görüşülen iki 
+şirket için fizibilitede yapılan tahminlerle ve yolculuk süresi kısıtıyla karşılaştırılır. Aradaki fark büyükse 
+nedeni incelenir; gerekirse fizibilite varsayımları ya da modelin parametreleri güncellenir ve fark raporda 
+açıkça gösterilir. 
+2.1 Proje akış şeması 
+ 
+Karar noktası: Ankette katılımcıların %73'ü başka şirketlerin çalışanlarıyla aynı servisi kullanmaya karşı 
+çıkmamıştır (soru 17). Şirket tarafında ise tablo daha temkinlidir: Ş1 paylaşıma şartlı olarak açıkken Ş2 
+yalnızca kendi grup şirketleriyle paylaşımı kabul etmektedir. Bu nedenle sistem iki katmanlı 
+
+===== PAGE 6 =====
+kurgulanmıştır. Temel katman, tek bir şirketin servislerinin her gün o günün talebine göre yeniden 
+planlanmasıdır ve her şirkette çalışır. Şirketler arası havuzlama ise paylaşıma açık şirketler için bunun 
+üzerine eklenen ikinci katmandır. Fizibilite hesapları temkinli olmak için yalnızca birinci katmana göre 
+yapılmıştır (5.f); havuzlamanın getireceği ek tasarruf model sonuçlarıyla ölçülecektir. 
+2.2 Organizasyon şeması 
+Proje ekibi beş kişiden ve iki alt ekipten oluşmaktadır. EM ekibi problem tanımı, sistem analizi ve 
+fizibilite çalışmalarından (madde 1-5), BM ekibi ise model, veri seti, yazılım ve sistem tasarımından 
+(madde 6-9) sorumludur. 
+ 
+ 
+ 
+ 
+ 
+ 
+3. Endüstri ve Bilgisayar Mühendisliği Sorumlulukları 
+Görevler ders dokümanındaki maddelere göre paylaştırılmıştır: madde 1-5 EM ekibinin, madde 6-9 BM 
+ekibinin sorumluluğundadır. Aşağıdaki tabloda her ekip üyesinin üstlendiği işler gösterilmektedir. 
+Ekip üyesi 
+Ekip 
+Sorumluluklar 
+İlgili madde 
+Ahmet Efe Demirci 
+EM 
+Problem tanımı ve kapsam, çalışan anketi ve 
+analizi, Kano analizi, pazar ve rekabet analizi 
+1, 5c, 5d 
+Beyza Selvi 
+EM 
+Proje planı ve Gantt şeması, Pareto ve balık 
+kılçığı, SWOT ve PEST, müşteri analizi, 
+fizibilite, risk analizi, Kalite Evleri 
+2-4, 5a, 5b, 5e-5i 
+Atahan Güldal 
+BM 
+Veri setinin belirlenmesi, sentetik veri üretimi, 
+talep tahmin modeli 
+7 
+Göktuğ Çuhadar 
+BM 
+Model taslağı ve çözüm yaklaşımı, rota 
+modelinin kodlanması (MILP ve sezgisel 
+yöntem) 
+6, 8 
+Ahmet Metin 
+BM 
+Arayüz demosu (çalışan uygulaması ve şirket 
+paneli), IEEE SDD belgesi 
+8, 9 
+ 
+
+===== PAGE 7 =====
+İki ekip üç noktada birbirine bağlıdır: EM ekibinin anket sonuçları talep tahmini ve sentetik veri 
+üretiminde, Kalite Evi çıktıları arayüz gereksinimlerinde, fizibilite hesapları ise modelin iki şirket 
+üzerinde doğrulanmasında kullanılmaktadır. 
+4. Gantt Şeması 
+Ara rapora kadar EM ekibi madde 1-5'i, BM ekibi madde 6-7'yi hazırlamıştır. Çalışan anketi 2 Kasım'da 
+56 yanıtla tamamlanmıştır. 
+ 
+Proje takvimi, 28 Ekim-14 Aralık 2026 
+Ara sunumdan (16 Kasım) sonra BM ekibi talep tahmin modeli, rota modeli ve arayüz demosu üzerinde 
+çalışacak, son haftada IEEE SDD belgesini hazırlayacaktır. EM ekibi bu süreçte ara raporu geri 
+bildirimlere göre düzeltecek ve model sonuçlarını 5. bölümde incelenen iki şirket üzerinde 
+doğrulayacaktır. Final raporu 6 Aralık'ta teslim edilecek, sunumlar 7-14 Aralık tarihleri arasında 
+yapılacaktır. 
+5. Sistem Analizi 
+Analizde üç veri kaynağı kullanılmıştır: 22 soruluk çalışan anketi (Google Forms üzerinden, 56 yanıt), 20 
+soruluk şirket görüşme formu ve yayımlanmış kaynaklar (İBB verileri, sektör raporları, rakip firmaların 
+yayımladığı bilgiler ve literatür). 
+Görüşülen şirketler (Ş1, Ş2). Şirket tarafı, Maslak'ta faaliyet gösteren ve 20 soruluk şirket görüşme 
+formunu yanıtlayan iki farklı kurum üzerinden incelenmiştir. Kurumların gizlilik talebi doğrultusunda 
+şirket isimleri paylaşılmamış; firmalar raporda Ş1 (orta ölçekli, hibrit çalışan bir ilaç şirketi) ve Ş2 (büyük 
+
+===== PAGE 8 =====
+ölçekli bir banka operasyon merkezi) kodlarıyla anonimleştirilmiştir. Raporda şirket açısından yapılan 
+tüm hesaplar, bu iki şirketin form yanıtlarından elde edilen verilere dayanmaktadır. 
+Başlık 
+Ş1: ilaç, orta ölçek 
+Ş2: banka operasyon merkezi 
+Dayanak 
+Profil 
+750 çalışan; hibrit, haftada 3 
+gün; 08:30-17:30 ±30 dk; ofis 
+doluluğu %60 
+1.200 çalışan; operasyon tam ofis, 
+merkez 
+birimleri 
+hibrit; 
+sabit 
+08:30-17:30; ofis doluluğu %70 
+Form 
+soru 
+1-2; 
+karşılaştırma 
+için 
+anket: 
+hibrit 
+%79, 
+sabit mesai %54 
+Servis sistemi 
+12 hat; 12 midibüs × 27 = 324 
+koltuk; güzergâh yılda bir; dönüş 
+17:45 
+20 hat; 16 midibüs × 27 + 4 otobüs × 45 
+= 612 koltuk; güzergâh 6 ayda bir; 
+dönüş 17:45 ve 19:00 
+Form soru 3; araç 
+sınıfı İBB tarifesindeki 
+26-35 koltuk grubu [4] 
+Yolcu 
+350 kayıtlı; düzenli ölçülmüyor, 
+günde yaklaşık 184 
+520 kayıtlı; düzenli ölçülmüyor, günde 
+yaklaşık 260 
+Form soru 5. Kontrol 
+(Ş1): 350 × 0,6 = 210 
+kişi 
+ofise 
+gelir, 
+bunların 
+yaklaşık 
+%88'i servise biner" 
+Maliyet 
+Araç başı aylık yaklaşık 120.000 
+TL; toplam 1,44 milyon TL/ay; 1 
+yıllık 
+sözleşme, 
+Ocak'ta 
+yenileniyor 
+Midibüs 
+125.000, 
+otobüs 
+165.000 
+TL/ay; toplam 2,66 milyon TL/ay; 2 
+yıllık ihale, Temmuz 2027'de bitiyor 
+İBB 2026 tarifesi: 20 
+km'de 116.276 TL [4] 
+Yol yardımı 
+Servis 
+kullanmayana 
+2.500 
+TL/ay ulaşım kartı 
+Hat geçmeyen bölgelerde 3.000 TL/ay 
+Form, 
+2026 
+yol 
+yardımı istisnası 158 
+TL/gün [5] 
+Sorunlar 
+Pazartesi ve Cuma araçlar yarı 
+boş; erken kalkış ve uzak durak 
+şikâyeti 
+Anadolu yakası hatlarında köprü trafiği, 
+uzun yolculuk; hibrit birimlerde boş 
+koltuk 
+Form; anketteki Pareto 
+sonuçlarıyla uyumlu 
+Sürdürülebilirlik 
+Karbon 
+raporu 
+hazırlanıyor; 
+çalışan ulaşımı hesaplanmıyor 
+Yıllık 
+sürdürülebilirlik 
+raporu 
+var 
+(TSRS); servis emisyonu yılda bir kaba 
+olarak hesaplanıyor 
+Form; hesap yöntemi 
+DEFRA katsayıları [6] 
+Paylaşım (form 
+soru 17) 
+Şartlı evet: aynı bölge, sigorta 
+net, çalışan verisi paylaşılmaz 
+Hayır; yalnızca kendi grup şirketleriyle 
+Karşılaştırma: 
+çalışanlarda %27 itiraz 
+(anket soru 17) 
+Ödeme 
+(form 
+soru 18) 
+Tasarruftan %15-20 pay; 3 ay 
+ücretsiz deneme 
+Sabit lisans, kayıtlı kullanıcı başı en 
+fazla 350 TL/ay (182.000 TL/ay) 
+Şirket formu, soru 18 
+Engeller 
+(form 
+soru 19) 
+Satın alma ve finans onayı, bilgi 
+işlem ve KVKK onayı, Ocak'a 
+kadar süren sözleşme 
+Bilgi güvenliği onayı (verinin yurt 
+içinde kalması), ihale, 2027'ye kadar 
+süren sözleşme 
+Şirket formu, soru 18 
+5.a Mevcut durum analizi 
+Bugün çoğu şirkette servis sistemi şöyle işlemektedir: her çalışan bir hatta kayıtlıdır, güzergâhlar ve 
+duraklar yılda bir ya da iki kez belirlenir ve araçlar her sabah aynı saatte aynı duraklardan geçer. Bu 
+düzen, çalışanların her gün ofise geldiği dönemde iyi işlemekteydi. Hibrit çalışmanın yaygınlaşmasıyla 
+
+===== PAGE 9 =====
+birlikte ise ofise gelen kişi sayısı günden güne değişmeye başlamıştır; ankete katılanların %79'u haftanın 
+bir kısmını evden çalışarak geçirdiğini belirtmektedir. 
+Asıl sorun, planın bu değişime ayak uyduramamasıdır. Bir çalışan o gün servise binmeyeceğini bildirse 
+bile araç aynı güzergâhtan geçer, çünkü aynı hatta başka yolcular da vardır ve plan bu bilgiye göre 
+değişmez. Çalışanın bunu bildirmesi yalnızca araçta bir koltuğun boş kalacağını haber verir; araç sayısı, 
+güzergâh ve araç büyüklüğü aynı kalır. Ankette servis kullananların üçte biri binmeyeceği günü hiç 
+bildirmediğini söylemiştir, ancak herkes bildirse bile mevcut sistemde sonuç değişmeyecektir. 
+ServisNet'te ise bildirimler ve rezervasyonlar ertesi günün planına doğrudan yansır. O gün yolcusu 
+olmayan duraklar rotadan çıkarılır, az yolculu hatlar birleştirilir ve gerekirse daha küçük bir araç seçilir. 
+Boş koltuk sorunu, araç yola çıkmadan önce planlama aşamasında çözülmüş olur. 
+Mevcut doluluk: Doluluk oranı, bir araçta günlük ortalama yolcu sayısının koltuk sayısına oranıdır. 
+Mevcut doluluk iki kaynaktan hesaplanmıştır. 
+İlk kaynak ankettir. Soru 7'de servis kullanan 43 kişiye bindikleri aracın ne kadar dolu olduğu sorulmuş 
+ve yanıtların ortalaması %56 bulunmuştur. Ancak bu değer araçların gerçek ortalamasından yüksektir, 
+çünkü dolu bir araçta daha çok yolcu bulunduğundan ankete dolu araçlardan daha çok kişi katılmaktadır. 
+Örneğin biri 25, diğeri 5 yolculu iki araç düşünülsün: iki aracın ortalama doluluğu (25 + 5) / 2 = 15 
+kişidir, fakat yolculara sorulduğunda 25 kişi dolu araçta, yalnızca 5 kişi boş araçta olduğunu söyler ve 
+ortalama yüksek çıkar. Bu etki literatürde muayene paradoksu olarak bilinir [7]. Etkiyi gidermek için her 
+yanıt, işaretlenen doluluk oranıyla ters orantılı olarak ağırlıklandırılmış, yani harmonik ortalama 
+alınmıştır: 
+ 
+𝑜‾𝑎𝑟𝑎ç =
+𝑖
+∑𝑛𝑖
+𝑖
+∑𝑛𝑖/𝑜𝑖
+=
+43
+6
+12,5 + 10
+37,5 + 17
+62,5 + 10
+87,5
+=
+43
+1,133 ≈%38, 0
+Burada 
+ ilgili doluluk aralığını işaretleyen kişi sayısı (6, 10, 17, 10), 
+ ise aralığın orta noktasıdır 
+𝑛𝑖
+𝑜𝑖
+(%12,5, %37,5, %62,5, %87,5). Her katılımcının farklı bir araçta bulunduğu kabul edilmiştir. Sonuç 
+olarak araç başına ortalama doluluk yaklaşık %38'dir; yani ortalama bir serviste koltukların üçte birinden 
+biraz fazlası kullanılmaktadır. 
+İkinci kaynak görüşülen iki şirkettir: Ş1'de 324 koltuğa günde 184 kişi (%57), Ş2'de 612 koltuğa 260 kişi 
+(%42) binmektedir. Her iki şirkette de binen yolcu sayısı düzenli olarak ölçülmemektedir; bu durum balık 
+kılçığı diyagramındaki Ölçüm dalını desteklemektedir. 
+Neden-sonuç (balık kılçığı) diyagramı: İncelenen sonuç, servis koltuklarının boş kalması ve kişi başı 
+maliyetin yüksek olmasıdır. 
+•​
+Yöntem: Sabit güzergâh ve sabit kayıt, güzergâhların seyrek güncellenmesi, tek dönüş saati. 
+•​
+İnsan: Hibrit çalışma, değişken başlangıç noktası, düşük memnuniyet nedeniyle servisin 
+bırakılması. 
+•​
+Araç ve teknoloji: Araç konumu ve varış saati bilgisinin bulunmaması, rezervasyon sisteminin 
+olmaması, araç büyüklüğünün talebe uymaması. 
+•​
+Çevre: İstanbul trafiği, Maslak'a metro (M2) alternatifinin bulunması. 
+•​
+Ölçüm: Binen yolcu sayısının ve emisyonun ölçülmemesi. 
+
+===== PAGE 10 =====
+ 
+Yöntem, İnsan ve Araç dallarındaki sayılar anket soru 6'daki işaretlemelerden alınmıştır (31 kişi, 54 
+işaretleme). Çevre dalı İstanbul ulaşım verilerine [2], Ölçüm dalı ise görüşülen şirketlerin servis 
+bilgilerine dayanmaktadır. 
+ 
+Pareto analizine göre ilk üç neden (erken kalkış, o gün başka bir yerden çıkılması ve durağın eve uzak 
+olması) işaretlemelerin %74'ünü oluşturmaktadır. Bu oran %80 eşiğine yakın olduğundan bu üç neden 
+öncelikli sorunlar olarak belirlenmiştir. Üçü de mevcut planın her gün aynı kalmasından doğmaktadır. 
+
+===== PAGE 11 =====
+Erken kalkış, sabit hattın bütün durakları dolaşacak şekilde tek bir saate göre planlanmasından 
+kaynaklanır. ServisNet'te kalkış saati o gün binecek yolculara ve her yolcunun varış penceresine göre 
+hesaplanır, hiçbir yolcunun yolculuğu da direkt sürenin 1,5 katını geçmez. Başka bir yerden çıkma 
+sorunu, kayıtlı hattın yalnızca ev adresine göre kurulmuş olmasından doğar. ServisNet'te çalışan 
+rezervasyon yaparken o gün nereden bineceğini de seçer ve rota bu noktaya göre kurulur. Durağın eve 
+uzak olması ise durakların yılda bir kez belirlenmesinin sonucudur. ServisNet'te duraklar o gün binecek 
+yolcuların adreslerine göre seçilir ve durağa yürüme süresi 5-10 dakika ile sınırlı tutulur (soru 19). 
+5.b SWOT ve PEST analizleri 
+PEST 
+Politik ve yasal etkenler. Konum bilgisi KVKK kapsamında kişisel veri sayılmaktadır. ServisNet'te 
+konumun işlenmesi için çalışandan açık rıza alınması tercih edilmiş ve konum yalnızca yolculuk sırasında 
+kullanılacak şekilde tasarlanmıştır. Türkiye Sürdürülebilirlik Raporlama Standartları (TSRS) ile belirli 
+büyüklüğün üzerindeki şirketler için sürdürülebilirlik raporlaması zorunlu hale gelmiş [38], AB'nin 
+Sınırda Karbon Düzenleme Mekanizması da ihracat yapan şirketleri karbon ayak izlerini ölçmeye 
+yöneltmiştir. Çalışanların işe ulaşımı şirketin dolaylı (Kapsam 3, Kategori 7) emisyonları arasında 
+sayıldığı için [39] servis emisyonunu ölçen bir sisteme duyulan ihtiyaç artmaktadır. İBB'nin personel 
+servis ücretlerini tarifeyle belirlemesi [4] ise maliyet hesapları için resmi bir dayanak oluşturmaktadır. 
+Ekonomik etkenler. Yüksek enflasyon ve akaryakıt fiyatlarındaki artış servis maliyetlerini doğrudan 
+yükseltmektedir; İBB personel servis tarifesi 2026 yılında Şubat ve Temmuz aylarında olmak üzere iki 
+kez artırılmıştır [37], [4]. Şirketler bu nedenle sabit giderlerini düşürmenin yollarını aramaktadır. 
+ServisNet'in şirkete sağladığı fayda da en çok bu bütçede görülür. Tasarruftan pay alınan fiyatlandırmada 
+şirket, başlangıçta ek bir ödeme yapmadan sistemi deneyebilir. 
+Sosyal etkenler. Pandemiden sonra hibrit çalışma kalıcı hale gelmiştir [3]; ankete katılanların %79'u 
+haftanın bir kısmında evden çalışmaktadır. Bu durum servise binen kişi sayısının her gün değişmesine yol 
+açmaktadır. İstanbul trafiği yolculuk sürelerini uzattığı için kalkış saati ve yolculuk süresi çalışanların en 
+çok önem verdiği kriterler arasındadır. Şirketler açısından ise çalışan memnuniyeti ve çalışanı elde tutma 
+öncelikli konulardır. Servis de çalışanın her gün kullandığı bir hizmet olduğundan bu memnuniyeti etkiler. 
+Teknolojik etkenler. Akıllı telefonların yaygınlığı, çalışanların rezervasyon ve bildirimlerini bir 
+uygulama üzerinden yapabilmesini sağlamaktadır. GPS ve harita servisleri ucuzlamış, OpenStreetMap 
+gibi açık veri kaynakları ve OR-Tools gibi açık kaynak optimizasyon araçları yaygınlaşmıştır. Sistemi 
+kurmak için gereken teknolojiler bu nedenle hazırdır. Maslak'tan M2 metro hattı geçtiği için servis ile 
+toplu taşıma süresini karşılaştırma özelliği de çalışanın işine yarayacaktır. 
+SWOT 
+Güçlü yönler (S) 
+Zayıf yönler (W) 
+S1. Talep tahmini ve optimizasyona dayalı planlama 
+W1. Havuzlamanın tam faydası için birden 
+fazla şirketin katılımı gerekir 
+S2. Araç sahibi olunmadığından düşük yatırım 
+ihtiyacı 
+W2. Hizmet kalitesi, çalışılan servis firmasının 
+performansına bağlıdır 
+S3. Maliyet, doluluk, emisyon ve memnuniyetin tek 
+platformda ölçülmesi 
+W3. Talep tahmini kullanım verisi biriktikçe 
+iyileşir 
+
+===== PAGE 12 =====
+Güçlü yönler (S) 
+Zayıf yönler (W) 
+S4. 
+Çalışana 
+servis 
+ile 
+toplu taşıma süresi 
+karşılaştırması (5.d'de incelenen rakip firmalarda 
+bulunmuyor) 
+W4. Çalışanların %27'si başka şirketlerle 
+paylaşıma olumsuz yaklaşıyor 
+S5. Çalışanların %71'i zorunlu rezervasyonu kabul 
+ediyor 
+ 
+S6. Servisi kullanmama nedenlerinin %74'ü (ilk üç 
+neden) sabit güzergâh, sabit durak ve tek kalkış 
+saatinden kaynaklanıyor; ServisNet bunları her gün 
+yeniden planlıyor 
+ 
+ 
+Fırsatlar (O) 
+Tehditler (T) 
+O1. Sürdürülebilirlik raporlaması yükümlülüğünün 
+genişlemesi (TSRS) 
+T1. Pazarda Volt Lines ve flexigo gibi yerleşik 
+firmaların bulunması 
+O2. Servis maliyetlerinin artması (İBB tarifesi 
+2026'da iki kez artırıldı) 
+T2. Servis firmalarının kendi uygulamalarını 
+geliştirmesi 
+O3. Hibrit çalışmanın yaygınlaşması (ankette %79) 
+T3. 
+Şirketlerin 
+rakip 
+firmalarla 
+servis 
+paylaşmaya karşı çıkması 
+O4. Maslak'ta yüksek şirket yoğunluğu (yaklaşık 
+790.000 m² ofis) 
+T4. Konum verisine ilişkin gizlilik kaygısı 
+(ankette %18) 
+O5. Levent ve Ataşehir gibi diğer iş merkezlerine 
+yayılabilme 
+T5. Trafik nedeniyle varış saatinde sapma 
+Zayıf yönlerin her biri için önlem belirlenmiştir. W1 için sistem, tek bir şirkette de dinamik rota sayesinde 
+tasarruf sağlayacak şekilde tasarlanmıştır; havuzlama ikinci şirketin katılımıyla gelen ek bir kazançtır. W3 
+için başlangıçta rezervasyon verisi kullanılmakta, tahmin modeli veri biriktikçe devreye girmektedir. W4 
+ve T3 için şirketlerin kiminle eşleşeceğini seçebildiği bölge bazlı havuz önerilmektedir (R5). 
+5.c Pazar araştırması (anket, görüşme, Kano) 
+Pazar araştırmasında iki araç kullanılmıştır: 
+•​
+Çalışan anketi (22 soru, 6-7 dakika): A. Profil (1-4), B. Mevcut durum (5-10: servis durumu, 
+servisi kullanmama nedeni, süreler, doluluk, bildirim, memnuniyet, aylık harcama), C. Kano 
+soruları (11-18), D. Kabul ve önem (19-22: yürüme mesafesi, zorunlu rezervasyon, kriterlerin 
+önemi, konum paylaşımı). Anket Maslak'taki ofislerde çalışan kişilere çevrimiçi olarak 
+ulaştırılmış ve 56 yanıt alınmıştır. 
+•​
+Şirket görüşme formu (20 soru): Şirkette servisten sorumlu insan kaynakları veya idari işler 
+çalışanına yöneliktir; şirket profili, mevcut servis sistemi, maliyet, sorunlar, sürdürülebilirlik ve 
+yeni sisteme bakış başlıklarını içerir. Form, 5. bölümün başında yer alan iki şirket tarafından 
+yanıtlanmıştır. 
+
+===== PAGE 13 =====
+Çalışan anketi sonuçları (n = 56, 30 Ekim-2 Kasım 2026). Katılımcıların %79'u hibrit çalışmakta, 
+%38'i işe birden fazla noktadan gelmektedir. Her gün aynı noktadan aynı saatte geçen bir servis bu 
+çalışanlara uymamaktadır. Anket kolayda örnekleme yöntemiyle yapıldığından sonuçlar Maslak'taki tüm 
+çalışanları temsil etmeyebilir; bu oranlar genelleştirilirken (örneğin 5.d'deki SAM hesabında) bu sınırlılık 
+göz önünde tutulmalıdır. 
+Gösterge 
+Sonuç 
+Çalışma düzeni 
+Hibrit 3-4 gün %41, hibrit 1-2 gün %38, tam ofis %21 
+Geldiği yer 
+18 ilçe; Avrupa yakası %62 (en çok Beşiktaş, 12 kişi), 
+Anadolu yakası %36, İstanbul dışı 1 kişi 
+Birden fazla yerden gelme 
+%38 (2 konum 15 kişi, 3 ve üzeri 6 kişi; n = 55) 
+Mesai başlangıcı 
+Sabit %54, ±30 dk esnek %39, tamamen esnek %7 
+Servis durumu 
+Atanmış servisi var %71, servis var ama atanmamış 
+%9, servis yok %20 
+Kapıdan kapıya süre 
+Servisle ortalama 56 dk (n = 45), toplu taşımayla 76 dk 
+(n = 56); iki süreyi de veren 45 kişinin 29'unda servis 
+daha kısa. Anadolu yakasından gelip servis süresini 
+belirten 19 kişinin 9'unda servis 60 dakikayı aşıyor 
+Servisten memnuniyet (1-5) 
+Ortalama 3,48 (n = 42); %52'si 4 veya 5 puan verdi 
+Aylık cepten ulaşım harcaması 
+Medyan 615 TL (çeyrekler 575-1.275 TL); 10 kişi 0 
+TL. Ortalama (1.749 TL) iki uç değer (13.000 ve 
+30.000 TL) nedeniyle medyan tercih edildi 
+5-10 dk yürüme mesafesindeki duraktan 
+binme 
+Evet %66, duruma göre %27, hayır %7 
+Zorunlu rezervasyonla kullanım (1-5) 
+Ortalama 3,89; %71'i 4 veya 5 puan verdi 
+Uygulamanın konumu görmesi 
+Yalnızca yolculuk sırasında olursa kabul %68, sorun 
+değil %14, rahatsız olurum %18 
+ 
+Ofise gelme günü sayısı çalışma düzeninden (soru 3), varış zaman pencereleri mesai başlangıcından (soru 
+4) türetilmiştir (6.4). Süreler, yanıt aralıklarının orta noktasıyla hesaplanmıştır (30 dk altı = 20 dk, "daha 
+fazla" = 135 dk). 
+Kano analizi. Kano modeli, bir özelliğin müşteri memnuniyetine etkisini beş sınıfta inceler [8]: 
+•​
+Temel (M, must-be): Olması beklenir; varlığı memnuniyeti artırmaz, yokluğu ciddi 
+memnuniyetsizlik yaratır. 
+•​
+Tek boyutlu (O, one-dimensional): Ne kadar iyi sunulursa memnuniyet o kadar artar. 
+•​
+Çekici (A, attractive): Beklenmez; varlığı memnuniyeti belirgin biçimde artırır, yokluğu 
+memnuniyetsizlik yaratmaz. 
+•​
+Kayıtsız (I, indifferent): Varlığı da yokluğu da memnuniyeti etkilemez. 
+
+===== PAGE 14 =====
+•​
+Ters (R, reverse): Varlığı memnuniyetsizlik yaratır. 
+Ankette her özellik için iki soru sorulmuştur: "Bu özellik olsaydı ne hissederdiniz?" ve "Bu özellik 
+olmasaydı ne hissederdiniz?". İki yanıtın birleşimi Kano değerlendirme tablosuyla bir sınıfa atanmış ve 
+her özellik en çok yanıt aldığı sınıfa yerleştirilmiştir. Her özellik için Better ve Worse katsayıları da 
+hesaplanmıştır [9]: 
+ 
+𝐵𝑒𝑡𝑡𝑒𝑟=
+𝐴+𝑂
+𝐴+𝑂+𝑀+𝐼,   𝑊𝑜𝑟𝑠𝑒=−
+𝑂+𝑀
+𝐴+𝑂+𝑀+𝐼
+Better katsayısı özelliğin eklenmesinin memnuniyeti ne kadar artırdığını, Worse katsayısı ise özelliğin 
+olmamasının memnuniyeti ne kadar düşürdüğünü gösterir. Ters (R) ve şüpheli (Q) yanıtlar paydaya 
+katılmaz. Örneğin tahmini varış saati için Better = (28 + 11) / (28 + 11 + 2 + 15) = 39 / 56 = 0,70'tir; yani 
+katılımcıların %70'i bu özellik eklendiğinde memnuniyetinin artacağını belirtmiştir. 
+Özellik 
+Soru 
+Beklenen 
+sınıf 
+Sonuç 
+(yanıt 
+sayıları) 
+Better 
+Worse 
+Servisin anlık konumunu görmek 
+11 
+O 
+A (A23, O14, 
+I13, M6) 
+0,66 
+−0,36 
+Her gün farklı duraktan binebilmek 
+12 
+A 
+I, 
+A'ya 
+yakın 
+(I22, A19) 
+0,50 
+−0,18 
+Bir gün önceden binip binmeyeceğini 
+bildirmek 
+13 
+I veya R 
+I (I24, R10) 
+0,33 
+−0,29 
+Tahmini varış saatini önceden görmek 
+14 
+O 
+A 
+(A28, 
+I15, 
+O11) 
+0,70 
+−0,23 
+Servis 
+ile 
+toplu 
+taşıma 
+süresi 
+karşılaştırması 
+15 
+A 
+I (I32, A16) 
+0,41 
+−0,14 
+Kendi yolculuğunun karbon salımını 
+görmek 
+16 
+A veya I 
+I (44/56) 
+0,15 
+−0,06 
+Başka 
+şirket 
+çalışanlarıyla 
+servis 
+paylaşmak 
+17 
+I veya R 
+I (I35), R15 
+0,10 
+0,00 
+Binmeyeceği günü bildirene puan veya 
+ödül 
+18 
+A 
+A (A26, I23) 
+0,57 
+−0,08 
+
+===== PAGE 15 =====
+ 
+Kano Better-Worse diyagramı 
+Diyagramda yatay eksen Worse katsayısının mutlak değerini, dikey eksen Better katsayısını 
+göstermektedir. Sol üst bölgedeki özellikler çekici, sağ üst bölgedekiler tek boyutlu, sağ alt bölgedekiler 
+temel, sol alt bölgedekiler kayıtsızdır. 
+Kano soruları, ServisNet'in getirdiği yeni özellikleri ölçmek için hazırlanmıştır. Uygun kalkış saati, kısa 
+yolculuk, eve yakın durak ve zamanında varış gibi ihtiyaçlar ise servisten zaten beklenen temel 
+gereksinimler olarak değerlendirilmiş ve önemleri doğrudan soru 21'de ölçülmüştür (1-5 ölçeğinde 
+4,05-4,46). Bu temel gereksinimler Kalite Evi'ne en yüksek ağırlıklarla girmektedir (5.h-i). Yeni 
+özelliklerin hiçbiri temel sınıfta çıkmamıştır. Çalışanlar bu özellikleri henüz servisten beklememekte, 
+eklendiklerinde ise memnuniyetlerinin artacağını belirtmektedir. Anlık konum Worse katsayısı en yüksek 
+(−0,36) ve tek boyutlu sınıfa en yakın özelliktir; rakip ürünlerde de sunulduğu için zamanla temel bir 
+beklentiye dönüşmesi beklenmektedir. 
+Bu sonuçlara göre özellikler üç öncelik grubuna ayrılmıştır: (1) tahmini varış saati ve anlık konum ilk 
+sürümde yer almalıdır; (2) bildirime ödül ve farklı duraktan binme çalışanların ilgisini çeken, ikinci 
+aşamada eklenecek özelliklerdir; (3) süre karşılaştırması ve karbon bilgisi çalışan uygulamasından çok 
+şirket paneline uygundur. Soru 13'te önceden bildirim özelliği sınırlı ilgi görmüş (I24, R10), ancak soru 
+20'de katılımcıların %71'i zorunlu rezervasyon olsa da sistemi kullanacağını belirtmiştir. Çalışanlar 
+bildirimi bir özellik olarak istemese de zorunlu olduğunda kabul etmektedir. Bir katılımcının önerisi 
+doğrultusunda günlük bildirim yerine haftalık plan ve yalnızca değişiklik olduğunda bildirim seçeneği 
+tasarıma eklenmiştir. 
+5.d Pazar ve rekabet analizi 
+Türkiye'de kurumsal servis planlama alanında faaliyet gösteren firmalar bulunmaktadır. Bunların en 
+büyükleri Volt Lines ve flexigo'dur. Volt Lines, aynı bölgedeki şirketlerin servisleri paylaştığı bir modelle 
+
+===== PAGE 16 =====
+çalışmakta, sekiz yılda toplam 15 milyon dolar yatırım almış ve 2026 itibarıyla Dubai'de faaliyete 
+başlamıştır [10]. Firmanın sitesinde 38 binden fazla yolcuya ve İstanbul'da 28 hatta hizmet verildiği 
+belirtilmektedir [11]. flexigo yaklaşık 2016'da TEB için başlayan bir proje olarak kurulmuş, 2021 
+civarında ABD'ye açılmış ve sabit hatlar yerine talebe göre oluşturulan güzergâhlar sunmaktadır [12]. 
+Firmanın sitesinde günlük 30 binden fazla yolcu ve ortalama %32 ulaşım tasarrufu belirtilmektedir [13]. 
+Bu iki firmaya ek olarak servis firmalarına ve şirketlere rota planlama ve takip yazılımı sunan Rotaban 
+[14], Yolport Pass [15], Servis Rotam [16] ve GelServis [17] bulunmaktadır. 
+Bununla birlikte bu çözümlerin pazardaki payı sınırlıdır. İstanbul'da servislerle günde 781.609 yolculuk 
+yapılmaktadır [2]. Her yolcu gidiş ve dönüşte iki yolculuk yaptığı için bu sayı yaklaşık 390 bin günlük 
+servis yolcusuna karşılık gelir. Volt Lines'ın 38 bin ve flexigo'nun 30 bin yolcusu (firma beyanları) 
+toplandığında bile 68 bin kişiye, yani bu yolcuların yaklaşık %17'sine ulaşılmaktadır. flexigo'nun 
+yolcularının bir kısmı yurt dışında olduğu ve 781.609 değeri pandemi dönemine ait olduğu için gerçek 
+pay bundan da düşüktür. Yani İstanbul'daki servis yolcularının büyük çoğunluğu hâlâ sabit güzergâhlı ve 
+dijital planlama kullanılmayan servislerle taşınmaktadır. 
+Firma 
+Bölge 
+Öne çıkan özellikler 
+ServisNet ile karşılaştırma 
+flexigo 
+Türkiye ve 
+ABD 
+Talebe göre güzergâh, rezervasyon, 
+emisyon raporu, komşu firmalarla 
+paylaşımlı kullanım [13] 
+Kapsam olarak en yakın firma; 
+çalışana 
+toplu 
+taşıma 
+karşılaştırması ve açık bir talep 
+tahmini modülü sunulmuyor 
+Volt Lines 
+İstanbul, 
+Ankara, 
+Dubai 
+Kiracılar arası paylaşımlı servis, 
+canlı takip, düşük doluluklu hatların 
+birleştirilmesi, Kapsam 3 emisyon 
+raporu [11] 
+Kendi 
+filosuyla 
+çalışan 
+bir 
+operatör; 
+ServisNet 
+ise 
+araç 
+sahibi 
+olmayan, 
+her 
+servis 
+firmasıyla 
+çalışabilen 
+bir 
+planlama platformu 
+Rotaban, 
+Yolport Pass 
+Türkiye 
+Rota optimizasyonu ve planlama; 
+kapasite, süre ve yürüme mesafesi 
+kısıtları [14], [15] 
+Dönemsel planlama aracı; günlük 
+talebe göre yeniden planlama ve 
+şirketler 
+arası 
+havuzlama 
+bulunmuyor 
+Servis Rotam, 
+GelServis 
+Türkiye 
+Araç 
+takibi, 
+binme 
+bildirimi, 
+yoklama, 
+hakediş; 
+GelServis'te 
+emisyon raporu [16], [17] 
+Mevcut sabit güzergâhı izleme 
+odaklı 
+Via, 
+MoveInSync 
+Global 
+Talebe 
+göre 
+ulaşım, 
+kurumsal 
+çalışan taşıma yönetimi, Kapsam 3 
+emisyon raporu [18], [19] 
+Türkiye'de 
+kurumsal 
+servis 
+faaliyeti bulunmuyor 
+ServisNet'i incelenen firmalardan ayıran dört özellik vardır: (1) çalışana servis ile toplu taşıma süresinin 
+karşılaştırılması (incelenen firmaların hiçbirinde bulunmuyor), (2) rezervasyonun geçmiş veriden talep 
+tahminiyle birleştirilmesi, (3) yöntemi açık bir optimizasyon modeli (MILP ve sezgisel yöntem) ve çözüm 
+kalitesinin raporlanması, (4) servis firmalarına karşı tarafsız, araç sahibi olmayan bir platform olması. 
+Rakiplerin yayımladığı tasarruf oranları firma beyanıdır ve yöntemleri açıklanmamaktadır; ServisNet'te 
+ise tasarruf, modelin optimum çözüme uzaklığı (gap) ile birlikte raporlanacaktır. 
+Pazar büyüklüğü (TAM, SAM, SOM). Pazar büyüklüğü üç düzeyde tanımlanır [20]: 
+
+===== PAGE 17 =====
+•​
+TAM (Total Addressable Market, toplam pazar): Ürünün hitap ettiği ihtiyaç için harcanan 
+toplam tutar. Burada İstanbul'daki tüm personel servisi harcamasıdır. 
+•​
+SAM (Serviceable Available Market, hizmet verilebilir pazar): İş modeli ve seçilen bölgeyle 
+ulaşılabilecek kısım. Burada Maslak'ta servisi olan çalışanların servis harcamasıdır. 
+•​
+SOM (Serviceable Obtainable Market, elde edilebilir pazar): İlk yıllarda gerçekçi olarak 
+kazanılabilecek pay. Burada üçüncü yılda hedeflenen 12 şirketin servis harcamasıdır. 
+Pazar aşağıdan yukarı yöntemle hesaplanmıştır: önce şirketlerin servise harcadığı tutar, ardından bu 
+harcamadan ServisNet'in elde edebileceği gelir bulunmuştur. 
+1.​ Araç maliyeti: İBB personel servis tarifesine göre [4] 26-35 koltuklu araç için ilk kalkış ücreti 
+4.275,66 TL, km başı ücret 50,48 TL'dir. 20 km'lik standart bir güzergâhta 4.275,66 + 20 × 50,48 
+= 5.285,26 TL olur. Bu tutar günlük (gidiş-dönüş) ücret olarak kabul edilmiştir: 22 × 5.285,26 = 
+116.276 TL/araç/ay. Koltuk başına 116.276 / 27 = 4.306,5 TL/ay, yani 51.678 TL/yıl. Buradaki 20 
+km yalnızca pazar büyüklüğü için kullanılan standart güzergâhtır; Ş1 ve Ş2'nin maliyetleri form 
+yanıtlarından alınmıştır. 
+2.​ Maslak'taki çalışan sayısı: 790.000 m² ofis alanı [21] × %86,5 doluluk [22] ÷ 9,6 m²/kişi [23] ≈ 
+71.200 çalışan. 
+3.​ Servisi olan çalışan: 71.200 × 40/56 (ankette atanmış servisi olanların oranı, %71) ≈ 50.800 
+kişi.Bu oran 56 kişilik bir örneklemden geldiği için SAM bir tahmin olarak değerlendirilmelidir. 
+4.​ SAM = 50.800 × 51.678 ≈ 2,63 milyar TL/yıl. 
+5.​ TAM: İstanbul'daki 52.396 personel servisi izin belgesi [1] × 116.276 × 12 ≈ 73,1 milyar TL/yıl. 
+Bir araç birden fazla belge alabildiğinden alt sınır 66.000 × %52,7 ≈ 34.800 araç, yani yaklaşık 
+48,5 milyar TL'dir. 
+6.​ SOM (3. yıl): 12 şirket × ortalama 16 araç × 116.276 × 12 ≈ 268 milyon TL/yıl; SAM'ın yaklaşık 
+%10'u. 
+7.​ ServisNet'in geliri, servis harcamasının yaklaşık %5,6'sı olarak alınmıştır (görüşülen iki şirkette 
+toplam 230.000 / 4.100.000 TL/ay, 5.f). 
+Pazar 
+Tanım 
+Servis 
+harcaması 
+(TL/yıl) 
+ServisNet gelir potansiyeli 
+(TL/yıl) 
+TAM 
+İstanbul personel servisi 
+73,1 milyar 
+4,1 milyar 
+SAM 
+Maslak'ta servisi olan beyaz yaka 
+çalışanlar 
+2,63 milyar 
+147 milyon 
+SOM 
+3. yılda 12 şirket 
+268 milyon 
+15,0 milyon 
+ 
+SOM'dan bulunan 15,0 milyon TL, 5.f'deki finansal modelin 3. yıl gelirine (16,56 milyon TL) yakındır. 
+Aradaki fark, SOM'da şirket başına ortalama 16 araç ve %5,6 oran kullanılmasından, finansal modelde ise 
+doğrudan iki şirketin ortalama ücretinin alınmasından kaynaklanmaktadır. Duyarlılık açısından, kişi başı 
+ofis alanı 12 m² alındığında [24] SAM 2,10 milyar TL olmaktadır. 
+5.e Müşteri analizi 
+ServisNet'in iki hedef kitlesi bulunmaktadır: hizmet bedelini ödeyen şirket ve uygulamayı kullanan 
+çalışan. Servis firmaları ise tedarikçidir. 
+
+===== PAGE 18 =====
+Profil 
+Kim 
+Temel ihtiyaç 
+Kaygı 
+Veri kaynağı 
+Şirket 
+İnsan kaynakları 
+veya idari işler 
+yöneticisi 
+Maliyet düşüşü, doluluk 
+ve 
+emisyon 
+raporu, 
+çalışan memnuniyeti 
+KVKK, 
+başka 
+şirketle paylaşımda 
+güvenlik, 
+kurulum 
+süreci 
+Şirket 
+formu 
+14-19 (Ş1, Ş2) 
+Çalışan: tam 
+ofis 
+Her 
+gün 
+ofise 
+gelen 
+Kısa yolculuk, güvenilir 
+kalkış ve varış saati 
+Durakların 
+değişmesi 
+Anket 
+Çalışan: 
+hibrit 
+Haftada 
+birkaç 
+gün ofise gelen 
+Esnek 
+binme, 
+kolay 
+rezervasyon 
+Rezervasyon 
+zorunluluğu 
+Anket 3, 13, 20 
+Çalışan: 
+vardiyalı 
+Farklı 
+saatlerde 
+çalışan 
+Vardiyaya uygun sefer, 
+gece güvenliği 
+Sefer sayısının az 
+olması 
+Sektör 
+kaynakları 
+Tedarikçi: 
+servis 
+firması 
+Aracı ve şoförü 
+sağlayan firma 
+Düzenli iş, net rota 
+Değişken rota, gelir 
+belirsizliği 
+Servis 
+firmalarının 
+yayımladığı 
+bilgiler, 
+İBB 
+tarifesi [4] 
+Şirket tarafında iki farklı profil bulunmaktadır. Ş1 orta ölçekli ve maliyet odaklıdır, tasarruftan pay 
+modeline açıktır. Ş2 büyük ölçekli, emisyon raporu ve veri güvenliği odaklıdır, sabit lisans tercih etmekte 
+ve paylaşıma kapalıdır. Bu nedenle fiyatlandırmada iki seçenek önerilmektedir (5.f). Çalışan tarafında ise 
+önem sıralaması çalışma düzenine göre belirgin biçimde değişmemektedir: tam ofis çalışanlarında 
+yolculuk süresinin önemi (4,25) hibrit çalışanlardan (4,39-4,57) biraz düşük, kalkış saati ise en önemli 
+kriterdir (4,58). Bu nedenle çalışanlar, çalışma düzeninden çok servis kullanım davranışına göre dört 
+gruba ayrılmıştır. 
+Çalışan 
+grubu 
+Sayı (n 
+= 56) 
+Tanım 
+En 
+önemli 
+kriter (1-5) 
+Memnuniyet 
+(1-5) 
+ServisNet için anlamı 
+Değişken 
+başlangıç 
+18 
+(%32) 
+Servisi var; bazı 
+günler 
+başka 
+yerden 
+çıkıyor 
+veya 
+2+ 
+yerden 
+geliyor 
+Süre 
+4,56; 
+kalkış 
+saati 
+4,50 
+3,72 
+Asıl hedef kitle: her 
+gün değişen alış noktası 
+ve rota 
+Rotadan 
+şikâyetçi 
+11 
+(%20) 
+Servisi var; erken 
+kalkış, 
+uzun 
+yolculuk 
+ya 
+da 
+uzak 
+durak 
+nedeniyle 
+kullanmıyor 
+Kalkış 
+saati 
+4,45 
+2,78 
+En düşük memnuniyet; 
+rota kısaldığında geri 
+kazanılabilecek 
+yolcular 
+Düzenli 
+kullanıcı 
+11 
+(%20) 
+Servisi 
+her 
+gün 
+kullanıyor 
+Durağın 
+yakınlığı 4,64 
+3,82 
+Durak değişikliğine en 
+duyarlı grup; mevcut 
+durakları 
+mümkün 
+olduğunca korunmalı 
+
+===== PAGE 19 =====
+Çalışan 
+grubu 
+Sayı (n 
+= 56) 
+Tanım 
+En 
+önemli 
+kriter (1-5) 
+Memnuniyet 
+(1-5) 
+ServisNet için anlamı 
+Servisi 
+olmayan 
+16 
+(%29) 
+Şirkette servis yok 
+ya 
+da kendisine 
+atanmamış 
+Süre 
+4,56; 
+güvenilirlik 
+4,50 
+3,00 
+(servisi 
+olup 
+atanmamış 
+5 
+kişi) 
+Rezervasyona en istekli 
+grup 
+(4,06/5); 
+yeni 
+talep 
+5.f Fizibilite çalışmaları 
+Fizibilite iki açıdan incelenmiştir. Şirket açısından fizibilite görüşülen iki şirket (Ş1, Ş2) üzerinden ayrı 
+ayrı hesaplanmıştır. ServisNet açısından fizibilitede ise bu iki şirketin ortalaması genel müşteri profili 
+olarak kabul edilmiş ve müşteri sayısı yıllara göre artırılmıştır. 
+Finansal fizibilite: şirket açısından. Hedef doluluk %70 alındığında Ş1'de araç sayısı 12'den 10'a iner ve 
+aylık maliyet %16,7 azalır. Ş2'de 20 araçlık filo yerine 14 midibüs yeterli olur ve maliyet %34,2 azalır. 
+Parametre 
+Ş1 
+Ş2 
+Kaynak 
+Mevcut filo 
+12 midibüs (324 
+koltuk) 
+16 midibüs + 4 otobüs 
+(612 koltuk) 
+Şirket formu, soru 3 
+Günlük ortalama yolcu 
+184 
+260 
+Şirket formu, soru 5 
+Mevcut doluluk 
+%57 
+%42 
+184 / 324; 260 / 612 
+Aylık servis maliyeti 
+1.440.000 TL (12 × 
+120.000) 
+2.660.000 
+TL 
+(16 
+× 
+125.000 + 4 × 165.000) 
+Şirket formu, soru 8 
+Hedef doluluk 
+%70 
+%70 
+Varsayım (model sonucuyla 
+güncellenecek) 
+Yeni sistemde araç 
+27 
+koltuklu 
+midibüs, 
+120.000 
+TL/ay 
+27 
+koltuklu 
+midibüs, 
+125.000 TL/ay 
+Şirket formu, soru 8 
+En yoğun gün / ortalama 
+talep 
+1,2 
+1,2 
+Varsayım (6.6) 
+En fazla doluluk (konfor 
+sınırı) 
+%90 
+%90 
+Kalite Evi 1, H5 
+Aylık iş günü 
+22 
+22 
+Varsayım 
+ServisNet ücreti 
+Tasarruftan 
+%20 
+pay 
+Kullanıcı başı 350 TL/ay 
+sabit lisans 
+Şirket formu, soru 18 
+ 
+Adım 1: Gereken araç sayısı 
+•​
+Ş1: ⌈184 / (27 × 0,70)⌉ = ⌈9,74⌉ = 10 araç. En yoğun gün: 1,2 × 184 = 221 kişi ≤ 10 × 27 = 270 
+koltuk (doluluk %82). 
+•​
+Ş2: ⌈260 / 18,9⌉ = ⌈13,76⌉ = 14 araç. En yoğun gün: 1,2 × 260 = 312 kişi ≤ 378 koltuk (%83); 
+otobüslere gerek kalmamaktadır. 
+
+===== PAGE 20 =====
+Bu hesap yalnızca kapasiteye dayanmaktadır. Yolcuların coğrafi dağılımı ve 1,5 kat süre kısıtı, özellikle 
+Ş2'nin Anadolu yakası hatlarında bazı hatların birleştirilmesini zorlaştırabilir. Ayrıca Ş2'de dönüş iki 
+saatte (17:45 ve 19:00) yapıldığından, 14 araçla çalışılabilmesi için araçların akşam iki sefer yapabileceği 
+varsayılmıştır. Gerçek araç sayısı rota modelinin sonuçlarıyla güncellenecektir. 
+Adım 2: Aylık maliyet ve kişi başı maliyet 
+•​
+Ş1: 10 × 120.000 = 1.200.000 TL/ay; tasarruf 240.000 TL (%16,7). Kişi başı günlük maliyet 
+1.440.000 / (184 × 22) ≈ 356 TL'den 1.200.000 / 4.048 ≈ 296 TL'ye düşmektedir. 
+•​
+Ş2: 14 × 125.000 = 1.750.000 TL/ay; tasarruf 910.000 TL (%34,2). Kişi başı günlük maliyet 
+2.660.000 / (260 × 22) ≈ 465 TL'den 1.750.000 / 5.720 ≈ 306 TL'ye düşmektedir. 
+Adım 3: ServisNet ücreti ve şirketin net kazancı 
+•​
+Ş1: 0,20 × 240.000 = 48.000 TL/ay; net tasarruf 192.000 TL/ay (%13,3). 
+•​
+Ş2: 520 kayıtlı × 350 TL = 182.000 TL/ay (tasarrufun %20'si); net tasarruf 728.000 TL/ay 
+(%27,4). 
+Emisyon etkisi 
+•​
+Varsayım: 27 koltuklu dizel minibüs için 0,54 kg CO₂/km, 45 koltuklu otobüs için 1,25 kg 
+CO₂/km alınmıştır. 0,54 kg/km, DEFRA'nın dizel katsayısıyla (2,58 kg CO₂/L) [6] 100 km'de 
+yaklaşık 21 litre yakıta karşılık gelir ve Transport Scotland'ın minibüs (0,25 kg/km) ile otobüs 
+(1,25 kg/km) değerleri [25] arasında kalmaktadır. 
+•​
+Varsayım: Görüşülen şirketlerin hatları, 5.d'deki 20 km'lik standart güzergâhtan daha uzundur 
+(özellikle Ş2'nin Anadolu yakası hatları). Sabah ve akşam seferleri ile garajdan ilk durağa yapılan 
+boş gidişler birlikte düşünüldüğünde bir araç günde yaklaşık 120 km yol yapmaktadır. Yeni 
+sistemde araç başına düşen durak sayısı arttığı için bu değer 140 km alınmıştır. 
+•​
+Ş1: 12 × 120 × 0,54 = 777,6 kg CO₂/gün → 10 × 140 × 0,54 = 756,0 kg; azalma 21,6 kg (%2,8). 
+•​
+Ş2: (16 × 0,54 + 4 × 1,25) × 120 = 1.636,8 kg CO₂/gün → 14 × 140 × 0,54 = 1.058,4 kg; azalma 
+578,4 kg (%35,3). 
+•​
+İki şirket toplamında günlük emisyon 2.414,4 kg'dan 1.814,4 kg'a, yani günde 600 kg (%24,9) 
+azalmaktadır. Bu, ayda yaklaşık 13,2 ton CO₂ demektir. 
+•​
+Ş1'de rotaların uzaması nedeniyle araç azalmasının emisyona etkisi küçük kalmakta, Ş2'de ise asıl 
+kazanç otobüslerin filodan çıkmasından gelmektedir. Özel araçtan servise geçen çalışanların 
+katkısı hesaba katılmamıştır; bu nedenle hesaplanan azalma bir alt sınırdır. 
+Senaryo analizi (hedef doluluğa göre) 
+Senaryo 
+Hedef doluluk 
+Ş1: araç / tasarruf 
+Ş2: araç / tasarruf 
+Kötümser 
+%55 
+⌈184/14,85⌉ = 13 > 12, mevcut 
+12 araç korunur / %0 
+⌈260 / 14,85⌉ = 18 / %15,4 
+Baz 
+%70 
+10 / %16,7 
+14 / %34,2 
+İyimser 
+%80 
+⌈184/21,6⌉ = 9 araçta en yoğun 
+gün doluluğu %91 olduğundan 
+10 / %16,7 
+⌈260 / 21,6⌉ = 13 (en yoğun gün 
+%89) / %38,9 
+ 
+
+===== PAGE 21 =====
+Kazanç, mevcut doluluk ile hedef doluluk arasındaki fark büyüdükçe artmaktadır: tasarruf ≈ 1 − mevcut / 
+hedef. Ş1 için 1 − 57/70 ≈ %19, Ş2 için 1 − 42/70 = %40'tır; araç sayısı tam sayı olduğundan hesapta 
+%16,7 ve %34,2 elde edilmiştir. Kötümser senaryoda Ş1'de tasarruf oluşmamaktadır, çünkü %55'lik hedef 
+doluluk mevcut doluluğun (%57) altındadır. İyimser senaryoda ise Ş1 için 9 araç yetmemektedir: en 
+yoğun günde 221 kişi 243 koltuğa düşer ve doluluk %90 konfor sınırını aşar. Bu yüzden Ş1'in tasarrufu 
+iyimser senaryoda da %16,7'de kalmaktadır.Ankette araç başına doluluk %38 çıktığı için Maslak'taki 
+şirketlerin çoğunda bu farkın büyük olması beklenmektedir. Doluluğu hedefe yakın olan şirketlerde (Ş1 
+gibi) ServisNet'in katkısı ağırlıklı olarak bilgilendirme, emisyon raporu ve memnuniyet üzerindendir. 
+Modele araç tipi seçiminin (minibüs veya midibüs) eklenmesi bu tür şirketlerde ek tasarruf sağlayabilir. 
+Finansal fizibilite: ServisNet açısından. Bu bölümdeki tüm değerler varsayıma dayanmaktadır. Şirket 
+başına gelir görüşülen iki şirketin ortalamasıdır: Ş1'den tasarruf payı olarak 48.000 TL/ay, Ş2'den sabit 
+lisans olarak 182.000 TL/ay. Buna bağlı olarak iki fiyat seçeneği önerilmektedir: orta ölçekli şirketler için 
+tasarruftan pay, bütçesini önceden bilmek isteyen büyük şirketler için sabit lisans. 
+•​
+Gelir: şirket başına ortalama 115.000 TL/ay, yani 1,38 milyon TL/yıl. Müşteri sayısı 1-5. yıllar 
+için sırasıyla 2, 6, 12, 18 ve 24 şirkettir. İlk müşteriler 3 aylık ücretsiz deneme ile başlayacağı için 
+1. yıl geliri 9 ay üzerinden hesaplanmıştır (2 × 1,38 × 9/12 = 2,07 milyon TL). 
+•​
+Başlangıç yatırımı (0. yıl): ilk sürümün geliştirilmesi için 3,0 milyon TL (4 kişi × 6 ay × 100.000 
+TL + 0,6 milyon TL altyapı ve hukuk). 
+•​
+Sabit gider: 1. yılda 6,0 milyon TL (4 kişilik ekip 4,8 + sunucu ve harita servisi 0,6 + genel gider 
+0,6); her yıl bir kişi eklenmesiyle 1,2 milyon TL artmaktadır. OR-Tools ve OpenStreetMap 
+ücretsizdir. 
+•​
+Değişken gider: şirket başına 120.000 TL/yıl (kurulum ve destek). 
+•​
+İskonto oranı: %45. TCMB politika faizi Ekim 2026'da %36'ya indirilmiştir [36]; erken 
+aşamadaki bir girişimin taşıdığı risk için buna yaklaşık 9 puanlık bir risk primi eklenmiştir. 
+Nakit akışları sabit fiyatlarla verilmiştir. Gelir ve giderlerin enflasyonla birlikte artacağı 
+düşünüldüğünde bu yaklaşım net nakit akışlarını olduğundan düşük gösterir; yani sonuçlar 
+temkinlidir. Vergi hesaba katılmamıştır. 
+Milyon TL 
+Yıl 0 
+Yıl 1 
+Yıl 2 
+Yıl 3 
+Yıl 4 
+Yıl 5 
+Müşteri (şirket) 
+– 
+2 
+6 
+12 
+18 
+24 
+Gelir 
+– 
+2,07 
+8,28 
+16,56 
+24,84 
+33,12 
+Gider 
+3,00 
+6,24 
+7,92 
+9,84 
+11,76 
+13,68 
+Net nakit akışı 
+−3,00 
+−4,17 
+0,36 
+6,72 
+13,08 
+19,44 
+Kümülatif 
+−3,00 
+−7,17 
+−6,81 
+-0,09 
+12,99 
+32,43 
+•​
+Başa baş noktası: 3. yıl sabit gideri 8,4 milyon TL ÷ şirket başına katkı (1,38 − 0,12 = 1,26 
+milyon TL) ≈ 6,7, yani 7 şirket. 
+•​
+Geri ödeme süresi (iskontosuz): 3. yılın sonunda kümülatif nakit akışı −0,09 milyon TL'dir; 3 + 
+0,09 / 13,08 ≈ 3,0 yıl. 
+•​
+Net bugünkü değer (NBD), r = %45: 5 yıllık hesapta +2,49 milyon TL (iç verim oranı %60). 3 
+yıllık hesapta NBD −3,50 milyon TL olduğundan yatırımın geri dönüşü için 5 yıllık bir ufuk 
+gerekmektedir. 
+
+===== PAGE 22 =====
+•​
+Duyarlılık (5 yıllık NBD, r = %45): şirket başına gelir %25 düşük olursa −2,90, %25 yüksek 
+olursa +7,89; müşteri sayısı %50 düşük olursa −7,34, %50 yüksek olursa +12,32; iskonto oranı 
+%35 olursa +5,11, %55 olursa +0,70 milyon TL. Sonucu en çok etkileyen değişken müşteri 
+sayısıdır; bu nedenle şirket katılımı (R1) finansal açıdan da en önemli risktir. 
+Organizasyonel fizibilite. Araç ve şoför çalıştırılmadığı için ekip küçük tutulabilmektedir (yazılım, 
+operasyon planlama, satış). Satış sürecini en çok şirketin servis firmasıyla yaptığı sözleşme belirler: 
+sözleşme araç başına sabit ücretliyse tasarruf ancak sözleşme yenilenirken sağlanabilir. Ş1'in sözleşmesi 1 
+yıllıktır ve Ocak'ta yenilenmektedir; Ş2'nin 2 yıllık ihalesi Temmuz 2027'de sona ermektedir. Bu nedenle 
+satış sürecinin sözleşme yenileme dönemlerinden önce (Ekim-Aralık) yürütülmesi ve ilk yılın 3 aylık 
+ücretsiz denemeyle başlatılması planlanmaktadır. 
+Teknik fizibilite. Gerekli teknolojiler (GPS, harita verisi, açık kaynak çözücüler, mobil uygulama) hazır 
+ve erişilebilir durumdadır. Büyük ölçekli rota probleminin kısa sürede çözülebilmesi için kesin ve sezgisel 
+yöntemler birlikte kullanılmaktadır (6.5). 
+5.g Risk analizi 
+Olasılık ve etki 1-5 ölçeğinde ekip tarafından puanlanmış, risk skoru olasılık × etki olarak hesaplanmıştır. 
+En yüksek skorlu riskler yeterli şirketin katılmaması (R1) ve şirketlerin paylaşıma karşı çıkmasıdır (R5); 
+her ikisinin skoru 16'dır. 
+No 
+Risk 
+Olasılık Etki 
+Skor 
+Önlem 
+R1 
+Havuzlama 
+için 
+yeterli 
+şirketin katılmaması 
+4 
+4 
+16 
+Tek şirkette de dinamik rotayla 
+tasarruf; havuzlama ek kazanç 
+R2 
+Servis firmasında kalite ve 
+güvenilirlik sorunu 
+3 
+4 
+12 
+Hizmet sözleşmesi, performans 
+puanı, 
+birden 
+fazla 
+firmayla 
+çalışma 
+R3 
+Trafik nedeniyle tahmini 
+varış saatinin tutmaması 
+4 
+3 
+12 
+Saate göre seyahat süreleri, varışa 
+güvenlik payı, anlık güncelleme 
+R4 
+Talep 
+tahmininin 
+hatalı 
+olması, çalışanların bildirim 
+yapmaması 
+4 
+3 
+12 
+Bildirime ödül (Kano 18), yedek 
+kapasite, geçmiş veriden öğrenme 
+R5 
+Şirketlerin rakip şirketlerle 
+servis 
+paylaşmaya 
+karşı 
+çıkması 
+4 
+4 
+16 
+Bölge bazlı havuz, şirketin kiminle 
+eşleşeceğini 
+seçmesi, 
+kimlik 
+doğrulama 
+R6 
+KVKK ihlali veya konum 
+verisinin 
+kötüye 
+kullanılması 
+2 
+5 
+10 
+Açık rıza, en az veri toplama, 
+anonimleştirme, saklama süresi 
+sınırı 
+R7 
+Rakiplerin benzer tahmin 
+özelliğini eklemesi 
+3 
+3 
+9 
+Açık 
+model, 
+toplu 
+taşıma 
+karşılaştırması, tarafsız platform 
+
+===== PAGE 23 =====
+No 
+Risk 
+Olasılık Etki 
+Skor 
+Önlem 
+R8 
+Çalışanların 
+değişen 
+duraklara 
+ve 
+yürüme 
+mesafesine karşı çıkması 
+2 
+3 
+6 
+En fazla yürüme süresi kısıtı, 
+kazanılan sürenin gösterilmesi 
+R9 
+Modelin 
+büyük 
+ölçekte 
+makul sürede çözülememesi 
+3 
+2 
+6 
+Sezgisel 
+yöntem, 
+planlamanın 
+gece yapılması, bölgelere ayırma 
+ 
+Risk puanları belirlenirken anket sonuçları ve görüşülen şirketlerin yanıtları da dikkate alınmıştır. R5'in 
+olasılığı yüksek tutulmuştur, çünkü Ş2 paylaşıma kapalıdır ve çalışanların %27'si başka şirketlerle aynı 
+servisi kullanmaya olumsuz bakmaktadır. Tanımadığı kişilerle yolculuğa ilişkin güven ve güvenlik 
+kaygısı, paylaşımlı yolculuk literatüründe de temel engellerden biri olarak gösterilmektedir [26]. Önlem 
+olarak şirketlerin kiminle eşleşeceğini kendilerinin seçebildiği bölge bazlı havuz önerilmiştir. Çalışanların 
+%66'sı durağa 5-10 dakika yürümeyi kabul ettiği için durak değişikliğine itiraz riski (R8) düşük 
+değerlendirilmiştir. Konum paylaşımına ilişkin kaygılar (R6) için ise konum takibi yalnızca yolculuk 
+süresiyle sınırlandırılmıştır. 
+5.h-i Yeni sistem tasarımı: ihtiyaçlar ve tasarım gereksinimleri (Kalite Evleri) 
+Biri çalışan, biri şirket için olmak üzere iki Kalite Evi oluşturulmuştur [27]. Müşteri ihtiyaçlarının (NE) 
+ağırlıkları anketten ve görüşülen iki şirketten alınmış; tasarım gereksinimleri (NASIL) ve hedef değerler 
+taslak olarak belirlenmiştir. 
+Kalite Evi 1: Çalışan 
+Müşteri 
+ihtiyacı (NE) 
+Önem (1-5) 
+Göreli 
+ağırlık 
+Ağırlık 
+kaynağı 
+Tasarım 
+gereksinimi 
+(NASIL) 
+Hedef 
+Uygun 
+kalkış 
+saati 
+4,46 
+0,215 
+Anket 21 
+İlk alış saati, varış zaman 
+penceresi 
+Alış ≥ T − 90 dk (T 
+= mesai başlangıcı) 
+Kısa yolculuk 
+4,43 
+0,214 
+Anket 21 
+Yolculuk süresi / direkt 
+süre 
+≤ 1,5 
+Eve yakın durak 
+4,20 
+0,203 
+Anket 19, 
+21 
+En fazla yürüme mesafesi 
+5-10 dk yürüme 
+Zamanında varış 
+4,05 
+0,195 
+Anket 21 
+Tahmini varıştan sapma 
+≤ 10 dk (varsayım) 
+Konfor 
+3,59 
+0,173 
+Anket 21 
+En fazla doluluk, araç tipi 
+≤ %90 (27 koltukta 
+24 kişi); midibüs ve 
+minibüs 
+Esnek binme 
+Kano 
+Better 
+0,50 
+Kano 12, 
+13 
+Rezervasyon kapanış saati, 
+durak sayısı 
+Haftalık 
+plan 
++ 
+değişiklik bildirimi 
+Bilgilendirme 
+(konum, varış) 
+Kano 
+Better 
+0,70 
+Kano 11, 
+14 
+Konum güncelleme sıklığı 
+30 
+sn, 
+yalnızca 
+yolculuk sırasında 
+Gizlilik 
+– 
+– 
+Anket 22 
+KVKK açık rıza, konum 
+yalnızca yolculukta 
+Tam uyum 
+
+===== PAGE 24 =====
+ 
+ 
+Önem değerleri anket soru 21'deki 1-5 puanların ortalamasıdır; göreli ağırlık, her ortalamanın ortalamalar 
+toplamına bölünmesiyle bulunmuştur (örneğin 4,46 / 20,73 = 0,215). Ankette puanlanmayan esnek binme 
+ve bilgilendirme ihtiyaçları Kano Better katsayısı × 5 ile (0,50 → 2,50; 0,70 → 3,48), gizlilik ise konum 
+paylaşımına şart koyan veya karşı çıkanların oranı × 5 ile (48/56 → 4,29) puanlanmıştır. Bu üç ihtiyaç 
+teknik önem hesabına puanlarıyla doğrudan girmektedir. İlişki puanları ekip tarafından belirlenmiştir. 
+Teknik önem = Σ (NE önemi × ilişki puanı) olarak hesaplanmıştır. Örneğin H2 (yolculuk süresi / direkt 
+süre) için: 3×4,46 + 9×4,43 + 3×4,20 + 3×4,05 + 1×3,59 + 1×2,50 = 84,1 (%19, en yüksek değer). Bu 
+sonuç, modelde yolcu süresini "direkt sürenin en fazla 1,5 katı" kısıtıyla sınırlama kararını 
+desteklemektedir. Çatıdaki en önemli çatışma H2 ile H3 arasındadır: durak sayısı artırılarak yürüme 
+mesafesi kısaltılırsa yolculuk uzar; bu denge durakların birleştirilmesiyle kurulmaktadır. 
+ 
+
+===== PAGE 25 =====
+Kalite Evi 2: Şirket (insan kaynakları / idari işler) 
+Müşteri 
+ihtiyacı 
+(NE) 
+Önem (Ş1, Ş2) 
+Tasarım gereksinimi (NASIL) 
+Hedef 
+Maliyet düşüşü 
+4,5 (5, 4) 
+Ortalama 
+doluluk, 
+kişi 
+başı 
+maliyet 
+%70; kişi başı günlük yaklaşık 
+300 TL 
+Doluluk raporu 
+4 (4, 4) 
+Raporlama sıklığı, panel 
+Günlük 
+Emisyon raporu 
+4 (3, 5) 
+Emisyon hesabı (km × katsayı) 
+Kapsam 3 raporuna uygun 
+Çalışan 
+memnuniyeti 
+4 (4, 4) 
+Memnuniyet ölçümü 
+Mevcut 3,48 / 5; hedef ≥ 4,0 
+(varsayım) 
+Kolay kurulum 
+3,5 (3, 4) 
+İnsan kaynakları sistemiyle veri 
+aktarımı 
+İlk sürümde Excel yükleme, 
+sonra API; kurulum ≤ 1 iş 
+günü 
+Veri 
+güvenliği, 
+KVKK 
+5 (5, 5) 
+Şifreleme, erişim yetkisi 
+Tam uyum 
+ 
+
+===== PAGE 26 =====
+Önem değerleri, görüşülen iki şirketin görüşme formu soru 16'ya verdiği puanların ortalamasıdır. 
+Örneğin T1 (ortalama doluluk) için teknik önem 9×4,5 + 3×4 + 3×4 + 1×4 = 68,5'tir. Bu değer toplam 
+335,5 içinde %20 ile en yüksek değerdir; onu raporlama paneli izlemektedir (63, %19). Ş2 emisyon 
+raporuna 5 puan vermiştir; sürdürülebilirlik raporu hazırlamak zorunda olan büyük şirketlerde emisyon 
+raporu satışta öne çıkarılabilecek bir özelliktir. Çatıdaki en önemli çatışma ortalama doluluk (T1) ile 
+çalışan memnuniyeti (T5) arasındadır: araçlar fazla dolarsa konfor ve memnuniyet düşebilir. Bu çatışma, 
+çalışan evindeki en fazla doluluk hedefiyle (H5, %90) dengelenmektedir. 
+6. Sistem Tasarım Araçları ve Gerekçeleri 
+Sistemin merkezinde, talep tahminiyle beslenen, kapasite ve zaman penceresi kısıtlı bir araç rotalama 
+problemi yer almaktadır. Bu problemin küçük örneklerde MILP ile kesin olarak, gerçek ölçekte ise 
+sezgisel yöntemlerle çözülmesi planlanmaktadır. 
+6.1 Literatür taraması 
+Personel servisi rotalama. Personel servisi planlaması literatürde çoğunlukla okul servisi rotalama 
+problemi üzerinden incelenmektedir. Park ve Kim [28] bu problemi durak seçimi, rota oluşturma ve 
+çizelgeleme gibi alt problemlere ayırarak ele alır. Ratchawat [29], 323 çalışanlı bir şirketin servis 
+sistemini yeniden tasarlayarak araç sayısını 9'dan 7'ye indirmiş ve maliyette yaklaşık %22 tasarruf 
+sağlamıştır. Bu çalışmalarda güzergâhlar dönemde bir kez planlanmakta ve yolcuların her gün aynı 
+servise bindiği kabul edilmektedir. 
+Talebe göre taşıma ve havuzlama. Günlük değişen talebe göre planlama yapılan problem literatürde 
+dial-a-ride problemi olarak bilinir. Cordeau ve Laporte [30], yolcunun araçta geçirdiği süreyi bir hizmet 
+kalitesi kısıtı olarak tanımlar; bu çalışmadaki "yolculuk süresi en fazla direkt sürenin 1,5 katı" kısıtı bu 
+yaklaşıma dayanmaktadır. Alonso-Mora vd. [31], yolcular aynı araçlarda havuzlandığında gereken araç 
+sayısının belirgin biçimde azaldığını gösterir. Barrero vd. [3] ise pandemiden sonra hibrit çalışmanın 
+kalıcı hale geldiğini ve ofise gelen kişi sayısının günden güne değiştiğini ortaya koyar. 
+Çözüm yöntemleri ve emisyon. Araç rotalama problemlerinde küçük örnekler karışık tamsayılı 
+programlama (MILP) ile kesin olarak, gerçek ölçekli örnekler ise sezgisel yöntemlerle çözülmektedir 
+[32]. Bektaş ve Laporte [33], amaç fonksiyonuna yakıt ve emisyon maliyetini ekleyerek rotalamada 
+emisyonun da en aza indirilebileceğini göstermiştir; 6.4'teki "maliyet + λ × emisyon" amacı bu çalışmaya 
+dayanmaktadır. 
+Projenin katkısı. İncelenen personel servisi çalışmaları tek şirket ve sabit güzergâh üzerine kuruludur. 
+ServisNet ise aynı iş bölgesindeki birden fazla şirketin çalışanlarını günlük rezervasyon ve talep 
+tahminine dayanarak ortak servislerde buluşturmakta, maliyetle birlikte emisyonu da en aza indirmeyi 
+hedeflemektedir. 
+6.2 Varsayımların dayanağı 
+Varsayım 
+Değer 
+Kaynak 
+Araç maliyeti (5d, 5f) 
+116.276 TL/araç/ay (fizibilitede 
+120.000) 
+[4], şirket formu soru 8 
+Personel servisi sayısı (5d) 
+52.396 izin belgesi 
+[1] 
+
+===== PAGE 27 =====
+Varsayım 
+Değer 
+Kaynak 
+Maslak ofis alanı ve doluluğu (5d) 
+790.000 m²; %86,5 
+[21], [22] 
+Kişi başı ofis alanı (5d) 
+9,6 m² (aralık 9,6-12) 
+[23], [24] 
+Yolculuk süresi ≤ 1,5 × direkt (6.4) 
+1,5 
+[30] 
+MILP + sezgisel yöntem (6.5) 
+– 
+[32] 
+Tasarruf oranı (5f) 
+%16,7 (Ş1), %34,2 (Ş2) 
+Tek 
+şirkette 
+yaklaşık 
+%22 [29]; havuzlamayla 
+daha yüksek [31] 
+Talep değişkenliği (6.6) 
+Her çalışan için Bernoulli dağılımı 
+[3] ve anket 
+Araç başı doluluk (5a) 
+Harmonik ortalama, yaklaşık %38 
+[7] 
+Emisyon katsayısı (5f) 
+0,54 kg CO₂/km 
+[25], [6] 
+Paylaşıma itiraz (R5) 
+%27 
+Anket ve [26] 
+Pazar büyüklüğü yöntemi (5d) 
+Aşağıdan yukarı 
+[20] 
+6.3 Problem türü 
+Problem, kapasite ve zaman penceresi kısıtlı araç rotalama problemi (CVRPTW) ailesinde yer 
+almaktadır. Bütün yolcuların varış noktası Maslak olduğu için birçok noktadan tek noktaya yönelen bir 
+yapı söz konusudur; birden fazla şirketin aynı bölgede bulunması havuzlamayı mümkün kılmaktadır. 
+Durakların seçimi de karar değişkeni olduğunda problem, okul servisi literatüründeki durak seçimli 
+rotalama problemine benzemektedir [28]. 
+6.4 Model taslağı 
+Kümeler ve parametreler: N = duraklar (0 = Maslak varış noktası), K = araçlar, Q_k = araç kapasitesi 
+(konforu sağlamak için %90 doluluk kuralıyla) , q_i = i durağındaki tahmini yolcu sayısı, c_ij = i ile j 
+arasındaki maliyet (km × km başı maliyet), e_ij = i ile j arasındaki emisyon (km × CO₂ katsayısı), t_ij = 
+seyahat süresi, f_k = aracın sabit kullanım maliyeti (aylık ücret/22), [a_i, b_i] = zaman penceresi, d_i = 
+duraktan Maslak'a direkt süre, M = yeterince büyük bir sayı 
+Karar değişkenleri: x_ijk ∈ {0,1} (k aracı i'den j'ye gidiyor mu), y_k ∈ {0,1} (k aracı kullanılıyor mu), 
+s_ik ≥ 0 (k aracının i'ye varış zamanı). 
+Amaç fonksiyonu: Maliyet ve emisyonun toplamını en aza indirmek. Emisyon, karbon fiyatı λ (TL/kg 
+CO₂) ile parasal değere dönüştürülmektedir. 
+ 
+𝑚𝑖𝑛
+𝑘∈𝐾
+∑𝑓𝑘𝑦𝑘+
+𝑘∈𝐾
+∑
+𝑖∈𝑁
+∑
+𝑗∈𝑁
+∑𝑐𝑖𝑗+ λ𝑒𝑖𝑗
+(
+)𝑥𝑖𝑗𝑘
+Kısıtlar: 
+1.​ O gün yolcusu olan her durağa tam olarak bir araç uğrar. Bir duraktaki talep araç kapasitesini 
+aşıyorsa durak, modelde aynı konumda iki ayrı düğüm olarak tanımlanır. 
+
+===== PAGE 28 =====
+2.​ Bir aracın topladığı yolcu sayısı kapasitesini (Q_k) aşamaz. 
+3.​ Akış korunur, her rota ilk duraktan başlar ve Maslak'ta biter. Garajdan ilk durağa boş gidiş 
+maliyete ayrıca eklenir. 
+4.​ Zaman pencereleri: her yolcu Maslak'a [a_i, b_i] aralığında varır. Pencereler mesai başlangıcı 
+T'ye göre, anket soru 4'teki mesai esnekliğinden türetilmiştir (aşağıdaki tablo). Aynı durakta 
+penceresi farklı yolcular varsa durağın penceresi bu pencerelerin kesişimi olarak alınır; kesişim 
+boşsa durak ayrı düğümlere bölünür. İlk alış T − 90 dakikadan önce olamaz. 
+5.​ Yolcu süresi kısıtı: bir yolcunun araçta geçirdiği süre, o duraktan Maslak'a direkt sürenin en fazla 
+1,5 katı olabilir. 
+6.​ Alt turların önlenmesi (MTZ kısıtları veya zaman değişkenleri ile). 
+7.​ Durak seçimi bu taslakta bir ön işleme adımı olarak ele alınır: her çalışan yalnızca en fazla 10 
+dakika yürüme mesafesindeki aday duraklara atanabilir ve q_i değerleri bu atamadan sonra 
+hesaplanır. 
+ 
+Mesai esnekliği (soru 4) 
+Yanıt 
+Varış penceresi [a_i, b_i] 
+Genişlik 
+Sabit 
+30 (%54) 
+[T − 30, T] 
+30 dk 
+±30 dk esnek 
+22 (%39) 
+[T − 30, T + 30] 
+60 dk 
+Tamamen esnek 
+4 (%7) 
+[T − 60, T + 60] 
+120 dk 
+ 
+T şirketin mesai başlangıcıdır. Model farklı mesai saatlerine ve vardiyalara uygulanabilsin diye T için 
+sabit bir saat seçilmemiştir. Sabit ve ±30 dakika esnek çalışanların 30 dakikadan fazla erken varmak 
+istemediği varsayılmıştır; tamamen esnek çalışanlar için pencere her iki yönde 60 dakika 
+alınmıştır.Ortalama pencere genişliği = (30×30 + 22×60 + 4×120) / 56 = 2.700 / 56 ≈ 48 dk. Dönüş 
+pencereleri de aynı şekilde mesai bitişine göre kurulur. Pencere genişledikçe aynı araca daha fazla yolcu 
+sığdırılabildiği için esnek çalışanlar havuzlamayı kolaylaştırır. 
+ 
+𝑠0𝑘−𝑠𝑖𝑘≤1. 5 𝑑𝑖 +  𝑀(1 − Σ  𝑥ᵢ ₖ)  ∀𝑖∈𝑁,  𝑘∈𝐾
+Parantez içindeki terim, k aracı i durağına uğramıyorsa kısıtı devre dışı bırakır; araç durağa uğruyorsa 
+kısıt s₀  − sᵢ  ≤ 1,5 dᵢ haline gelir. 
+Yapının gerekçesi: Maliyet ve emisyon aynı birimde (TL) toplanabildiği için amaç fonksiyonunda yer 
+almaktadır. Yolcu süresi ise amaca ağırlıkla eklenmek yerine kısıt olarak tanımlanmıştır. Bu şekilde "bir 
+dakika kaç TL eder" sorusuna keyfi bir yanıt vermek gerekmez ve çalışana belirli bir süre sınırı tanınmış 
+olur. λ için duyarlılık analizi yapılacaktır. 
+6.5 Çözüm yaklaşımı 
+Gerçek ölçekte (yüzlerce yolcu, onlarca araç) günlük planın kısa sürede hazırlanabilmesi için iki aşamalı 
+bir yaklaşım kullanılacaktır: 
+•​
+Küçük örnek (15-25 durak): MILP modeli Gurobi veya OR-Tools ile kesin olarak çözülür ve 
+karşılaştırma için referans alınır. 
+•​
+Gerçek ölçek: Başlangıç çözümü Clarke-Wright tasarruf algoritmasıyla bulunur, ardından 2-opt 
+ve Tabu Arama veya ALNS ile iyileştirilir. 
+
+===== PAGE 29 =====
+•​
+Kontrol: Küçük örneklerde sezgisel yöntemin bulduğu çözüm kesin çözümle karşılaştırılır: gap = 
+(sezgisel − optimum) / optimum. Sezgisel yöntemin optimuma ne kadar yaklaştığı bu oranla 
+raporlanır. 
+6.6 Talep tarafı 
+Modeldeki q_i iki kaynaktan gelir: (1) çalışanın bir gün önceden yaptığı rezervasyon, (2) rezervasyon 
+yapmayanlar ve son dakika değişiklikleri için geçmiş veriden tahmin (gün, hava durumu, çalışma düzeni 
+gibi bilgilerle "yarın kim binmeyecek" tahmini). Tahmin modeli BM ekibi tarafından geliştirilecek; EM 
+ekibi tahmin hatasının ne kadar yedek kapasite gerektireceğini belirleyecektir. 
+Sentetik talep verisi için anket parametreleri: Geçmiş kullanım verisi bulunmadığından talep, 
+aşağıdaki değerlerle simüle edilecektir. 
+Parametre 
+Değer 
+Kaynak 
+Ofise gelme olasılığı p 
+Hibrit 1-2 gün 0,30; hibrit 3-4 gün 0,70; tam ofis 1,00; ağırlıklı 
+ortalama 0,61. Ş1'de şirket politikası gereği herkes için 0,60 
+Soru 3; Ş1 için 
+form soru 1 
+İlçe dağılımı 
+Beşiktaş 
+%21, 
+Üsküdar 
+%11, 
+Şişli 
+ve 
+Sarıyer 
+%9, 
+Gaziosmanpaşa %7, Ümraniye, Kâğıthane ve Sancaktepe %5, 
+diğer 10 ilçe ve İstanbul dışı %27 
+Soru 1 
+Başlangıç noktası sayısı 
+1 konum %62, 2 konum %27, 3 ve üzeri %11 
+Soru 2 
+Binmeme bildirimi 
+Her zaman %56, bazen %12, hiç %33 (servis kullanan 43 kişi) 
+Soru 8 
+Zorunlu rezervasyona katılım 
+%71 (4-5 puan) 
+Soru 20 
+Varış penceresi 
+30 / 60 / 120 dk; oranlar %54 / %39 / %7 
+Soru 4 
+ 
+Günlük talep, her çalışan için ayrı bir Bernoulli değişkeninin toplamı olarak modellenir: 
+ 
+𝐷=
+𝑘=1
+𝑁
+∑𝑋𝑘,  𝑋𝑘∼𝐵𝑒𝑟𝑛𝑜𝑢𝑙𝑙𝑖𝑝𝑘
+( ),  𝐸𝐷
+[ ] =
+𝑘
+∑𝑝𝑘,  𝑉𝑎𝑟𝐷
+( ) =
+𝑘
+∑𝑝𝑘1 −𝑝𝑘
+(
+)
+Örneğin Ş1'de kayıtlı 350 çalışanın hepsi haftada 3 gün ofise geldiği için p = 0,6'dır: E[D] = 350 × 0,6 = 
+210 kişi/gün ofise gelir. Varyans = 350 × 0,6 × 0,4 = 84, yani σ ≈ 9,2. Ofise gelenlerin yaklaşık %88'i 
+servise bindiğinde (184 / 210) formda belirtilen 184 yolcuya ulaşılır. Çalışanlar birbirinden bağımsız 
+olsaydı en yoğun gün oranı (μ + 2σ) / μ = (210 + 18,3) / 210 ≈ 1,09 olurdu. Ancak hibrit çalışanlar 
+Salı-Perşembe günlerine yığıldığı için [3] bu bağımsızlık varsayımı geçerli değildir; bu nedenle 
+fizibilitede 1,2 oranı kullanılmıştır. 
+6.7 Sistem akışı 
+1.​ Talep toplama: çalışan uygulamasından rezervasyon ve geçmiş kullanım verisi. 
+2.​ Talep tahmini: her durakta beklenen yolcu sayısı. 
+3.​ Rota optimizasyonu: araç sayısı, hangi aracın hangi duraklara gideceği, sıralama ve kalkış 
+saatleri. 
+4.​ Rota ve araç talebinin servis firmasına iletilmesi. 
+5.​ Çalışana bildirim: durak, kalkış saati, tahmini varış ve toplu taşıma karşılaştırması. 
+
+===== PAGE 30 =====
+6.​ Kimin bindiği ve gerçek sürelerin kaydedilip tahmin modeline geri beslenmesi; şirkete doluluk, 
+maliyet ve emisyon raporu. 
+ 
+ 
+Bu döngü her iş günü tekrarlanmaktadır. 6. adımda kaydedilen veri ertesi günün tahminine girer. 
+Binmeyeceğini hiç bildirmeyen %33'lük grubun davranışı da bu kayıtlar biriktikçe tahmin edilebilir hale 
+gelir. 
+6.8 Araçlar ve gerekçeleri 
+ 
+Araç 
+Kullanım amacı 
+Gerekçe 
+Python (pandas vb.) 
+Modelleme, veri işleme, anket 
+analizi, prototip 
+Optimizasyon 
+ve 
+veri 
+analizi 
+kütüphaneleri hazır; iki ekibin ortak dili 
+Gurobi (akademik lisans) 
+Küçük 
+örneklerde 
+MILP'in 
+kesin çözümü 
+Hızlı ve yaygın kullanılan bir çözücü; 
+akademik lisans ücretsiz 
+Google OR-Tools 
+Gerçek ölçekte rota çözümü ve 
+sezgisel karşılaştırma 
+Açık kaynak, hazır CVRPTW desteği, 
+lisans ücreti yok 
+OpenStreetMap ve OSRM 
+Mesafe ve süre matrisleri, durak 
+konumları 
+Ücretsiz ve açık harita verisi 
+Km başı CO₂ katsayısı 
+Emisyon hesabı 
+Sera 
+gazı 
+raporlamasında 
+kullanılan 
+yöntemle uyumlu [6] 
+Excel 
+Kano, Kalite Evi ve fizibilite 
+tabloları 
+Hesapların kolayca takip edilebilmesi 
+Google Forms 
+Anket 
+Hızlı ve ücretsiz 
+ 
+Yazılım teknolojileri (makine öğrenmesi kütüphanesi, sunucu tarafı, mobil arayüz) BM ekibi tarafından 
+madde 8-9 kapsamında belirlenecektir. 
+
+===== PAGE 31 =====
+7. Proje İçin Gerekli Veri Seti 
+Bu bölümde, 6. bölümde tanımlanan rota modelinin ve talep tahmininin çalışması için gereken veri seti 
+tanımlanmıştır. Şirketlerin günlük servis kullanım verisi kamuya açık olmadığından veri seti üç tür 
+kaynaktan oluşturulmaktadır: açık veri kaynakları (İBB Açık Veri Portalı, OpenStreetMap), resmi tarifeler 
+ve emisyon katsayıları ile çalışan anketi ve görüşülen iki şirketten elde edilen parametrelerle üretilen 
+sentetik veri. Sistem kullanılmaya başladığında sentetik verinin yerini uygulama üzerinden toplanan 
+gerçek rezervasyon ve yolculuk verisi alacaktır. 
+7.1 Veri setinin kapsamı 
+Veri seti, görüşülen iki şirketin servise kayıtlı çalışanları için hazırlanacaktır: Ş1'de 350, Ş2'de 520 olmak 
+üzere toplam 870 kişi. Fizibilite hesapları da bu iki şirket üzerinden yapıldığı için modelin sonuçları 
+doğrudan fizibilite sonuçlarıyla karşılaştırılabilecektir. Geçmiş talep verisi 3 aylık bir dönem (66 iş günü) 
+için üretilecektir. 
+7.2 Veri setleri 
+Veri seti 
+İçerik (alanlar) 
+Kaynak 
+Boyut 
+Kullanıldığı yer 
+Çalışan 
+Çalışan no, şirket, ikamet ilçesi 
+ve mahallesi, çalışma düzeni, 
+mesai başlangıç ve bitiş saati, 
+mesai esnekliği 
+Anket 
+dağılımlarından ve 
+şirket bilgilerinden 
+sentetik (soru 1-4, 
+form soru 1) 
+870 satır 
+Talep 
+tahmini, 
+zaman 
+pencereleri 
+(6.4, 6.6) 
+Günlük talep 
+Tarih, gün, çalışan no, ofise 
+geldi mi, servise bindi mi, 
+binmeme bildirimi yaptı mı 
+Sentetik, Bernoulli 
+yöntemi (6.6) 
+870 
+× 
+66 
+≈ 
+57.000 satır 
+Talep 
+tahmin 
+modelinin eğitimi 
+Haftalık 
+yoğunluk 
+deseni 
+İstasyon, tarih, saat, yolcu 
+sayısı 
+İBB 
+Açık 
+Veri: 
+istasyon bazlı yolcu 
+sayıları 
+[34] 
+ve 
+saatlik toplu taşıma 
+verisi [35] 
+Maslak'taki M2 
+istasyonları, 3 ay 
+Günler arası talep 
+farkının ayarlanması 
+Durak 
+Durak no, ad, enlem, boylam, 
+ilçe 
+OpenStreetMap 
+Yaklaşık 
+100-150 
+aday 
+durak (varsayım) 
+Rota modeli, durak 
+seçimi 
+Mesafe 
+ve 
+süre matrisi 
+Başlangıç, varış, mesafe (km), 
+süre (dk), saat dilimi 
+OSRM 
+(OpenStreetMap 
+verisiyle) 
+Durak sayısı × 
+durak sayısı 
+c_ij, t_ij ve e_ij 
+parametreleri (6.4) 
+Araç 
+Araç tipi, koltuk sayısı, aylık 
+sabit maliyet, km başı maliyet, 
+CO₂ katsayısı 
+İBB 
+tarifesi 
+[4], 
+görüşülen şirketler, 
+DEFRA [6] 
+3 
+araç 
+tipi 
+(minibüs, 
+midibüs,  
+otobüs) 
+f_k, 
+Q_k 
+ve 
+emisyon hesabı 
+Şirket 
+Şirket 
+no, 
+konum, 
+mesai 
+saatleri, 
+paylaşım 
+tercihi, 
+mevcut filo 
+Görüşülen şirketler 
+(Ş1, Ş2) 
+2 satır 
+Havuzlama kısıtları, 
+fizibilite 
+karşılaştırması 
+
+===== PAGE 32 =====
+Veri seti 
+İçerik (alanlar) 
+Kaynak 
+Boyut 
+Kullanıldığı yer 
+Gerçekleşen 
+yolculuk 
+Tarih, araç, durak, binen kişi 
+sayısı, gerçek varış saati 
+Sistem 
+çalışırken 
+uygulamadan; 
+demoda sentetik 
+Her 
+gün 
+yeni 
+kayıt 
+Tahminin 
+geri 
+beslenmesi, doluluk 
+ve emisyon raporu 
+7.3 Sentetik verinin üretilmesi 
+Geçmiş kullanım verisi aşağıdaki adımlarla üretilecektir: 
+1.​ Çalışan tablosu: Her çalışana anketteki oranlara göre bir ikamet ilçesi (soru 1), çalışma düzeni 
+(soru 3) ve mesai esnekliği (soru 4) atanır. Çalışanın konumu, o ilçedeki aday duraklardan biri 
+olarak seçilir. 
+2.​ Ofise gelme olasılığı: Çalışma düzenine göre p belirlenir: hibrit 1-2 gün için 0,30, haftada 3 gün 
+için 0,60, hibrit 3-4 gün için 0,70. 
+3.​ Gün etkisi: Maslak'taki M2 istasyonlarının günlük yolcu sayılarından [34] her iş gününün 
+haftalık ortalamaya oranı hesaplanır. p bu oranla çarpılarak (en fazla 1 olacak şekilde) günlere 
+göre ayarlanır. 
+4.​ Günlük talep: Her iş günü ve her çalışan için ofise gelip gelmediği Bernoulli dağılımıyla 
+belirlenir ve bu işlem 66 iş günü boyunca tekrarlanır. 
+5.​ Servis kullanımı: Ofise gelen çalışanların bir kısmı o gün servis yerine başka bir ulaşım yolu 
+kullanır (soru 6). Bu oran, üretilen günlük ortalama yolcu sayısı görüşülen şirketlerdeki değerleri 
+(Ş1 için yaklaşık 184, Ş2 için yaklaşık 260 kişi) verecek şekilde ayarlanır.Ş1'de bu, ofise 
+gelenlerin yaklaşık %88'inin servise binmesi demektir. 
+6.​ Bildirim davranışı: Servise binmeyen çalışanların bunu önceden bildirip bildirmediği anket soru 
+8'deki oranlarla atanır (her zaman %56, bazen %12, hiç %33). 
+Üretilen veride çalışan davranışı anketten ve şirket bilgilerinden, günler arasındaki fark ise Maslak'taki 
+metro istasyonlarının gerçek yolcu sayılarından gelmektedir. 
+7.4 Veri gizliliği 
+Veri setinde çalışanların adı veya kimlik bilgisi yer almaz; her çalışan yalnızca bir numarayla temsil edilir. 
+Ev adresi yerine mahalle düzeyinde konum ve en yakın durak kullanılır. Gerçek kullanımda konum verisi 
+yalnızca yolculuk sırasında işlenir ve KVKK kapsamında çalışandan açık rıza alınır. 
+ 
+ 
+ 
+ 
+ 
+
+===== PAGE 33 =====
+Kaynakça 
+[1] 
+İBB 
+Ulaşım 
+Yönetim 
+Merkezi. 
+(2023). 
+İstanbul 
+ulaşım 
+bülteni 
+2023-4. 
+https://cdn-uym.ibb.gov.tr/cdn/uym/Bultenlerimiz/istanbul-ulasim-bulteni-2023-4.pdf 
+[2] İBB Ulaşım Yönetim Merkezi. (2021). İstanbul ulaşım ve hareketlilik raporu, Şubat 2021. 
+https://cdn-uym.ibb.gov.tr/cdn/uym/NewReports/istanbul-ulasim-ve-hareketlilik-raporu-subat-2021.pdf 
+[3] Barrero, J. M., Bloom, N., & Davis, S. J. (2023). The evolution of work from home. Journal of 
+Economic Perspectives, 37(4), 23-50. 
+[4] İstanbul Büyükşehir Belediyesi. (2026). Personel servis taşımacılığı ücret tarifeleri (Meclis Kararı 
+813, 17.07.2026). https://tuhim.ibb.gov.tr/media/27490/2027ucretler.pdf 
+[5] 
+Kolay 
+İK. 
+(2026). 
+2026 
+günlük 
+yemek 
+ve 
+yol 
+istisna 
+tutarları. 
+https://kolayik.com/blog/2026-gunluk-yemek-ve-yol-istisna-tutarlari 
+[6] Department for Energy Security and Net Zero (DESNZ). (2026). Greenhouse gas reporting: 
+Conversion factors 2026. 
+https://www.gov.uk/government/collections/government-conversion-factors-for-company-reporting  
+[7] Feller, W. (1971). An introduction to probability theory and its applications (Vol. 2, 2nd ed.). Wiley. 
+[8] Kano, N., Seraku, N., Takahashi, F., & Tsuji, S. (1984). Attractive quality and must-be quality. 
+Hinshitsu, 14(2), 39-48. 
+[9] Berger, C., Blauth, R., Boger, D., vd. (1993). Kano's methods for understanding customer-defined 
+quality. Center for Quality Management Journal, 2(4), 3-36. 
+[10] Webrazzi. (2026, 11 Mart). 8 yılda 15 milyon dolar yatırım alan Volt Lines'ın 2026 rotası: Teknoloji 
+ihracatı ve Körfez pazarı. 
+https://webrazzi.com/2026/03/11/8-yilda-15-milyon-dolar-yatirim-alan-volt-lines-in-2026-rotasi-teknoloji
+-ihracati-ve-korfez-pazari/ 
+[11] Volt Lines. (2026). Kurumsal servis çözümleri [Web sitesi]. https://www.voltlines.com/tr/ (Erişim: 10 
+Kasım 2026) 
+[12] Ulukan, G. (2023, 20 Eylül). Kerem Tiryakioğlu, flexigo'nun kurumsal ulaşım çözümlerini anlattı. 
+Webrazzi. 
+https://webrazzi.com/2023/09/20/kerem-tiryakioglu-flexigo-nun-kurumsal-ulasim-cozumlerini-anlatti/ 
+[13] flexigo. (2025). Employee commute platform https://www.flexigo.com/en/ 
+[14] Başarsoft. (t.y.). Rotaban: Ne işe yarar? https://www.rotaban.com/ne-ise-yarar/  
+[15] OPTİYOL. (t.y.). Yolport Pass: Servis rota optimizasyonu. https://yolport.optiyol.com/  
+[16] Servis Rotam. (t.y.). Servis takip ve filo yönetimi. https://servisrotam.com/ 
+[17] GelServis. (t.y.). Personel ve okul servisi yönetimi. https://gelservis.com/  
+[18] Via Transportation. (t.y.). Via for corporations. https://ridewithvia.com/audience/corporations  
+[19] MoveInSync. (t.y.). Sustainability. https://moveinsync.com/sustainability 
+
+===== PAGE 34 =====
+[20] Blank, S., & Dorf, B. (2012). The startup owner's manual. K&S Ranch. 
+[21] Propin. (2021). İstanbul ofis pazarı raporu, 2021 Ç3. 
+https://en.wikipedia.org/wiki/Istanbul_Central_Business_District 
+[22] Beşiktaş Ticari Gayrimenkul. (2024, 10 Temmuz). Maslak plaza ofisleri doluluk oranı Levent 
+Büyükdere Cd.'ye göre düşük seviyede. 
+https://besiktasticarigayrimenkul.com.tr/blog/maslak-plaza-ofisleri-doluluk-orani-levent-buyukdere-cdne-
+gore-dusuk-seviyede 
+[23] British Council for Offices. (2018). Office occupancy: Density and utilisation. 
+https://bco.org.uk/research-report/office-occupancy-density-and-utilisation 
+[24] Franklin, N. (2022, 24 Ekim). BCO recommends more space per person for the new era of flexible 
+working.https://workplaceinsight.net/bco-recommends-more-space-per-person-for-the-new-era-of-flexible
+-working/ 
+[25] Transport Scotland. (2025). Draft public sector fleet decarbonisation action plan, Annex 3. 
+https://www.transport.gov.scot/publication/draft-public-sector-fleet-decarbonisation-action-plan/annex-3-
+emissions-target-baseline-and-proposed-fleet-target/ 
+[26] Furuhata, M., Dessouky, M., Ordóñez, F., Brunet, M.-E., Wang, X., & Koenig, S. (2013). 
+Ridesharing: The state-of-the-art and future directions. Transportation Research Part B, 57, 28-46. 
+[27] Hauser, J. R., & Clausing, D. (1988). The house of quality. Harvard Business Review, 66(3), 63-73. 
+[28] Park, J., & Kim, B.-I. (2010). The school bus routing problem: A review. European Journal of 
+Operational Research, 202(2), 311-319. 
+[29] Ratchawat, W. (2007). Design of shuttle bus service for employees transportation [Yüksek lisans tezi, 
+Chulalongkorn Üniversitesi]. https://cuir.car.chula.ac.th/xmlui/handle/123456789/66983 
+[30] Cordeau, J.-F., & Laporte, G. (2007). The dial-a-ride problem: Models and algorithms. Annals of 
+Operations Research, 153, 29-46. 
+[31] Alonso-Mora, J., Samaranayake, S., Wallar, A., Frazzoli, E., & Rus, D. (2017). On-demand 
+high-capacity ride-sharing via dynamic trip-vehicle assignment. PNAS, 114(3), 462-467. 
+[32] Toth, P., & Vigo, D. (Ed.). (2014). Vehicle routing: Problems, methods, and applications (2nd ed.). 
+SIAM. 
+[33] Bektaş, T., & Laporte, G. (2011). The pollution-routing problem. Transportation Research Part B, 
+45(8), 1232-1250. 
+[34] İstanbul Büyükşehir Belediyesi. (t.y.). Raylı sistemler istasyon bazlı yolcu ve yolculuk sayıları [Veri 
+seti]. İBB Açık Veri Portalı. 
+https://data.ibb.gov.tr/dataset/rayli-sistemler-istasyon-bazli-yolcu-ve-yolculuk-sayilari  
+[35] İstanbul Büyükşehir Belediyesi. (t.y.). Saatlik toplu taşıma veri seti [Veri seti]. İBB Açık Veri Portalı. 
+https://data.ibb.gov.tr/en/dataset/hourly-public-transport-data-set  
+[36] Türkiye Cumhuriyet Merkez Bankası. (2026, 12 Kasım). Enflasyon Raporu 2026-IV. 
+https://www.tcmb.gov.tr 
+
+===== PAGE 35 =====
+[37] Medyascope. (2026, 12 Şubat). İstanbul'da toplu ulaşıma zam. 
+https://medyascope.tv/2026/02/12/istanbulda-toplu-ulasima-zam-2/ (Haberin başlığını sitesinden teyit 
+edin.) 
+[38] Kamu Gözetimi, Muhasebe ve Denetim Standartları Kurumu. (2023). Türkiye Sürdürülebilirlik 
+Raporlama Standartları (TSRS 1 ve TSRS 2). Resmî Gazete, 29 Aralık 2023. https://www.kgk.gov.tr 
+[39] World Resources Institute & World Business Council for Sustainable Development. (2011). 
+Corporate value chain (Scope 3) accounting and reporting standard. GHG Protocol. 
+https://ghgprotocol.org/corporate-value-chain-scope-3-standard 
+ 

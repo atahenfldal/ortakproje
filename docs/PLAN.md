@@ -1,0 +1,41 @@
+# ServisNet BM planı (kısa)
+
+**Teslim:** Maslak pilotu için internetsiz çalışan, tek komutla kurulan bir Python sistemi: sabit seed'li sentetik
+geçmiş (870 çalışan × 66 iş günü) → rezervasyon + geçmişten durak talebi → açık, kapasite/zaman penceresi kısıtlı
+sabah rotalaması (tam sayım / MILP / Clarke–Wright) → çözücüden bağımsız doğrulayıcı → aynı `plan.json`'u okuyan
+çalışan ekranı ve şirket paneli → sabit sistem / şirket içi dinamik / izinli havuz karşılaştırması → IEEE SDD.
+
+Kararlar: `docs/KARARLAR.md`. Sözleşme: `docs/SOZLESME.md`. Sorumluluklar: `docs/SORUMLULUKLAR.md`.
+
+## Taahhüt → kanıt
+| Taahhüt | Kaynak | Kanıt (komut / test) |
+|---|---|---|
+| M6 model + kısıtlar | R 6.3–6.4, S 26–27 | `tests/test_validator_cases.py`, `tests/test_routing_*.py` |
+| M6 MILP + sezgisel + gap | R 6.5, 5.d, S 28 | `results/milp_vs_heuristic.md` |
+| M6 λ duyarlılığı | R 6.4 | `results/lambda_sensitivity.md` |
+| M7 sentetik veri, seed, kalibrasyon, sözlük | R 7.1–7.4, 6.6, S 29 | `tests/test_generate.py`, `results/calibration.md`, `docs/VERI_SOZLUGU.md` |
+| M8 tahmin (ileri tarihli, şirket/durak) | R 6.6 | `results/forecast_eval.md`, sızıntı testi |
+| M8 rota kodu | R 3, S 30 | yukarıdakiler + 66 günün doğrulanmış planları |
+| Çalışan demosu | R 1.3, 5.c, 6.7 | `tests/test_app.py`, `docs/DEMO.md` |
+| Şirket paneli | R 5.h–i KE2, 6.7 | `tests/test_app.py`, `tests/test_integration_toy.py` |
+| Taşıyıcı manifesti, geri besleme | R 6.7 adım 4, 6 | `tests/test_pipeline.py` |
+| Senaryo karşılaştırması (Ş1 12→10, Ş2 20→14 referans) | R 2, 5.f, S 20–21 | `results/scenarios.md` |
+| M9 IEEE SDD | R 3, 4 | `docs/sdd/SDD.md` + `docs/sdd/izlenebilirlik.md` |
+
+## İş paketleri
+| Paket | Sahip (bu oturumda) | Bitiş testi |
+|---|---|---|
+| F0 iskelet, sözleşme, toy3, çekirdek değerlendirme, tam sayım | koordinatör | `test_contract_toy`, `test_demand_toy`, `test_routing_toy` |
+| A2 bağımsız doğrulayıcı | alt agent (routing'i görmez) | `test_validator_cases`, `test_independence` |
+| A4+A5 sentetik veri, veri sözlüğü, tahmin + değerlendirme | alt agent | `test_generate`, `test_forecast` |
+| B4 Clarke–Wright + yerel arama | alt agent | `test_routing_cw` (tam sayımla kıyas) |
+| B5 MILP (OR-Tools SCIP) | alt agent | `test_routing_milp` (toy'da OPTIMAL = tam sayım) |
+| A3/B2 pipeline, simülasyon, Streamlit ekranları, manifest | koordinatör | `test_integration_toy`, `test_app`, `test_pipeline` |
+| B6 senaryolar, λ, MILP–sezgisel deneyi | koordinatör | `results/*.md` tek komutla yeniden üretiliyor |
+| B7 SDD + izlenebilirlik | koordinatör | her gereksinim ≥ 1 teste bağlı |
+| A7 temiz kurulum provası | koordinatör | README komutları temiz ortamda |
+
+Öncelik: önce toy uçtan uca demo (rezervasyon → talep → plan → çalışan ekranı → panel), sonra gerçek ölçek ve deneyler.
+
+## Komutlar
+README.md'ye bakın (kurulum, test, deney, demo).

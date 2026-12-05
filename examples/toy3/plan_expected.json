@@ -1,0 +1,178 @@
+{
+  "schema_version": "0.1",
+  "instance_id": "toy3-2026-12-08",
+  "plan_id": "toy3-2026-12-08-exact_small",
+  "method": "exact_small",
+  "solver_status": "OPTIMAL",
+  "optimality_note": "tam sayım: bütün bölümlemeler ve sıralamalar denendi",
+  "objective_tl": 12580.043636363636,
+  "best_bound_tl": 12580.043636363636,
+  "gap": 0.0,
+  "time_limit_s": 60.0,
+  "runtime_s": 0.00019320000046718633,
+  "served_all": true,
+  "unserved": [],
+  "routes": [
+    {
+      "vehicle_id": "S1-V01",
+      "type_id": "midi27_S1",
+      "company_ids": [
+        "S1"
+      ],
+      "visits": [
+        {
+          "seq": 1,
+          "stop_id": "A",
+          "group_id": "G-A-S1-sabit",
+          "seats": 3,
+          "pickup_min": 478.0
+        },
+        {
+          "seq": 2,
+          "stop_id": "B",
+          "group_id": "G-B-S1-esnek30",
+          "seats": 2,
+          "pickup_min": 490.0
+        }
+      ],
+      "arrival_min": 510.0,
+      "distance_km": 16.0,
+      "duration_min": 32.0,
+      "fixed_cost_tl": 5454.545454545455,
+      "var_cost_tl": 807.68,
+      "co2_kg": 8.64,
+      "emission_cost_tl": 17.28,
+      "objective_tl": 6279.505454545455
+    },
+    {
+      "vehicle_id": "S2-V01",
+      "type_id": "midi27_S2",
+      "company_ids": [
+        "S2"
+      ],
+      "visits": [
+        {
+          "seq": 1,
+          "stop_id": "C",
+          "group_id": "G-C-S2-sabit",
+          "seats": 4,
+          "pickup_min": 485.0
+        }
+      ],
+      "arrival_min": 510.0,
+      "distance_km": 12.0,
+      "duration_min": 25.0,
+      "fixed_cost_tl": 5681.818181818182,
+      "var_cost_tl": 605.76,
+      "co2_kg": 6.48,
+      "emission_cost_tl": 12.96,
+      "objective_tl": 6300.538181818182
+    }
+  ],
+  "assignments": [
+    {
+      "employee_id": "E1-001",
+      "group_id": "G-A-S1-sabit",
+      "vehicle_id": "S1-V01",
+      "stop_id": "A",
+      "pickup_min": 478.0,
+      "eta_min": 510.0,
+      "basis": "REZERVASYON"
+    },
+    {
+      "employee_id": "E1-002",
+      "group_id": "G-A-S1-sabit",
+      "vehicle_id": "S1-V01",
+      "stop_id": "A",
+      "pickup_min": 478.0,
+      "eta_min": 510.0,
+      "basis": "REZERVASYON"
+    },
+    {
+      "employee_id": "E1-004",
+      "group_id": "G-A-S1-sabit",
+      "vehicle_id": "S1-V01",
+      "stop_id": "A",
+      "pickup_min": 478.0,
+      "eta_min": 510.0,
+      "basis": "TAHMINI_KOLTUK"
+    },
+    {
+      "employee_id": "E1-005",
+      "group_id": "G-A-S1-sabit",
+      "vehicle_id": "S1-V01",
+      "stop_id": "A",
+      "pickup_min": 478.0,
+      "eta_min": 510.0,
+      "basis": "TAHMINI_KOLTUK"
+    },
+    {
+      "employee_id": "E1-006",
+      "group_id": "G-B-S1-esnek30",
+      "vehicle_id": "S1-V01",
+      "stop_id": "B",
+      "pickup_min": 490.0,
+      "eta_min": 510.0,
+      "basis": "REZERVASYON"
+    },
+    {
+      "employee_id": "E1-007",
+      "group_id": "G-B-S1-esnek30",
+      "vehicle_id": "S1-V01",
+      "stop_id": "B",
+      "pickup_min": 490.0,
+      "eta_min": 510.0,
+      "basis": "REZERVASYON"
+    },
+    {
+      "employee_id": "E2-001",
+      "group_id": "G-C-S2-sabit",
+      "vehicle_id": "S2-V01",
+      "stop_id": "C",
+      "pickup_min": 485.0,
+      "eta_min": 510.0,
+      "basis": "REZERVASYON"
+    },
+    {
+      "employee_id": "E2-002",
+      "group_id": "G-C-S2-sabit",
+      "vehicle_id": "S2-V01",
+      "stop_id": "C",
+      "pickup_min": 485.0,
+      "eta_min": 510.0,
+      "basis": "REZERVASYON"
+    },
+    {
+      "employee_id": "E2-003",
+      "group_id": "G-C-S2-sabit",
+      "vehicle_id": "S2-V01",
+      "stop_id": "C",
+      "pickup_min": 485.0,
+      "eta_min": 510.0,
+      "basis": "REZERVASYON"
+    },
+    {
+      "employee_id": "E2-004",
+      "group_id": "G-C-S2-sabit",
+      "vehicle_id": "S2-V01",
+      "stop_id": "C",
+      "pickup_min": 485.0,
+      "eta_min": 510.0,
+      "basis": "TAHMINI_KOLTUK"
+    }
+  ],
+  "totals": {
+    "vehicles": 2,
+    "seats_capacity": 54,
+    "planned_seats": 9,
+    "reserved_seats": 7,
+    "forecast_seats": 2,
+    "forecast_expected": 1.2,
+    "distance_km": 28.0,
+    "co2_kg": 15.120000000000001,
+    "cost_tl": 12549.803636363638,
+    "emission_cost_tl": 30.240000000000002,
+    "objective_tl": 12580.043636363636
+  },
+  "notes": []
+}

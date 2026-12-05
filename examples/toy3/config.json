@@ -1,0 +1,36 @@
+{
+  "instance_id": "toy3-2026-12-08",
+  "service_date": "2026-12-08",
+  "knowledge_cutoff": "2026-12-07T20:00:00+03:00",
+  "scenario": "S1_sirket_ici",
+  "data_label": "TOY",
+  "params": {
+    "capacity_factor": 0.90,
+    "max_ride_ratio": 1.5,
+    "earliest_pickup_offset_min": 90,
+    "max_walk_min": 10,
+    "dwell_min_per_stop": 0,
+    "arrival_buffer_min": 0,
+    "lambda_tl_per_kg_co2": 2.0,
+    "forecast_rounding": "ceil_per_group"
+  },
+  "destination": {"node_id": "M", "label": "Maslak (toy varış)", "lat": 41.112, "lon": 29.021},
+  "companies": [
+    {"company_id": "S1", "name": "Ş1", "shift_start_min": 510, "pool_partners": []},
+    {"company_id": "S2", "name": "Ş2", "shift_start_min": 510, "pool_partners": []}
+  ],
+  "vehicle_types": [
+    {"type_id": "midi27_S1", "seats": 27, "fixed_cost_tl_per_day": 5454.545454545455, "var_cost_tl_per_km": 50.48, "co2_kg_per_km": 0.54,
+     "source": "sabit: Ş1 120.000 TL/ay / 22 (rapor 5.f, 6.4); km: İBB tarifesi 50,48 TL/km (rapor 5.d) GEÇİCİ K-04; CO2: rapor 5.f"},
+    {"type_id": "midi27_S2", "seats": 27, "fixed_cost_tl_per_day": 5681.818181818182, "var_cost_tl_per_km": 50.48, "co2_kg_per_km": 0.54,
+     "source": "sabit: Ş2 125.000 TL/ay / 22 (rapor 5.f, 6.4); km: İBB tarifesi 50,48 TL/km GEÇİCİ K-04; CO2: rapor 5.f"}
+  ],
+  "fleet": [
+    {"vehicle_id": "S1-V01", "type_id": "midi27_S1", "company_id": "S1"},
+    {"vehicle_id": "S1-V02", "type_id": "midi27_S1", "company_id": "S1"},
+    {"vehicle_id": "S2-V01", "type_id": "midi27_S2", "company_id": "S2"},
+    {"vehicle_id": "S2-V02", "type_id": "midi27_S2", "company_id": "S2"}
+  ],
+  "notes": ["TOY: elle hazırlanmış 3 duraklı örnek; koordinatlar ve süreler sentetiktir.",
+            "lambda = 2 TL/kg yalnız birimleri göstermek için örnek değerdir; belgede lambda değeri yok (K-05)."]
+}

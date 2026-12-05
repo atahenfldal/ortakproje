@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "servisnet"
+version = "0.1.0"
+description = "ServisNet: kurumsal servis talep tahmini ve dinamik rota planlama (IND 496, Grup 6, BM kısmı)"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "pydantic>=2.6",
+  "ortools>=9.10",
+  "streamlit>=1.40",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+servisnet = ["data/reference/*.csv", "data/reference/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: uzun süren deney/entegrasyon testleri"]

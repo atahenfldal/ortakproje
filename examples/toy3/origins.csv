@@ -1,0 +1,12 @@
+employee_id,stop_id,walk_min,is_default
+E1-001,A,4,True
+E1-002,A,7,True
+E1-003,A,5,True
+E1-004,A,6,True
+E1-005,A,3,True
+E1-006,B,5,True
+E1-007,B,9,True
+E2-001,C,2,True
+E2-002,C,8,True
+E2-003,C,5,True
+E2-004,C,6,True
