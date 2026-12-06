@@ -56,6 +56,7 @@ Bir planı ayrıca doğrulamak için: `.venv\Scripts\python -m servisnet validat
 | `results/lambda_sensitivity.md` | `.venv\Scripts\python -m servisnet experiment lambda` | ~6 dk |
 | `results/milp_vs_heuristic.md` | `.venv\Scripts\python -m servisnet experiment milp` | ~15 dk |
 | `results/milp_long.md` | `.venv\Scripts\python -m servisnet experiment milp-long` (önce `milp`; 8 çekirdekte 7 paralel süreç) | ~25 dk |
+| `results/milp_exact.md` | `.venv\Scripts\python -m servisnet experiment milp-exact` (rota sayımı + küme bölme; 2 paralel süreç, en çok ~3 GB bellek/süreç) | ~10 dk |
 | `results/heuristics_compare.md` | `.venv\Scripts\python -m servisnet experiment heuristics` | ~35 dk |
 | `results/scenarios_tabu.md` | `.venv\Scripts\python -m servisnet experiment scenarios --days 10 --method tabu` | ~35 dk (3 tohum) |
 | `results/plan_stability.md` | `.venv\Scripts\python -m servisnet experiment stability` | ~4 dk |

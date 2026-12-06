@@ -3,7 +3,7 @@
   python -m servisnet demo-toy                      toy3 uçtan uca (rezervasyon -> plan -> doğrulama)
   python -m servisnet generate [--seed 496]         sentetik veri (data/synthetic)
   python -m servisnet plan --data sentetik [--method cw] [--lam 0]
-  python -m servisnet experiment {forecast,scenarios,lambda,milp,milp-long,heuristics,stability,all}
+  python -m servisnet experiment {forecast,scenarios,lambda,milp,milp-long,milp-exact,heuristics,stability,all}
   python -m servisnet validate <input.json> <plan.json>
   python -m servisnet app                           Streamlit demo (şirket paneli + çalışan ekranı)
   python -m servisnet mobile [--data toy3]          çalışan mobil uygulaması: http://localhost:8600
@@ -51,11 +51,11 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--lam", type=float, default=None)
     pl.add_argument("--time-limit", type=float, default=60.0)
     ex = sub.add_parser("experiment")
-    ex.add_argument("name", choices=["forecast", "scenarios", "lambda", "milp", "milp-long", "heuristics", "stability", "all"])
+    ex.add_argument("name", choices=["forecast", "scenarios", "lambda", "milp", "milp-long", "milp-exact", "heuristics", "stability", "all"])
     ex.add_argument("--days", type=int, default=10)
     ex.add_argument("--method", default="cw", help="yalnız scenarios: cw (varsayılan) ya da tabu; tabu çıktısı scenarios_tabu.md")
-    ex.add_argument("--time-limit", type=float, default=None, help="milp-long: çözücü başına süre sınırı sn (varsayılan 600); stability: CW süre sınırı (varsayılan 20)")
-    ex.add_argument("--workers", type=int, default=7, help="yalnız milp-long: paralel süreç (≤ fiziksel çekirdek)")
+    ex.add_argument("--time-limit", type=float, default=None, help="milp-long: çözücü başına süre sınırı sn (varsayılan 600); milp-exact: örnek başına (varsayılan 900); stability: CW süre sınırı (varsayılan 20)")
+    ex.add_argument("--workers", type=int, default=None, help="milp-long (varsayılan 7) ve milp-exact (varsayılan 2, bellek): paralel süreç")
     v = sub.add_parser("validate")
     v.add_argument("input")
     v.add_argument("plan")

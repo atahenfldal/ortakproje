@@ -4,6 +4,7 @@ Yöntemler:
 - exact_small : tam sayım (<= 8 ziyaret), kanıtlı optimum
 - cw          : Clarke-Wright (açık rota) + yerel arama  [routing/cw.py]
 - tabu        : cw + tabu arama (rapor 6.5)              [routing/tabu.py]
+- setpart     : rota sayımı + küme bölme, kesin (küçük örnekler) [routing/set_partition.py]
 - milp        : rapor 6.4 MILP, OR-Tools/SCIP           [routing/milp.py]
 - auto        : ziyaret sayısı küçükse exact_small, değilse cw
 
@@ -31,6 +32,10 @@ def solve(inp: PlanningInput, method: str = "auto", time_limit_s: float = 60.0, 
         from servisnet.routing.cw import solve_cw
 
         return solve_cw(inp, time_limit_s=time_limit_s, tabu=True, **kw)
+    if method == "setpart":
+        from servisnet.routing.set_partition import solve_set_partition
+
+        return solve_set_partition(inp, time_limit_s=time_limit_s, **kw)
     if method == "milp":
         from servisnet.routing.milp import solve_milp
 
