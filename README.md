@@ -54,7 +54,9 @@ Bir planı ayrıca doğrulamak için: `.venv\Scripts\python -m servisnet validat
 | `results/rounding_compare.md` | `.venv\Scripts\python scripts/rounding_compare.py` | ~5 sn |
 | `results/scenarios.md` | `.venv\Scripts\python -m servisnet experiment scenarios --days 10` | ~10 dk |
 | `results/lambda_sensitivity.md` | `.venv\Scripts\python -m servisnet experiment lambda` | ~6 dk |
-| `results/milp_vs_heuristic.md` | `.venv\Scripts\python -m servisnet experiment milp` | ~5–12 dk |
+| `results/milp_vs_heuristic.md` | `.venv\Scripts\python -m servisnet experiment milp` | ~15 dk |
+| `results/heuristics_compare.md` | `.venv\Scripts\python -m servisnet experiment heuristics` | ~35 dk |
+| `results/scenarios_tabu.md` | `.venv\Scripts\python -m servisnet experiment scenarios --days 10 --method tabu` | ~12 dk |
 
 Her tablonun başında komut, tohum ve kod sürümü (git kısa karması) yazar. Sentetik veri, süreler ve maliyet parametreleri
 VARSAYIM içerir (`docs/KARARLAR.md`); tablolar gerçek tasarruf iddiası değildir.

@@ -115,6 +115,7 @@ def _shortfall(ds: Dataset, inp: PlanningInput, plan, realized: pd.DataFrame) ->
 
 
 def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0) -> pd.DataFrame:
+    """Çıktı: results/scenarios{sfx}.md ve scenarios_daily{sfx}.csv; sfx = "" (cw, panelin okuduğu) ya da "_<yöntem>"."""
     ds = load_dataset(dataset_dir("sentetik"))
     lines = build_fixed_lines(ds)
     rows = []
@@ -163,8 +164,9 @@ def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0) 
         print(d, "tamam", flush=True)
     df = pd.DataFrame(rows)
     RESULTS.mkdir(exist_ok=True)
-    df.to_csv(RESULTS / "scenarios_daily.csv", index=False)
-    _write_scenarios_md(ds, df, n_days, method)
+    sfx = "" if method == "cw" else f"_{method}"
+    df.to_csv(RESULTS / f"scenarios_daily{sfx}.csv", index=False)
+    _write_scenarios_md(ds, df, n_days, method, sfx)
     return df
 
 
@@ -193,13 +195,14 @@ SCEN_LABEL = {
 }
 
 
-def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str) -> None:
+def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str, sfx: str = "") -> None:
     names = {"S1": "Ş1", "S2": "Ş2", "TOPLAM": "**İki şirket**"}
     scens = list(SCEN_LABEL)
-    out = [_header("Senaryo karşılaştırması (yalnız sabah)", "python -m servisnet experiment scenarios")]
+    out = [_header("Senaryo karşılaştırması (yalnız sabah)" + (f" — yöntem {method}" if sfx else ""),
+                   "python -m servisnet experiment scenarios" + (f" --method {method}" if sfx else ""))]
     out.append(f"Değerlendirme: son {n_days} iş günü ({df.gun.min()} – {df.gun.max()}). Her gün dört senaryo **aynı** talebi taşır "
                "(kesin rezervasyon + yanıtsızlar için ⌈Σp̂⌉ tahmini koltuk, K-07). Dinamik planlar `" + method +
-               "` (Clarke–Wright + yerel arama + çok başlangıç; kanıt yok → FEASIBLE) ile çözüldü; her plan bağımsız doğrulayıcıdan geçti.\n")
+               "` (Clarke–Wright + yerel arama + çok başlangıç" + (" + tabu arama" if method == "tabu" else "") + "; kanıt yok → FEASIBLE) ile çözüldü; her plan bağımsız doğrulayıcıdan geçti.\n")
     out.append("| Şirket | Senaryo | Ort. araç/gün | En çok araç | Ort. planlı yolcu | Ort. doluluk | Ort. km/gün | "
                "Ort. maliyet TL/gün | Ort. CO₂ kg/gün | En büyük süre oranı | Karşılanamayan koltuk (toplam) | Doğrulayıcı ihlali | Açıkta kalan (gerçekleşen > plan) |")
     out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
@@ -262,8 +265,8 @@ def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str)
                "1,5 kat kuralı ve tahmin yuvarlamasından doğabilir. Tablo bu farkı göstermek içindir, gerçek tasarruf iddiası değildir.")
     out.append("- 'Açıkta kalan': o gün gerçekten binen kişi sayısının aynı durak+şirket+pencere grubuna planda ayrılan koltuğu aştığı kısım "
                "(tahmin hatasının etkisi; araçtaki boş koltukla karşılanabilir). Doğrulayıcı ihlali 0 değilse plan geçersizdir.")
-    out.append("- Günlük satırlar: `results/scenarios_daily.csv`.")
-    (RESULTS / "scenarios.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+    out.append(f"- Günlük satırlar: `results/scenarios_daily{sfx}.csv`.")
+    (RESULTS / f"scenarios{sfx}.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
 def lambda_sensitivity(n_days: int = 3, grid=(0, 1, 2, 5, 10, 50), method: str = "cw", time_limit_s: float = 20.0) -> pd.DataFrame:
@@ -393,14 +396,95 @@ def milp_vs_heuristic(sizes=(15, 20, 25), seeds=(1, 2), time_limit_s: float = 60
     return df
 
 
-def main(name: str, days: int = 10) -> None:
+def heuristics_compare(n_days: int = 5, limits=(20.0, 60.0), noise_seeds=(0, 1)) -> pd.DataFrame:
+    """CW+LS (varsayılan) ile tabu aramayı aynı süre sınırında, aynı günlerde ve senaryolarda karşılaştırır.
+
+    Gürültü: 20 sn'de iki tohum. Karar kuralı (sonuçtan önce konuldu): tabu, her süre sınırında ve her senaryoda
+    hiçbir (gün, tohum) eşleşmesinde CW+LS'den kötü değilse, karşılanamayan koltuk aynıysa ve ortalama amaç farkı
+    CW+LS'nin tohumlar arası ortalama farkından büyükse varsayılan yöntem tabu yapılabilir.
+    """
+    ds = load_dataset(dataset_dir("sentetik"))
+    rows = []
+    for d in eval_dates(ds, n_days):
+        inp, _ = day_input(ds, d)
+        scen = [("S1 rapor kuralları (T−90)", inp, limits), ("S1 ilk alış T−150", relaxed(inp), limits),
+                ("S2 havuz T−150 (karşı-olgusal)", pooled(relaxed(inp)), limits[:1])]
+        for name, sinp, lims in scen:
+            for lim in lims:
+                seeds = noise_seeds if lim == limits[0] else noise_seeds[:1]
+                for seed in seeds:
+                    for method in ("cw", "tabu"):
+                        plan = solve(sinp, method, time_limit_s=lim, seed=seed)
+                        t = plan.totals
+                        rows.append({"gun": d.isoformat(), "senaryo": name, "sure_siniri": lim, "tohum": seed,
+                                     "yontem": plan.method, "arac": t.vehicles, "km": t.distance_km, "amac_tl": t.objective_tl,
+                                     "karsilanamayan": sum(u.seats for u in plan.unserved), "ihlal": _validate(sinp, plan),
+                                     "sn": round(plan.runtime_s or 0, 1)})
+                        print(d, name, lim, seed, method, round(t.objective_tl, 2), flush=True)
+    df = pd.DataFrame(rows)
+    RESULTS.mkdir(exist_ok=True)
+    df.to_csv(RESULTS / "heuristics_compare.csv", index=False)
+    (RESULTS / "heuristics_compare.md").write_text(_heuristics_md(df, n_days), encoding="utf-8")
+    return df
+
+
+def _heuristics_md(df: pd.DataFrame, n_days: int) -> str:
+    key = ["gun", "senaryo", "sure_siniri", "tohum"]
+    cw = df[df.yontem == "cw+ls"].set_index(key)
+    tb = df[df.yontem == "cw+ls+tabu"].set_index(key)
+    p = cw.join(tb, lsuffix="_cw", rsuffix="_tabu")
+    p["fark"] = p.amac_tl_tabu - p.amac_tl_cw
+    p["fark_yuzde"] = p.fark / p.amac_tl_cw
+    out = [_header("Sezgisel karşılaştırması: CW+LS ve tabu arama (aynı süre sınırı)", "python -m servisnet experiment heuristics")]
+    out.append(f"Son {n_days} değerlendirme günü; her plan bağımsız doğrulayıcıdan geçti. CW+LS = Clarke–Wright + yerel arama + "
+               "çok başlangıç (bugünkü varsayılan); tabu = sürenin %40'ı aynı çok başlangıç, kalanı tabu arama. "
+               "Fark = tabu − CW+LS (negatif: tabu daha ucuz). Gürültü = aynı yöntemin tohum 0 ve 1 arasındaki mutlak amaç farkı "
+               "(yalnız ilk süre sınırında). Süre sınırlı arama makine yüküne bağlıdır; sayılar bu makinede tek koşudur.\n")
+    out.append("| Senaryo | Süre (sn) | Eşleşme | Ort. CW+LS amaç TL | Ort. tabu amaç TL | Ort. fark TL | Ort. fark % | En iyi / en kötü fark % "
+               "| Tabu iyi / eşit / kötü | Ort. araç CW / tabu | En çok araç CW / tabu | Ort. km CW / tabu | CW gürültüsü TL | Tabu gürültüsü TL "
+               "| Karşılanamayan farklı | İhlal |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    verdicts = []
+    for (scen, lim), g in p.groupby(level=["senaryo", "sure_siniri"], sort=False):
+        better = int((g.fark < -1e-6).sum()); worse = int((g.fark > 1e-6).sum()); eq = len(g) - better - worse
+        noise = {}
+        for meth, col in (("cw+ls", "cw"), ("cw+ls+tabu", "tabu")):
+            x = df[(df.yontem == meth) & (df.senaryo == scen) & (df.sure_siniri == lim)].pivot(index="gun", columns="tohum", values="amac_tl")
+            noise[col] = (x.iloc[:, 0] - x.iloc[:, 1]).abs().mean() if x.shape[1] >= 2 else float("nan")
+        uns_diff = int((g.karsilanamayan_cw != g.karsilanamayan_tabu).sum())
+        viol = int(g.ihlal_cw.sum() + g.ihlal_tabu.sum())
+        nz = "—" if pd.isna(noise["cw"]) else f"{noise['cw']:,.0f}"
+        nt = "—" if pd.isna(noise["tabu"]) else f"{noise['tabu']:,.0f}"
+        out.append(f"| {scen} | {lim:g} | {len(g)} | {g.amac_tl_cw.mean():,.0f} | {g.amac_tl_tabu.mean():,.0f} | {g.fark.mean():,.0f} | "
+                   f"{g.fark_yuzde.mean():.2%} | {g.fark_yuzde.min():.2%} / {g.fark_yuzde.max():.2%} | {better} / {eq} / {worse} | "
+                   f"{g.arac_cw.mean():.1f} / {g.arac_tabu.mean():.1f} | {g.arac_cw.max()} / {g.arac_tabu.max()} | "
+                   f"{g.km_cw.mean():.0f} / {g.km_tabu.mean():.0f} | {nz} | {nt} | {uns_diff} | {viol} |")
+        verdicts.append((scen, lim, worse, uns_diff, viol, g.fark.mean(), noise["cw"]))
+    ok_worse = all(v[2] == 0 for v in verdicts)
+    ok_uns = all(v[3] == 0 and v[4] == 0 for v in verdicts)
+    ref = [v for v in verdicts if not pd.isna(v[6])]
+    ok_noise = all(-v[5] > v[6] for v in ref)
+    out.append("\n## Karar kuralı (sonuçlardan önce konuldu)\n")
+    out.append(f"1. Hiçbir (senaryo, süre, gün, tohum) eşleşmesinde tabu CW+LS'den kötü değil: **{'sağlandı' if ok_worse else 'sağlanmadı'}**")
+    out.append(f"2. Karşılanamayan koltuk her eşleşmede aynı ve ihlal 0: **{'sağlandı' if ok_uns else 'sağlanmadı'}**")
+    out.append(f"3. Gürültü ölçülen her satırda ortalama iyileşme, CW+LS'nin tohumlar arası ortalama farkından büyük: "
+               f"**{'sağlandı' if ok_noise else 'sağlanmadı'}**")
+    out.append(f"\nSonuç: **{'varsayılan tabu yapılabilir' if (ok_worse and ok_uns and ok_noise) else 'varsayılan cw kalmalı (ya da EM/ekip kararı)'}**. "
+               "Aylık filo en çok günlük araç sayısıyla hesaplandığından 'En çok araç' sütunu tasarruf satırını doğrudan etkiler.")
+    out.append("\nEşleşme başına satırlar: `results/heuristics_compare.csv`.")
+    return "\n".join(out) + "\n"
+
+
+def main(name: str, days: int = 10, method: str = "cw") -> None:
     if name in ("forecast", "all"):
         from servisnet.forecast import evaluate as fe
 
         fe.main(["--data", str(dataset_dir("sentetik")), "--out", str(RESULTS)])
     if name in ("scenarios", "all"):
-        scenarios(days)
+        scenarios(days, method=method)
     if name in ("lambda", "all"):
         lambda_sensitivity()
     if name in ("milp", "all"):
         milp_vs_heuristic()
+    if name in ("heuristics", "all"):
+        heuristics_compare()
