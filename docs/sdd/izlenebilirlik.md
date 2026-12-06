@@ -1,6 +1,6 @@
 # Gereksinim – doğrulama izlenebilirliği
 
-Üretildi: 2026-12-06T10:35:24+03:00 · komut: `python scripts/trace.py` · kaynak: `docs/sdd/gereksinimler.csv`. Test sonucu bu komutun çalıştırdığı pytest koşusundan alınır.
+Üretildi: 2026-12-06T17:00:05+03:00 · komut: `python scripts/trace.py` · kaynak: `docs/sdd/gereksinimler.csv`. Test sonucu bu komutun çalıştırdığı pytest koşusundan alınır.
 
 | Kimlik | Kaynak | Gereksinim | Doğrulama | Sonuç |
 |---|---|---|---|---|

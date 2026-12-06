@@ -52,11 +52,11 @@ Bir planı ayrıca doğrulamak için: `.venv\Scripts\python -m servisnet validat
 | `results/calibration.md` | `.venv\Scripts\python -m servisnet.data.generate --seed 496 --out data/synthetic` | < 1 sn |
 | `results/forecast_eval.md` | `.venv\Scripts\python -m servisnet experiment forecast` | ~5 sn |
 | `results/rounding_compare.md` | `.venv\Scripts\python scripts/rounding_compare.py` | ~5 sn |
-| `results/scenarios.md` | `.venv\Scripts\python -m servisnet experiment scenarios --days 10` | ~10 dk |
+| `results/scenarios.md` | `.venv\Scripts\python -m servisnet experiment scenarios --days 10` | ~35 dk (3 tohum, K-22) |
 | `results/lambda_sensitivity.md` | `.venv\Scripts\python -m servisnet experiment lambda` | ~6 dk |
 | `results/milp_vs_heuristic.md` | `.venv\Scripts\python -m servisnet experiment milp` | ~15 dk |
 | `results/heuristics_compare.md` | `.venv\Scripts\python -m servisnet experiment heuristics` | ~35 dk |
-| `results/scenarios_tabu.md` | `.venv\Scripts\python -m servisnet experiment scenarios --days 10 --method tabu` | ~12 dk |
+| `results/scenarios_tabu.md` | `.venv\Scripts\python -m servisnet experiment scenarios --days 10 --method tabu` | ~35 dk (3 tohum) |
 
 Her tablonun başında komut, tohum ve kod sürümü (git kısa karması) yazar. Sentetik veri, süreler ve maliyet parametreleri
 VARSAYIM içerir (`docs/KARARLAR.md`); tablolar gerçek tasarruf iddiası değildir.

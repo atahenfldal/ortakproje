@@ -41,10 +41,10 @@ Kararlar: `docs/KARARLAR.md`. Sözleşme: `docs/SOZLESME.md`. Sorumluluklar: `do
 | Paket | Durum | Kanıt / not |
 |---|---|---|
 | F0, A2, A4+A5, B4, B5, A3/B2 | bitti | `python -m pytest -q`: 172 test geçti (yavaş testler dahil) |
-| B6 deneyler | bitti, tablolar okundu | `results/scenarios.md`, `results/lambda_sensitivity.md`, `results/milp_vs_heuristic.md` (başlıkta komut, tohum, kod sürümü) |
+| B6 deneyler | bitti, tablolar okundu | `results/scenarios.md`, `results/lambda_sensitivity.md`, `results/milp_vs_heuristic.md`, `results/heuristics_compare.md`, `results/scenarios_tabu.md` (tek tohum, kod c16c783) (başlıkta komut, tohum, kod sürümü) |
 | B7 SDD + izlenebilirlik | bitti | `python scripts/trace.py` → `docs/sdd/izlenebilirlik.md`; 28 gereksinimin hepsi GEÇTİ / DOSYA VAR |
 | A7 temiz kurulum provası | bitti | ayrı klasöre `git clone` + README §1 kurulum; `demo-toy`, `generate`, `plan`, Streamlit ve hızlı testler loopback dışı ağ engelliyken çalıştı (engellenen deneme 0) |
-| Tabu arama (R 6.5) | bitti, seçenek | `--method tabu` (`routing/tabu.py`, `tests/test_routing_tabu.py`); varsayılan `cw` değişmedi. MILP kıyasında 12 örneğin 1'inde CW'den iyi (40.321,10 → 40.283,95 TL), kalanlarda aynı; tam ölçek sentetik günde 60 sn'de 185.259,74 → 184.867,01 TL/gün (araç 26, aynı), doğrulayıcı 0 ihlal |
+| Tabu arama (R 6.5) | bitti, seçenek (K-21) | `--method tabu` (`routing/tabu.py`, `tests/test_routing_tabu.py`). Aynı sürede 5 gün × 3 senaryo kıyası (`results/heuristics_compare.md`): km'yi kısaltıyor ama araç sayısını CW+LS kadar düşüremiyor (40 eşleşmenin 13'ünde +1 araç); şirket içi senaryolarda ort. %0,1–0,5 pahalı, havuzda 10/10 ucuz. Önceden konan karar kuralı sağlanmadı → varsayılan `cw` kaldı. MILP kıyasında 12 örneğin 1'inde CW'den iyi |
 
 Entegrasyon sonrası düzeltmeler:
 - **MILP NO_SOLUTION (çözüldü):** 20–25 duraklı alt örneklerde SCIP 60 sn'de çözüm bulamıyordu. Neden modelin uygun
@@ -60,8 +60,12 @@ Entegrasyon sonrası düzeltmeler:
 - **Streamlit** yalnız localhost'a bağlanır; böylece açılışta dış IP tespiti için ağa çıkmaz.
 
 EM kararı bekleyen bulgular (sayılar sentetik veriden; gerçek tasarruf iddiası değildir):
-- **T−90 ile uzak duraklar (K-18, K-19):** rapor kuralıyla 10 günde Ş1 157, Ş2 202 koltuk tek başına bile uygun
-  rotaya sahip değil. Tüm talebi taşıyan tek dinamik satır "ilk alış T−150" varyantı (VARSAYIM).
+- **T−90 ile uzak duraklar (K-18, K-19):** rapor kuralıyla 10 günde Ş1 151, Ş2 202 koltuk karşılanamıyor (uzak
+  duraklar; `results/scenarios.md`). Tüm talebi taşıyan tek dinamik satır "ilk alış T−150" varyantı (VARSAYIM): sabah
+  filosu Ş1 12 → 11 (−%8,3), Ş2 20 → 12 (−%37,6) aylık; rapordaki fizibilite tahmini Ş1 10, Ş2 14.
+- **Tasarruf rakamının tohuma duyarlılığı (K-22):** tek tohumla Ş1 T−150 için 12 araç (%0) çıkıyordu; 3 tohumdan en
+  iyisi seçilince 11. Aylık filo 10 günün en kötü gününe bağlı olduğundan sezgisel gürültü ±1 araç oynatabilir;
+  raporda sayı bu notla verilmeli.
 - **Tahmin yuvarlaması (K-20):** grup başına yukarı yuvarlama günde ~127 boş planlı koltuk ekliyor; temkinli kural tutuldu.
 - **Havuz senaryosu:** karşı-olgusal olduğu için tasarruf sütunu bilinçli olarak boş; paylaşımlı aylık ücret bölüşümü EM konusu.
 - **λ:** ızgara VARSAYIM; tabloda λ'nın etkisi sezgisel arama gürültüsüyle aynı büyüklükte (bkz. tablo notları).
