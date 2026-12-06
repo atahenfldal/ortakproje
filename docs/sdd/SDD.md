@@ -134,7 +134,7 @@ kanıt (tam sayım ya da MILP'in kapattığı alt sınır) varsa; sezgisel her z
 
 ### 5.6 Arayüz görünümü
 **Komut satırı** (`python -m servisnet`): `demo-toy`, `generate`, `plan --data … --method …`,
-`experiment {forecast,scenarios,lambda,milp,all}`, `validate <girdi> <plan>`, `app`.
+`experiment {forecast,scenarios,lambda,milp,milp-long,heuristics,all}`, `validate <girdi> <plan>`, `app`.
 
 **Çalışan ekranı** (`app/pages/1_Calisan.py`): çalışan kimliği seçilir (ad yok); yarın için
 bineceğim/binmeyeceğim/yanıt yok ve durak seçilir; "Kaydet ve planı yeniden çalıştır" rezervasyonu
@@ -231,6 +231,13 @@ OR-Tools `pywraplp` + SCIP, göreli gap toleransı 0, süre sınırı. Durum: s�
 parçalara eşlenir; aynı durağın ardışık parçaları modeldeki kenar yönüne (artan indis) çevrilir. Eşleme kurulamazsa
 ipucu verilmez ve bu `notes`'a yazılır (deney tablosunda "İpucu" sütunu). Çözümden yalnız ziyaret
 sırası alınır; zaman ve maliyet `build_plan` ile yeniden hesaplanıp MILP amacıyla karşılaştırılır.
+Kanıt kapsamı (`results/milp_vs_heuristic.md`, `results/milp_long.md`): sentetik günden 15/20/25 duraklı 12 alt örneğin
+5'i 60 sn'de, 1'i 600 sn'de kapandı. 600 sn'lik SCIP koşusu kalan 6 örnekte alt sınırı yalnız %0,03–5,1 yükseltti. 10 kat süre
+sınırı az oynattığı için darboğaz büyük olasılıkla LP gevşemesinin zayıflığıdır (olası nedenler: araç sabit bedeli,
+büyük M'li zaman kısıtları; ayrıca sınanmadı). 600 sn'de kapanan örnekte 60 sn'deki
+alt sınır optimumun %13,5 altındaydı, CW+LS ise optimumdu; bu, kapanmayan örneklerdeki %17–27'lik üst tahminin büyük
+kısmının alt sınırdan gelebileceğini düşündürür ama kanıt değildir. HiGHS ikinci çözücü olarak denendi: OR-Tools 9.15 +
+HiGHS 1.12'de `SetHint` süreci çökertti; ipucusuz 600 sn'de 7 örneğin yalnız 1'inde çözüm buldu (onu da kapattı).
 
 #### 5.9.9 Doğrulayıcı (`validate/checker.py`, K-11)
 Girdi ve plan JSON'unu okur, `routing`'i import etmez. Her rota için matristen mesafe, maliyet, CO₂, amaç; her grup için
@@ -250,8 +257,46 @@ karşılanamayan koltuk, sonra en düşük amaçlı plan seçilir. Tabloda "Tohu
 - Bağımlılıklar: Python ≥ 3.11, numpy, pandas, pydantic 2, ortools (SCIP içinde), streamlit; geliştirme için pytest.
   Lisanslı çözücü yok (Gurobi kullanılmaz, K-12). İnternet, API anahtarı ve harita karosu gerekmez.
 - Süreler (bu repodaki ölçümler; makineye göre değişir): toy3 tam sayım < 1 sn; sentetik tam gün (≈ 360 grup) CW+LS
-  temel geçiş ≈ 4 sn, çok başlangıçla süre sınırına kadar; MILP 15–25 durak süreleri `results/milp_vs_heuristic.md`.
+  temel geçiş ≈ 4 sn, çok başlangıçla süre sınırına kadar; MILP 15–25 durak süreleri `results/milp_vs_heuristic.md` (60 sn)
+  ve `results/milp_long.md` (600 sn, 8 çekirdekli dizüstünde 7 paralel süreç).
 - Bellek: tam sentetik gün için matris 121 × 121; tüm deneyler dizüstü bilgisayarda çalışır.
+
+### 5.11 Hedef üretim mimarisi (ÖNERİ — prototipte uygulanmadı)
+Rapor 6.8 "makine öğrenmesi kütüphanesi, sunucu tarafı, mobil arayüz" seçimini BM ekibine (madde 8–9) bırakır. Bu repo
+tek makinede çalışan bir **prototiptir**. Aşağıdaki mimari, prototipin modüllerinin gerçek pilotta nereye oturacağını
+gösteren bir öneridir; teknoloji adları örnektir ve rapordaki bir karar değildir.
+
+```
+ Çalışan mobil uyg. ──┐                         ┌── Şirket paneli (web)
+ Sürücü / taşıyıcı ───┤  HTTPS (REST/JSON)      │
+   uygulaması (GPS)   ▼                         ▼
+                ┌──────────────── API sunucusu ────────────────┐
+                │ kimlik doğrulama · rezervasyon · plan okuma   │──► Bildirim servisi (push / SMS)
+                └──────┬───────────────────────────┬───────────┘
+                       ▼                           ▼
+              İlişkisel veritabanı          Gece planlama işi (zamanlayıcı, kesimde D−1 20:00)
+              (çalışan, durak, olaylar,     talep kurucu → tahmin → çözücü → DOĞRULAYICI KAPISI → yayın
+               geçmiş, sürümlü planlar)              ▲
+                       ▲                   Yönlendirme motoru (kendi sunucusunda OSRM + OSM;
+                       └── GPS / biniş ──  saat dilimli süreler GPS geçmişiyle kalibre)
+```
+
+| Prototip modülü | Üretimdeki karşılığı | Not |
+|---|---|---|
+| `contract.py` (pydantic) | API ve plan şeması (sürümlü JSON) | şema zaten JSON'a çıkıyor; sürüm `SCHEMA_VERSION` |
+| `reservations.csv`, `history.csv` | veritabanında olay ve geçmiş tabloları | olaylar zaman damgalı; son-durum kuralı (K-07) aynı |
+| `pipeline.run_day` | gece planlama işi | kesimde bir kez + gün içi değişiklikte isteğe bağlı yeniden koşu |
+| `validate/checker.py` | yayın kapısı | ihlal varsa plan yayınlanmaz; önceki plan ve operatör uyarısı |
+| `routing/solve.py` (`cw`) | aynı kod, iş kuyruğunda | tam gün çözüm süresi saniyeler mertebesinde (5.10) |
+| `geo/matrix.py` (sentetik) | OSRM süre/mesafe tablosu | K-06'nın yerine; aynı `Matrix` sözleşmesi |
+| `forecast/` | gece yeniden hesaplanan p̂ | gerçekleşen biniş ve gerçek süre kayıtlarıyla (R 6.7 adım 6) |
+| `report/manifest.py` | taşıyıcı uygulamasına / e-postaya plan | çalışan kimliği yok (R 7.4) |
+| `sim/position.py` (SİMÜLASYON) | sürücü uygulamasından GPS akışı | KE1 H7: 30 sn güncelleme |
+| Streamlit sayfaları | mobil uygulama + web panel | ekranların içeriği aynı, yalnız istemci değişir |
+
+Üretimde ek olarak gereken ve prototipte olmayanlar: kimlik doğrulama ve rol yetkisi (çalışan / şirket / taşıyıcı),
+KVKK aydınlatma ve açık rıza akışı, şirket formundaki "verinin yurt içinde kalması" şartına uygun barındırma (R, Ş2
+şirket formu soru 19 "engeller"), yedekleme ve izleme, planın yayın saatine kadar bitmesi için süre bütçesi.
 
 ## 6. Tasarım gerekçesi
 Kararların tamamı, dayanağı ve durumu (KARAR / VARSAYIM / EM-GİRDİ) `docs/KARARLAR.md`'dedir. Öne çıkanlar:
@@ -271,6 +316,37 @@ Kararların tamamı, dayanağı ve durumu (KARAR / VARSAYIM / EM-GİRDİ) `docs/
 "evinden", R 1.5 "bulunduğu noktadan" der. Uygulama durak→Maslak matris süresini kullanır; yürüme süresi araç içi süreye
 katılmaz, ayrı sınırlanır (≤ 10 dk).
 
+### 6.1 Ara rapordan sapmalar ve kapsam
+Ara raporun BM'ye ilişkin her ifadesinin prototipteki karşılığı. **Tamam**: rapordaki gibi. **Kısmen**: bir bölümü
+yapıldı. **Sapma**: bilinçli olarak farklı yapıldı (gerekçeli). **EM**: değer ya da karar EM ekibinden bekleniyor.
+
+| Rapor | Raporda | Prototipte | Durum | Gerekçe / kanıt |
+|---|---|---|---|---|
+| 6.4 | MILP modeli (kısıt 1–7) | `routing/milp.py`, bütün kısıtlar; aynı kısıtlar değerlendirici ve doğrulayıcıda | Tamam | `test_routing_milp.py`, `test_validator_cases.py` |
+| 6.4 k3 | Garaj boş gidişi "ayrıca eklenir" | modellenmedi | Kısmen | garaj konumu yok (K-14) |
+| 6.4 | λ ile emisyon maliyeti | amaçta λ·CO₂; ızgara duyarlılığı | Tamam | λ değeri VARSAYIM (K-05); `results/lambda_sensitivity.md` |
+| 6.5 | Küçük örnek (15–25 durak) MILP, "Gurobi veya OR-Tools" | OR-Tools + SCIP | Tamam | lisanssız (K-12) |
+| 6.5 | Küçük örnekte kesin çözüm ve gap = (sezgisel − optimum)/optimum | Sentetik günden 12 alt örnek: 6'sında optimum kanıtlandı (5'i 60 sn, 1'i 600 sn) ve CW+LS altısında da optimumu buldu. Kalan 6'sını SCIP 600 sn'de kapatamadı, HiGHS 600 sn'de çözüm bile bulamadı; bunlarda CW farkı yalnız alt sınıra göre üst tahmindir (%17–27). Birinde tabu CW'den %0,09 iyi → CW orada optimum değil | Kısmen | `results/milp_vs_heuristic.md`, `results/milp_long.md` |
+| 6.5 | Gerçek ölçek: CW + 2-opt + "Tabu Arama veya ALNS" | CW + yerel arama (2-opt dahil) + çok başlangıç (varsayılan); tabu seçenek | Tamam | ALNS yok ("veya"); varsayılan seçimi K-21 |
+| 6.6 | q_i = rezervasyon + yanıtsızlar için tahmin | K-07 kovaları, çift sayım yok | Tamam | `test_demand_toy.py`, `test_contract_toy.py` |
+| 6.6 | Tahmin "gün, hava durumu, çalışma düzeni" ile | kişi geçmişi oranı (M0) ve hafta günü sürümü | Kısmen | hava verisi yok (internetsiz); çalışma düzeni ayrı özellik değil, kişi oranı dolaylı yakalar; `results/forecast_eval.md` |
+| 6.6 | "Son dakika değişiklikleri" tahminle karşılanır | kesimden sonraki değişiklik o günün planına girmez; EVET deyip gelmeme sentetik veride 0 | Kısmen | K-07; ölçülmedi (`forecast_eval.md` notu) |
+| 6.6 | EM yedek kapasiteyi belirler | grup başına yukarı yuvarlama (temkinli) | EM | K-20, `results/rounding_compare.md` |
+| 6.6 | Sentetik parametreler (p, ilçe, başlangıç noktası, bildirim, pencere oranları) | hepsi üreticide, GÖZLEM etiketli | Tamam | şirket formlarıyla çelişkiler `docs/VERI_SOZLUGU.md`'de |
+| 6.6 | En yoğun gün / ortalama 1,2 | sentetik veride (binen) Ş1 1,188, Ş2 1,137 | Tamam | gün çarpanı VARSAYIM (K-15); `results/calibration.md` |
+| 6.7 | Akış adım 1–5 (talep, tahmin, rota, taşıyıcıya iletim, çalışana bildirim) | `pipeline`, manifest, çalışan ekranı | Tamam | `test_pipeline.py`, `test_app.py` |
+| 6.7 adım 6 | Kimin bindiği **ve gerçek süreler** geri beslenir; doluluk/maliyet/emisyon raporu | biniş geri beslemesi ve şirket raporu var; gerçek süre geri beslemesi yok | Kısmen | sentetik ortamda gerçek süre yok; üretimde GPS (5.11) |
+| 6.8 | Gurobi | OR-Tools SCIP | Sapma | jüri makinesinde lisans (K-12) |
+| 6.8 | OR-Tools ile gerçek ölçek (CVRPTW) | OR-Tools Routing kullanılmadı; kendi CW + yerel arama | Sapma | açık rota, şirket uyumu ve grup başına 1,5 kat kuralı doğrulayıcıyla aynı değerlendiriciden (K-12) |
+| 6.8 | OSM + OSRM süre matrisi | yerel sentetik matris | Sapma | internetsiz demo şartı (K-06); üretimde OSRM (5.11) |
+| 6.8 | ML kütüphanesi, sunucu, mobil arayüz BM'de belirlenecek | Python paketi + Streamlit prototip | Kısmen | hedef mimari 5.11 (öneri) |
+| 7.2 | İBB açık veri, OSM | kullanılmadı | Sapma | internetsiz; gün etkisi VARSAYIM deseni (K-15) |
+| 7.4 | Veri gizliliği | ad ve adres yok; manifestte çalışan kimliği yok | Tamam | `test_generate.py`, `test_pipeline.py` |
+| 1.3, 5.c, 6.7 | Mobil uygulamada durak, kalkış, tahmini varış, araç konumu; toplu taşıma karşılaştırması | çalışan ekranında hepsi; toplu taşıma TAHMİN, konum SİMÜLASYON | Kısmen | gerçek GPS yok |
+| 5.f | Ş1 12→10, Ş2 20→14 araç (fizibilite tahmini) | rapor kuralıyla (T−90) uzak duraklar taşınamıyor, tasarruf hesaplanmaz; T−150 varsayımıyla sabah filosu Ş1 11, Ş2 12 | EM | K-18, K-19, K-22; `results/scenarios.md` |
+| 5 tablo | Ş2 dönüşleri 17:45 / 19:00 | yalnız sabah | Kısmen | K-10; aylık filo iddiası sabah filosuyla sınırlı |
+| KE1 H7 | Konum 30 sn'de güncellenir | simüle konum | Kısmen | üretimde sürücü uygulaması (5.11) |
+
 ## 7. İzlenebilirlik
 Gereksinimler `docs/sdd/gereksinimler.csv` (kaynakça R/S bölüm numarasıyla), doğrulama tablosu `docs/sdd/izlenebilirlik.md`.
 Tablo `python scripts/trace.py` ile pytest koşusundan üretilir; her satırın sonucu (GEÇTİ / KALDI / ATLANDI / YOK) o koşudan
@@ -283,7 +359,8 @@ ile yeniden üretilir ve başlıklarında komut, tohum ve kod sürümü (git kı
 - Akşam dönüşleri (Ş2 17:45 / 19:00), garaj boş gidişi, gerçek trafik, gerçek GPS modellenmedi.
 - Km bedeli ile aylık ücretin birlikte kullanılması çift sayım riski taşır (K-04, EM onayı bekleniyor).
 - Tabu arama seçenek olarak uygulandı (`--method tabu`), varsayılan yöntem `cw` (K-21); ALNS uygulanmadı (K-12).
-  Sezgisel kalite kanıtı MILP/tam sayım kıyasıyla sınırlı örneklerdedir.
+  Sezgisel kalite kanıtı sınırlıdır: 12 MILP alt örneğinin 6'sında CW+LS kanıtlı optimumu buldu; diğer 6'sında MILP
+  600 sn'de kapanmadığı için gerçek fark bilinmiyor (üst tahmin %17–27; §5.9.8).
 - Sezgisel sonuç süre sınırı ve tohuma bağlıdır; aynı gün tohumlar arası fark ~%1 mertebesindedir ve aylık filoyu
   ±1 araç oynatabilir (K-22, `results/scenarios.md` "Tohum duyarlılığı").
 

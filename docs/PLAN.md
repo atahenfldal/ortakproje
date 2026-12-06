@@ -45,6 +45,7 @@ Kararlar: `docs/KARARLAR.md`. Sözleşme: `docs/SOZLESME.md`. Sorumluluklar: `do
 | B7 SDD + izlenebilirlik | bitti | `python scripts/trace.py` → `docs/sdd/izlenebilirlik.md`; 28 gereksinimin hepsi GEÇTİ / DOSYA VAR |
 | A7 temiz kurulum provası | bitti | ayrı klasöre `git clone` + README §1 kurulum; `demo-toy`, `generate`, `plan`, Streamlit ve hızlı testler loopback dışı ağ engelliyken çalıştı (engellenen deneme 0) |
 | Tabu arama (R 6.5) | bitti, seçenek (K-21) | `--method tabu` (`routing/tabu.py`, `tests/test_routing_tabu.py`). Aynı sürede 5 gün × 3 senaryo kıyası (`results/heuristics_compare.md`): km'yi kısaltıyor ama araç sayısını CW+LS kadar düşüremiyor (40 eşleşmenin 13'ünde +1 araç); şirket içi senaryolarda ort. %0,1–0,5 pahalı, havuzda 10/10 ucuz. Önceden konan karar kuralı sağlanmadı → varsayılan `cw` kaldı. MILP kıyasında 12 örneğin 1'inde CW'den iyi |
+| MILP uzun koşu (R 6.5 kanıtı) | bitti (K-23) | `python -m servisnet experiment milp-long` → `results/milp_long.md` (kod e582f04, ~25 dk). 60 sn'de kapanmayan 7 alt örnek 600 sn SCIP (CW ipucu) + HiGHS (ipucusuz): yalnız S2/20/1 kapandı (ikisi de 40.120,64; CW optimum). Toplam 12'nin 6'sında optimum kanıtlı, CW altısında da optimum. Kalan 6'da SCIP alt sınırı %0,03–5,1 yükseldi; HiGHS çözüm bulamadı; CW farkı yalnız üst tahmin (%17–27). 10 kat süre alt sınırı az oynattı → darboğaz büyük olasılıkla zayıf LP gevşemesi |
 
 Entegrasyon sonrası düzeltmeler:
 - **MILP NO_SOLUTION (çözüldü):** 20–25 duraklı alt örneklerde SCIP 60 sn'de çözüm bulamıyordu. Neden modelin uygun
