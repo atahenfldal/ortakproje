@@ -286,7 +286,7 @@ def lambda_sensitivity(n_days: int = 3, grid=(0, 1, 2, 5, 10, 50), method: str =
     out = [_header("λ duyarlılığı (S1 şirket içi, iki şirket toplamı)", "python -m servisnet experiment lambda")]
     out.append(f"Son {n_days} değerlendirme günü ortalaması. Maliyet sütunu emisyon bedeli **hariç** gerçek TL; CO₂ ayrı. "
                "λ değerleri VARSAYIM ızgarasıdır (rapor değer vermez, K-05).\n")
-    out.append("| λ (TL/kg CO₂) | Ort. araç | Ort. km | Ort. maliyet TL/gün | Ort. CO₂ kg/gün | İhlal | Karşılanamayan koltuk ({n_days} gün toplamı) |")
+    out.append(f"| λ (TL/kg CO₂) | Ort. araç | Ort. km | Ort. maliyet TL/gün | Ort. CO₂ kg/gün | İhlal | Karşılanamayan koltuk ({n_days} gün toplamı) |")
     out.append("|---|---|---|---|---|---|---|")
     for r in g.itertuples():
         out.append(f"| {r.lambda_tl_kg:g} | {r.arac:.1f} | {r.km:.1f} | {r.maliyet:,.0f} | {r.co2:.1f} | {int(r.ihlal)} | {int(r.uns)} |")
