@@ -91,7 +91,7 @@ def main() -> int:
         lines.append(f"| {r['req_id']} | {r['kaynak']} | {r['gereksinim']} | {'<br>'.join(cells) or '—'} | {summary} |")
     n_tests = len(results)
     n_pass = sum(v == "GEÇTİ" for v in results.values())
-    lines += ["", f"pytest: {n_tests} test, {n_pass} geçti, {sum(v == 'ATLANDI' for v in results.values())} atlandı, "
+    lines += ["", f"pytest: {n_tests} test fonksiyonu (parametreli testin örnekleri tek sayılır, en kötü sonucu alınır), {n_pass} geçti, {sum(v == 'ATLANDI' for v in results.values())} atlandı, "
               f"{sum(v == 'KALDI' for v in results.values())} kaldı."]
     unmapped = sorted(set(results) - {i for r in rows for i in r["dogrulama"].split("|") if "::" in i})
     if unmapped:

@@ -202,7 +202,9 @@ kapsamlı araç ataması. Bütün alan tarandığı için sonuç kanıtlı optim
 1. Her parça kendi açık rotası (parça → M). Tasarruf s(i, j) = f + c·(km(i→M) − km(i→j)); her iki yön aday; birleşim
    `eval_sequence` ile denetlenir; heterojen filoda büyük rotaların büyük araçlara sığması korunur.
 2. Yerel arama: 2-opt, relocate, swap, rota boşaltma, 2-opt\*, çıkarma zinciri; kabul: (filo açığı, amaç) kesin azalma.
-3. Çok başlangıç: süre sınırına kadar karıştırılmış tasarruf sırasıyla 1–2 yeniden; en iyi (karşılanamayan koltuk, amaç).
+3. Çok başlangıç: en çok 20 kez (süre sınırı içinde) tasarruf sırası karıştırılmış CW (μ ∈ {0,6…1,4}, gürültü ±%15)
+   + yerel arama; en iyi (karşılanamayan koltuk, amaç) tutulur. Arama, araç ataması ve plan kurulumu için sınırın %5'i
+   (en çok 3 sn) erken biter; `runtime_s` ≤ süre sınırı.
 4. Araç ataması `assign_vehicles`; araç bulunamayan rota parçaları onarılır, kalanı `FILO_YETERSIZ`.
 Sonuç her zaman `FEASIBLE` (kanıt yok). Toy ve rastgele küçük örneklerde tam sayımla, 15–25 duraklı örneklerde MILP ile
 kıyaslanır (`test_routing_cw.py`, `results/milp_vs_heuristic.md`).
@@ -212,7 +214,9 @@ Değişkenler xᵢⱼₖ (parça→parça/M), yₖ, sᵢ (alış), Aₖ (varış
 bir araç; kapasite; akış; araç sahibi ve şirket uyumu; zaman yayılımı (büyük M parça bazında sıkı); pencere; T−90;
 Aₖ − sᵢ ≤ 1,5·dᵢ. Simetri kırma ve optimumu değiştirmeyen geçerli kesmeler (2'li alt tur, klik, araç sayısı alt sınırı).
 OR-Tools `pywraplp` + SCIP, göreli gap toleransı 0, süre sınırı. Durum: süre içinde kapanırsa `OPTIMAL`, değilse
-`FEASIBLE` + alt sınır + gap; çözüm yoksa `NO_SOLUTION`. İsteğe bağlı CW sıcak başlangıç ipucu. Çözümden yalnız ziyaret
+`FEASIBLE` + alt sınır + gap; çözüm yoksa `NO_SOLUTION`. İsteğe bağlı CW sıcak başlangıç ipucu (`SetHint`): plan
+parçalara eşlenir; aynı durağın ardışık parçaları modeldeki kenar yönüne (artan indis) çevrilir. Eşleme kurulamazsa
+ipucu verilmez ve bu `notes`'a yazılır (deney tablosunda "İpucu" sütunu). Çözümden yalnız ziyaret
 sırası alınır; zaman ve maliyet `build_plan` ile yeniden hesaplanıp MILP amacıyla karşılaştırılır.
 
 #### 5.9.9 Doğrulayıcı (`validate/checker.py`, K-11)
