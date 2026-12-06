@@ -3,6 +3,7 @@
   python -m servisnet experiment scenarios   S0 sabit / S1 şirket içi dinamik / S2 izinli havuz (karşı-olgusal)
   python -m servisnet experiment lambda      λ duyarlılığı (S1)
   python -m servisnet experiment milp        15/20/25 duraklı alt örneklerde MILP ve Clarke–Wright
+  python -m servisnet experiment milp-long   60 sn'de kapanmayan alt örnekler 600 sn, SCIP ve HiGHS
   python -m servisnet experiment forecast    tahmin yöntemlerinin ileri tarihli değerlendirmesi
 
 Değerlendirme günleri: sentetik geçmişin son N iş günü. Her gün D için talep yalnız D'den önceki
@@ -387,17 +388,135 @@ def _milp_summary(df: pd.DataFrame) -> str:
     return s
 
 
+def _milp_sub(inp: PlanningInput, company: str, n: int, seed: int) -> PlanningInput:
+    """MILP deneylerinin alt örneği: şirketin talepli duraklarından tohumlu rastgele n durak (milp ve milp-long aynı örneği kurar)."""
+    stops = sorted({g.stop_id for g in inp.demand_groups if g.company_id == company and g.planned_seats > 0})
+    rng = random.Random(1000 * n + seed)
+    return restrict(inp, rng.sample(stops, min(n, len(stops))), company)
+
+
+def _milp_long_job(job: tuple[str, int, int, str, float]) -> dict:
+    """Ayrı süreçte bir alt örnek × bir çözücü. SCIP'e CW planı ipucu olarak verilir; HiGHS'e verilmez
+    (OR-Tools 9.15 + HiGHS 1.12'de SetHint süreci çökertti — 2026-12-06 denemesi)."""
+    company, n, seed, backend, tl = job
+    ds = load_dataset(dataset_dir("sentetik"))
+    d = eval_dates(ds, 1)[0]
+    inp, _ = day_input(ds, d)
+    sub = _milp_sub(inp, company, n, seed)
+    hv = solve(sub, "cw", time_limit_s=60.0)
+    kw = {"warm_start": hv} if backend == "SCIP" else {}
+    mp = solve(sub, "milp", time_limit_s=tl, backend=backend, **kw)
+    bound = mp.best_bound_tl if (mp.best_bound_tl is not None and mp.best_bound_tl > 0) else None
+    return {"gun": d.isoformat(), "sirket": company, "durak": len(sub.stops), "yolcu": sum(g.planned_seats for g in sub.demand_groups),
+            "tohum": seed, "cozucu": backend, "sure_siniri_sn": tl, "ipucu": any("warm_start ipucu verildi" in x for x in mp.notes),
+            "milp_durum": mp.solver_status, "milp_amac": mp.objective_tl, "milp_alt_sinir": bound, "milp_gap": mp.gap,
+            "milp_sn": round(mp.runtime_s or 0, 1), "milp_ihlal": _validate(sub, mp) if mp.routes else None,
+            "milp_karsilanamayan": sum(u.seats for u in mp.unserved), "cw_amac": hv.objective_tl,
+            "cw_karsilanamayan": sum(u.seats for u in hv.unserved)}
+
+
+def milp_long(time_limit_s: float = 600.0, backends=("SCIP", "HIGHS"), workers: int = 7, cases=None,
+              write: bool = True) -> pd.DataFrame:
+    """60 sn'de kapanmayan MILP alt örneklerini uzun süre sınırıyla yeniden çözer (rapor 6.5 kanıtı).
+
+    cases: [(şirket, durak, tohum)]; verilmezse results/milp_vs_heuristic.csv'de OPTIMAL olmayan satırlar.
+    Her çözücü için işler ayrı bir grupta, `workers` süreçte paralel koşar (süre sınırı duvar saatidir;
+    çekirdek sayısını aşmamak için workers ≤ fiziksel çekirdek).
+    """
+    from concurrent.futures import ProcessPoolExecutor
+
+    if cases is None:
+        prev = pd.read_csv(RESULTS / "milp_vs_heuristic.csv")
+        cases = [(r.sirket, int(r.durak), int(r.tohum)) for r in prev.itertuples() if r.milp_durum != "OPTIMAL"]
+    rows: list[dict] = []
+    for backend in backends:
+        jobs = [(c, n, s, backend, float(time_limit_s)) for c, n, s in cases]
+        with ProcessPoolExecutor(max_workers=workers) as ex:
+            for job, res in zip(jobs, ex.map(_milp_long_job, jobs)):
+                rows.append(res)
+                print(job[:4], res["milp_durum"], res["milp_gap"], flush=True)
+    df = pd.DataFrame(rows)
+    if write:
+        RESULTS.mkdir(exist_ok=True)
+        df.to_csv(RESULTS / "milp_long.csv", index=False)
+        (RESULTS / "milp_long.md").write_text(_milp_long_md(df, time_limit_s, workers), encoding="utf-8")
+    return df
+
+
+def _milp_long_md(df: pd.DataFrame, time_limit_s: float, workers: int) -> str:
+    def f(x, p=2):
+        return "—" if x is None or (isinstance(x, float) and pd.isna(x)) else f"{x:,.{p}f}"
+
+    def pct(x):
+        return "—" if x is None or (isinstance(x, float) and pd.isna(x)) else f"{x:.2%}"
+
+    prev = pd.read_csv(RESULTS / "milp_vs_heuristic.csv") if (RESULTS / "milp_vs_heuristic.csv").exists() else None
+    out = [_header(f"MILP uzun süre sınırı ({time_limit_s:.0f} sn): 60 sn'de kapanmayan alt örnekler",
+                   "python -m servisnet experiment milp-long")]
+    out.append(f"Alt örnekler `results/milp_vs_heuristic.md` ile **aynı** ({df.gun.iloc[0]} günü, aynı tohumlu durak seçimi); orada 60 sn'de "
+               f"OPTIMAL kapanmayan satırlar. Her alt örnek her çözücüyle {time_limit_s:.0f} sn (model kurma dahil, duvar saati); "
+               f"çözücü başına {workers} süreç paralel. SCIP'e CW+LS planı ipucu olarak verildi; HiGHS'e verilmedi "
+               "(OR-Tools 9.15 / HiGHS 1.12'de ipucu süreci çökertti). Göreli gap toleransı 0.\n")
+    out.append("| Şirket | Durak | Yolcu | Tohum | Çözücü | Durum | MILP amaç | Alt sınır | Gap | Süre sn | İhlal | 60 sn alt sınır (SCIP) |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|---|---|")
+    for r in df.itertuples():
+        b60 = None
+        if prev is not None:
+            m = prev[(prev.sirket == r.sirket) & (prev.durak == r.durak) & (prev.tohum == r.tohum)]
+            b60 = float(m.milp_alt_sinir.iloc[0]) if len(m) and not pd.isna(m.milp_alt_sinir.iloc[0]) else None
+        ihl = "—" if r.milp_ihlal is None or (isinstance(r.milp_ihlal, float) and pd.isna(r.milp_ihlal)) else int(r.milp_ihlal)
+        out.append(f"| {r.sirket} | {r.durak} | {r.yolcu} | {r.tohum} | {r.cozucu} | {r.milp_durum} | {f(r.milp_amac)} | "
+                   f"{f(r.milp_alt_sinir)} | {pct(r.milp_gap)} | {r.milp_sn} | {ihl} | {f(b60)} |")
+    # örnek başına en iyi bilinen alt/üst sınır ve CW farkı
+    out.append("\n## CW+LS kalitesi: örnek başına en iyi bilinen sınırlar\n")
+    out.append("Alt sınır = bütün koşulardaki (60 sn ve uzun, bütün çözücüler) en büyük kanıtlı alt sınır; bir koşu OPTIMAL "
+               "kapandıysa o değer. En iyi çözüm = MILP koşuları ve CW+LS içinde en düşük amaç (aynı karşılanan koltukla). "
+               "CW farkı = (CW − alt sınır) / alt sınır: optimum kanıtlıysa gerçek fark, değilse **üst tahmin**.\n")
+    out.append("| Şirket | Durak | Tohum | Optimum kanıtlı mı | En iyi alt sınır | En iyi çözüm | CW+LS amaç | CW farkı | Not |")
+    out.append("|---|---|---|---|---|---|---|---|---|")
+    n_opt = 0
+    for (c, n, s), g in df.groupby(["sirket", "durak", "tohum"], sort=False):
+        bounds = [x for x in g.milp_alt_sinir if x is not None and not pd.isna(x)]
+        if prev is not None:
+            m = prev[(prev.sirket == c) & (prev.durak == n) & (prev.tohum == s)]
+            bounds += [float(x) for x in m.milp_alt_sinir if not pd.isna(x)]
+        opt = g[g.milp_durum == "OPTIMAL"]
+        cw = float(g.cw_amac.iloc[0])
+        cw_uns = int(g.cw_karsilanamayan.iloc[0])
+        sols = [(float(r.milp_amac), "MILP") for r in g.itertuples()
+                if r.milp_amac is not None and not pd.isna(r.milp_amac) and int(r.milp_karsilanamayan) == cw_uns]
+        sols.append((cw, "CW"))
+        if prev is not None and "tabu_amac" in prev:
+            for r in m.itertuples():
+                if not pd.isna(r.tabu_amac) and int(r.tabu_karsilanamayan) == cw_uns:
+                    sols.append((float(r.tabu_amac), "tabu (60 sn)"))
+        best, best_src = min(sols)
+        if len(opt):
+            lb, proven = float(opt.milp_amac.min()), True
+            n_opt += 1
+        else:
+            lb, proven = (max(bounds) if bounds else None), False
+        gap = (cw - lb) / lb if lb else None
+        note = ""
+        if best < cw - 1e-6:
+            note = f"{best_src} CW'den daha iyi çözüm buldu → CW optimum değil"
+        elif proven and abs(cw - lb) <= 1e-6 * max(1.0, lb):
+            note = "CW optimum"
+        out.append(f"| {c} | {n} | {s} | {'evet' if proven else 'hayır'} | {f(lb)} | {f(best)} | {f(cw)} | {pct(gap)} | {note} |")
+    out.append(f"\nUzun koşuda optimumu kanıtlanan alt örnek: {n_opt} / {df.groupby(['sirket', 'durak', 'tohum']).ngroups}. "
+               "Kanıtlanmayanlarda fark sütunu, gerçek farkın üst sınırıdır; MILP alt sınırının zayıflığından da gelebilir.")
+    return "\n".join(out) + "\n"
+
+
 def milp_vs_heuristic(sizes=(15, 20, 25), seeds=(1, 2), time_limit_s: float = 60.0) -> pd.DataFrame:
     ds = load_dataset(dataset_dir("sentetik"))
     d = eval_dates(ds, 1)[0]
     inp, _ = day_input(ds, d)
     rows = []
     for company in ("S1", "S2"):
-        stops = sorted({g.stop_id for g in inp.demand_groups if g.company_id == company and g.planned_seats > 0})
         for n in sizes:
             for seed in seeds:
-                rng = random.Random(1000 * n + seed)
-                sub = restrict(inp, rng.sample(stops, min(n, len(stops))), company)
+                sub = _milp_sub(inp, company, n, seed)
                 hv = solve(sub, "cw", time_limit_s=time_limit_s)
                 mp = solve(sub, "milp", time_limit_s=time_limit_s, warm_start=hv)
                 tb = solve(sub, "tabu", time_limit_s=time_limit_s)
@@ -522,7 +641,7 @@ def _heuristics_md(df: pd.DataFrame, n_days: int) -> str:
     return "\n".join(out) + "\n"
 
 
-def main(name: str, days: int = 10, method: str = "cw") -> None:
+def main(name: str, days: int = 10, method: str = "cw", time_limit_s: float | None = None, workers: int = 7) -> None:
     if name in ("forecast", "all"):
         from servisnet.forecast import evaluate as fe
 
@@ -533,5 +652,7 @@ def main(name: str, days: int = 10, method: str = "cw") -> None:
         lambda_sensitivity()
     if name in ("milp", "all"):
         milp_vs_heuristic()
+    if name == "milp-long":  # "all"a dahil değil: ~20 dk, milp çıktısına bağlı
+        milp_long(time_limit_s=time_limit_s or 600.0, workers=workers)
     if name in ("heuristics", "all"):
         heuristics_compare()
