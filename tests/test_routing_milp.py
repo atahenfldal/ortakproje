@@ -172,6 +172,35 @@ def test_warm_start_hint_accepted():
     _check_routes(inp, m)
 
 
+def test_warm_start_same_stop_either_order():
+    """Aynı durağın ardışık parçaları ipucunda hangi sırada gelirse gelsin ipucu kabul edilmeli.
+
+    Model aynı düğüm parçaları arasında yalnız artan indis yönünde kenar kurar; eskiden ters sıradaki
+    CW planı eşlenemiyor, ipucu sessizce düşüyor ve 20–25 duraklı örneklerde SCIP hiç çözüm
+    bulamıyordu (NO_SOLUTION).
+    """
+    cw = pytest.importorskip("servisnet.routing.cw")
+    d = random_instance(6, 3, companies=1, max_per_stop=4).model_dump(mode="json")
+    g0 = d["demand_groups"][0]
+    twin = {**g0, "group_id": g0["group_id"] + "-ikiz", "flex_class": "tam_esnek",
+            "window_start_min": 450, "window_end_min": 570,
+            "reserved": [{**r, "employee_id": r["employee_id"] + "b"} for r in g0["reserved"]]}
+    d["demand_groups"].append(twin)
+    inp = PlanningInput.model_validate(d)
+    ws = cw.solve_cw(inp, time_limit_s=5)
+    ids = {g0["group_id"], twin["group_id"]}
+    route = next(r for r in ws.routes if ids <= {v.group_id for v in r.visits})
+    pos = [k for k, v in enumerate(route.visits) if v.group_id in ids]
+    assert pos[1] == pos[0] + 1, "aynı durağın parçaları ardışık olmalı (aralarında süre 0)"
+    for order in (route.visits, route.visits[: pos[0]] + [route.visits[pos[1]], route.visits[pos[0]]] + route.visits[pos[1] + 1 :]):
+        r2 = route.model_copy(update={"visits": list(order)})
+        plan = ws.model_copy(update={"routes": [r2 if r is route else r for r in ws.routes]})
+        m = solve_milp(inp, warm_start=plan)
+        assert any("warm_start ipucu verildi" in x for x in m.notes), m.notes
+        assert m.solver_status == "OPTIMAL"
+        assert m.objective_tl <= ws.objective_tl + 1e-6
+
+
 # ---------------------------------------------------------------- ölçek: 15 / 20 / 25 durak
 
 @pytest.mark.slow

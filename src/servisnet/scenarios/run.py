@@ -34,7 +34,10 @@ FLEET_REF = {"S1": 10, "S2": 14, "TOPLAM": 24}                          # fizibi
 
 def _git_rev() -> str:
     try:
-        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, text=True).strip()
+        rev = subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=REPO, text=True).strip()
+        dirty = subprocess.check_output(["git", "status", "--porcelain", "--untracked-files=no", "--", "src"],
+                                        cwd=REPO, text=True).strip()
+        return rev + ("+commit edilmemiş değişiklik" if dirty else "")
     except Exception:
         return "?"
 
@@ -330,6 +333,9 @@ def milp_vs_heuristic(sizes=(15, 20, 25), seeds=(1, 2), time_limit_s: float = 60
                              "milp_alt_sinir": mp.best_bound_tl, "milp_gap": mp.gap, "milp_sn": round(mp.runtime_s or 0, 1),
                              "cw_amac": hv.objective_tl, "cw_sn": round(hv.runtime_s or 0, 2), "cw_arac": hv.totals.vehicles,
                              "milp_arac": mp.totals.vehicles,
+                             "ipucu": any("warm_start ipucu verildi" in x for x in mp.notes),
+                             "milp_karsilanamayan": sum(u.seats for u in mp.unserved),
+                             "cw_karsilanamayan": sum(u.seats for u in hv.unserved),
                              "cw_fark": gapc, "fark_referansi": "optimum" if mp.solver_status == "OPTIMAL" else "alt sınır",
                              "milp_ihlal": _validate(sub, mp), "cw_ihlal": _validate(sub, hv)})
                 print(company, n, seed, mp.solver_status, flush=True)
@@ -338,17 +344,18 @@ def milp_vs_heuristic(sizes=(15, 20, 25), seeds=(1, 2), time_limit_s: float = 60
     df.to_csv(RESULTS / "milp_vs_heuristic.csv", index=False)
     out = [_header("MILP ve Clarke–Wright karşılaştırması (aynı amaç, aynı kısıtlar)", "python -m servisnet experiment milp")]
     out.append(f"Alt örnekler {d.isoformat()} günü talebinden rastgele durak alt kümeleri (tek şirket). MILP: rapor 6.4 modeli, "
-               f"OR-Tools SCIP, süre sınırı {time_limit_s:.0f} sn, sezgisel çözüm ipucu olarak verildi. "
+               f"OR-Tools SCIP, süre sınırı {time_limit_s:.0f} sn, sezgisel çözüm ipucu (SetHint) olarak verildi; 'İpucu' sütunu "
+               "ipucunun modele eşlenip eşlenmediğini gösterir. "
                "Durum OPTIMAL değilse MILP sonucu 'bulunan çözüm'dür; fark bu durumda **alt sınıra göre** üst tahmindir.\n")
-    out.append("| Şirket | Durak | Yolcu | MILP durumu | MILP amaç | Alt sınır | MILP gap | MILP sn | CW+LS amaç | CW sn | CW farkı | Fark referansı | İhlal (MILP/CW) |")
-    out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    out.append("| Şirket | Durak | Yolcu | İpucu | MILP durumu | MILP amaç | Alt sınır | MILP gap | MILP sn | CW+LS amaç | CW sn | CW farkı | Fark referansı | Karşılanamayan koltuk (MILP/CW) | İhlal (MILP/CW) |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in df.itertuples():
         def f(x, p=0):
             return "—" if x is None or (isinstance(x, float) and pd.isna(x)) else f"{x:,.{p}f}"
         gp = "—" if r.milp_gap is None or pd.isna(r.milp_gap) else f"{r.milp_gap:.2%}"
         cf = "—" if r.cw_fark is None or pd.isna(r.cw_fark) else f"{r.cw_fark:.2%}"
-        out.append(f"| {r.sirket} | {r.durak} | {r.yolcu} | {r.milp_durum} | {f(r.milp_amac, 2)} | {f(r.milp_alt_sinir, 2)} | {gp} | "
-                   f"{r.milp_sn} | {f(r.cw_amac, 2)} | {r.cw_sn} | {cf} | {r.fark_referansi} | {r.milp_ihlal}/{r.cw_ihlal} |")
+        out.append(f"| {r.sirket} | {r.durak} | {r.yolcu} | {'evet' if r.ipucu else 'HAYIR'} | {r.milp_durum} | {f(r.milp_amac, 2)} | {f(r.milp_alt_sinir, 2)} | {gp} | "
+                   f"{r.milp_sn} | {f(r.cw_amac, 2)} | {r.cw_sn} | {cf} | {r.fark_referansi} | {r.milp_karsilanamayan}/{r.cw_karsilanamayan} | {r.milp_ihlal}/{r.cw_ihlal} |")
     (RESULTS / "milp_vs_heuristic.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     return df
 

@@ -233,7 +233,9 @@ def _unserved(m: RoutingModel, idx: list[int], reason: str) -> list[Unserved]:
 def solve_cw(inp: PlanningInput, time_limit_s: float = 60.0, local_search: bool = True, seed: int = 0,
              restarts: int = 20) -> PlanOutput:
     t0 = time.perf_counter()
-    deadline = t0 + time_limit_s
+    # Arama süresi sınırın biraz altında biter: araç ataması ve plan kurulumu (_finalize, build_plan)
+    # için pay bırakılır, böylece runtime_s <= time_limit_s kalır (yavaş makinede 200 durak testi).
+    deadline = t0 + time_limit_s - min(3.0, 0.05 * time_limit_s)
     ev = Evaluator(inp)
     m = RoutingModel(ev, ev.split_chunks())
     method = "cw+ls" if local_search else "cw"

@@ -601,6 +601,15 @@ def _warm_hint(ev: Evaluator, chunks: list[_Chunk], K: list[Vehicle], serv: dict
             i = lst.pop(0)
             seq.append(i)
             hs[i] = vis.pickup_min
+        # Aynı durağın ardışık parçaları arasında model yalnız artan indis yönünde kenar kurar (sıra
+        # süre/maliyeti değiştirmez); ipucu da o yöne çevrilir, yoksa kenar modelde bulunmaz.
+        runs: list[list[int]] = []
+        for i in seq:
+            if runs and chunks[runs[-1][-1]].node == chunks[i].node:
+                runs[-1].append(i)
+            else:
+                runs.append([i])
+        seq = [i for run in runs for i in sorted(run)]
         if seq:
             mapped.append((min(seq), r, seq))
     for _, r, seq in sorted(mapped, key=lambda m: m[0]):   # sözlük sırası simetri kırmasıyla uyumlu
