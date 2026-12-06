@@ -317,6 +317,26 @@ def restrict(inp: PlanningInput, stop_ids: list[str], company: str) -> PlanningI
     return PlanningInput.model_validate(d)
 
 
+def _milp_summary(df: pd.DataFrame) -> str:
+    def same(a, b):
+        return abs(a - b) <= 1e-6 * max(1.0, abs(b))
+
+    opt = df[df.milp_durum == "OPTIMAL"]
+    better = df[df.tabu_amac < df.cw_amac - 1e-6]
+    beats = df[(df.milp_durum != "OPTIMAL") & df.milp_amac.notna() & (df.tabu_amac < df.milp_amac - 1e-6)]
+    s = (f"\nÖzet: {len(df)} örneğin {len(opt)} tanesinde MILP optimumu kanıtladı; bunların "
+         f"{sum(same(r.cw_amac, r.milp_amac) for r in opt.itertuples())} tanesinde CW+LS, "
+         f"{sum(same(r.tabu_amac, r.milp_amac) for r in opt.itertuples())} tanesinde tabu optimumu buldu. "
+         f"Tabu {len(better)} örnekte CW+LS'den daha iyi plan buldu")
+    if len(better):
+        s += " (" + "; ".join(f"{r.sirket}/{r.durak} durak/tohum {r.tohum}: {r.cw_amac:,.2f} → {r.tabu_amac:,.2f} TL"
+                              for r in better.itertuples()) + ")"
+    s += (f"; {len(beats)} örnekte süre sınırında duran MILP'in bulduğu çözümden daha iyi plan buldu (o örneklerde "
+          "MILP'in bulduğu çözümün optimum olmadığı böylece gösterilmiş olur). Optimum kanıtlanmayan örneklerde "
+          "farkın ne kadarının sezgiselden, ne kadarının zayıf alt sınırdan geldiği bilinmez.")
+    return s
+
+
 def milp_vs_heuristic(sizes=(15, 20, 25), seeds=(1, 2), time_limit_s: float = 60.0) -> pd.DataFrame:
     ds = load_dataset(dataset_dir("sentetik"))
     d = eval_dates(ds, 1)[0]
@@ -330,8 +350,10 @@ def milp_vs_heuristic(sizes=(15, 20, 25), seeds=(1, 2), time_limit_s: float = 60
                 sub = restrict(inp, rng.sample(stops, min(n, len(stops))), company)
                 hv = solve(sub, "cw", time_limit_s=time_limit_s)
                 mp = solve(sub, "milp", time_limit_s=time_limit_s, warm_start=hv)
+                tb = solve(sub, "tabu", time_limit_s=time_limit_s)
                 ref = mp.objective_tl if mp.solver_status == "OPTIMAL" else mp.best_bound_tl
                 gapc = (hv.objective_tl - ref) / ref if (ref and hv.objective_tl is not None) else None
+                gapt = (tb.objective_tl - ref) / ref if (ref and tb.objective_tl is not None) else None
                 rows.append({"gun": d.isoformat(), "sirket": company, "durak": len(sub.stops),
                              "ziyaret": sum(1 for _ in sub.demand_groups), "yolcu": sum(g.planned_seats for g in sub.demand_groups),
                              "tohum": seed, "milp_durum": mp.solver_status, "milp_amac": mp.objective_tl,
@@ -342,25 +364,31 @@ def milp_vs_heuristic(sizes=(15, 20, 25), seeds=(1, 2), time_limit_s: float = 60
                              "milp_karsilanamayan": sum(u.seats for u in mp.unserved),
                              "cw_karsilanamayan": sum(u.seats for u in hv.unserved),
                              "cw_fark": gapc, "fark_referansi": "optimum" if mp.solver_status == "OPTIMAL" else "alt sınır",
-                             "milp_ihlal": _validate(sub, mp), "cw_ihlal": _validate(sub, hv)})
+                             "milp_ihlal": _validate(sub, mp), "cw_ihlal": _validate(sub, hv),
+                             "tabu_amac": tb.objective_tl, "tabu_sn": round(tb.runtime_s or 0, 2), "tabu_fark": gapt,
+                             "tabu_karsilanamayan": sum(u.seats for u in tb.unserved), "tabu_ihlal": _validate(sub, tb)})
                 print(company, n, seed, mp.solver_status, flush=True)
     df = pd.DataFrame(rows)
     RESULTS.mkdir(exist_ok=True)
     df.to_csv(RESULTS / "milp_vs_heuristic.csv", index=False)
-    out = [_header("MILP ve Clarke–Wright karşılaştırması (aynı amaç, aynı kısıtlar)", "python -m servisnet experiment milp")]
+    out = [_header("MILP, Clarke–Wright ve tabu arama karşılaştırması (aynı amaç, aynı kısıtlar)", "python -m servisnet experiment milp")]
     out.append(f"Alt örnekler {d.isoformat()} günü talebinden rastgele durak alt kümeleri (tek şirket). MILP: rapor 6.4 modeli, "
                f"OR-Tools SCIP, süre sınırı {time_limit_s:.0f} sn, sezgisel çözüm ipucu (SetHint) olarak verildi; 'İpucu' sütunu "
-               "ipucunun modele eşlenip eşlenmediğini gösterir. "
+               "ipucunun modele eşlenip eşlenmediğini gösterir. CW+LS: Clarke–Wright + yerel arama + çok başlangıç; "
+               "Tabu: aynı başlangıçtan tabu arama (aynı süre sınırı). "
                "Durum OPTIMAL değilse MILP sonucu 'bulunan çözüm'dür; fark bu durumda **alt sınıra göre** üst tahmindir.\n")
-    out.append("| Şirket | Durak | Yolcu | İpucu | MILP durumu | MILP amaç | Alt sınır | MILP gap | MILP sn | CW+LS amaç | CW sn | CW farkı | Fark referansı | Karşılanamayan koltuk (MILP/CW) | İhlal (MILP/CW) |")
-    out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
+    out.append("| Şirket | Durak | Yolcu | İpucu | MILP durumu | MILP amaç | Alt sınır | MILP gap | MILP sn | CW+LS amaç | CW sn | CW farkı | Tabu amaç | Tabu sn | Tabu farkı | Fark referansı | Karşılanamayan koltuk (MILP/CW/Tabu) | İhlal (MILP/CW/Tabu) |")
+    out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
     for r in df.itertuples():
         def f(x, p=0):
             return "—" if x is None or (isinstance(x, float) and pd.isna(x)) else f"{x:,.{p}f}"
         gp = "—" if r.milp_gap is None or pd.isna(r.milp_gap) else f"{r.milp_gap:.2%}"
         cf = "—" if r.cw_fark is None or pd.isna(r.cw_fark) else f"{r.cw_fark:.2%}"
+        tf = "—" if r.tabu_fark is None or pd.isna(r.tabu_fark) else f"{r.tabu_fark:.2%}"
         out.append(f"| {r.sirket} | {r.durak} | {r.yolcu} | {'evet' if r.ipucu else 'HAYIR'} | {r.milp_durum} | {f(r.milp_amac, 2)} | {f(r.milp_alt_sinir, 2)} | {gp} | "
-                   f"{r.milp_sn} | {f(r.cw_amac, 2)} | {r.cw_sn} | {cf} | {r.fark_referansi} | {r.milp_karsilanamayan}/{r.cw_karsilanamayan} | {r.milp_ihlal}/{r.cw_ihlal} |")
+                   f"{r.milp_sn} | {f(r.cw_amac, 2)} | {r.cw_sn} | {cf} | {f(r.tabu_amac, 2)} | {r.tabu_sn} | {tf} | {r.fark_referansi} | "
+                   f"{r.milp_karsilanamayan}/{r.cw_karsilanamayan}/{r.tabu_karsilanamayan} | {r.milp_ihlal}/{r.cw_ihlal}/{r.tabu_ihlal} |")
+    out.append(_milp_summary(df))
     (RESULTS / "milp_vs_heuristic.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     return df
 

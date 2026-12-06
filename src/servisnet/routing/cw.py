@@ -26,6 +26,7 @@ import time
 from servisnet.contract import PlanningInput, PlanOutput, Unserved
 from servisnet.routing.evaluate import EPS, Evaluator, RouteSpec, assign_vehicles, build_plan
 from servisnet.routing.local_search import NO, LocalSearch, RoutingModel
+from servisnet.routing.tabu import TabuSearch
 
 
 # ---------------------------------------------------------------- Clarke–Wright
@@ -231,14 +232,18 @@ def _unserved(m: RoutingModel, idx: list[int], reason: str) -> list[Unserved]:
 
 
 def solve_cw(inp: PlanningInput, time_limit_s: float = 60.0, local_search: bool = True, seed: int = 0,
-             restarts: int = 20) -> PlanOutput:
+             restarts: int = 20, tabu: bool = False) -> PlanOutput:
+    """tabu=True: çok başlangıca sürenin %40'ı, kalanında en iyi çözümden tabu arama (routing/tabu.py)."""
+    if tabu and not local_search:
+        raise ValueError("tabu arama yerel aramayla birlikte kullanılır (local_search=True)")
     t0 = time.perf_counter()
     # Arama süresi sınırın biraz altında biter: araç ataması ve plan kurulumu (_finalize, build_plan)
     # için pay bırakılır, böylece runtime_s <= time_limit_s kalır (yavaş makinede 200 durak testi).
     deadline = t0 + time_limit_s - min(3.0, 0.05 * time_limit_s)
     ev = Evaluator(inp)
     m = RoutingModel(ev, ev.split_chunks())
-    method = "cw+ls" if local_search else "cw"
+    method = "cw+ls+tabu" if tabu else ("cw+ls" if local_search else "cw")
+    ms_deadline = t0 + 0.4 * (deadline - t0) if tabu else deadline  # çok başlangıcın süre sınırı
 
     cand: list[int] = []
     alone_bad: list[int] = []
@@ -267,7 +272,7 @@ def solve_cw(inp: PlanningInput, time_limit_s: float = 60.0, local_search: bool 
         f"karşılanamayan koltuk {key_cw[0]}.",
     ]
     if local_search:
-        ls = LocalSearch(m, routes_cw, deadline, seed)
+        ls = LocalSearch(m, routes_cw, ms_deadline, seed)
         routes_ls = ls.run()
         key_ls, a_ls, l_ls, r_ls = _finalize(m, routes_ls)
         mv = ", ".join(f"{k}={ls.moves[k]}" for k in ("empty", "2-opt", "relocate", "swap", "2-opt*"))
@@ -276,10 +281,10 @@ def solve_cw(inp: PlanningInput, time_limit_s: float = 60.0, local_search: bool 
             f"{len(routes_ls)} rota, amaç {key_ls[1]:.2f} TL"
             + ("; süre sınırında durdu." if ls.timed_out else "; yerel optimumda durdu.")
         )
-        best_key = key_cw
+        best_key, best_seqs = key_cw, [list(s) for s in routes_cw if s]
         if (key_ls[0], key_ls[1]) <= (key_cw[0], key_cw[1] + EPS):
             assigned, left, repaired = a_ls, l_ls, r_ls
-            best_key = key_ls
+            best_key, best_seqs = key_ls, routes_ls
         else:
             notes.append("yerel arama sonucu araç atamasından sonra CW'den kötü çıktı; CW planı tutuldu.")
         # Çok başlangıç (koordinatör eki): tasarruf sırası karıştırılmış CW + yerel arama; en iyisi tutulur.
@@ -287,20 +292,35 @@ def solve_cw(inp: PlanningInput, time_limit_s: float = 60.0, local_search: bool 
         rng = random.Random(seed)
         tried = improved = 0
         mus = (1.0, 0.8, 1.2, 0.6, 1.4)
-        while tried < restarts and time.perf_counter() < deadline:
+        while tried < restarts and time.perf_counter() < ms_deadline:
             tried += 1
             seqs = clarke_wright(m, cand, mu=mus[tried % len(mus)], noise=0.15, rng=rng)
             rest = _insert_into_routes(m, seqs, list(alone_bad_initial))
             if set(rest) != set(alone_bad):
                 continue  # karşılaştırılabilirlik: unserved listesi aynı kalmalı
-            ls2 = LocalSearch(m, seqs, deadline, seed + tried)
-            k2, a2, l2, r2 = _finalize(m, ls2.run())
+            ls2 = LocalSearch(m, seqs, ms_deadline, seed + tried)
+            s2 = ls2.run()
+            k2, a2, l2, r2 = _finalize(m, s2)
             if (k2[0], k2[1]) < (best_key[0], best_key[1] - EPS):
                 best_key, assigned, left, repaired = k2, a2, l2, r2
+                best_seqs = s2
                 improved += 1
         if tried:
             notes.append(f"çok başlangıç: {tried} karışık başlangıç (μ ∈ {{0,6…1,4}}, gürültü ±%15), "
                          f"{improved} iyileşme; en iyi amaç {best_key[1]:.2f} TL.")
+        if tabu:
+            ts = TabuSearch(m, best_seqs, deadline, seed)
+            k3, a3, l3, r3 = _finalize(m, ts.run())
+            mv = ", ".join(f"{k}={v}" for k, v in sorted(ts.moves.items()))
+            better = (k3[0], k3[1]) < (best_key[0], best_key[1] - EPS)
+            notes.append(f"tabu arama: {ts.iters} yineleme (tabu süresi {ts.tenure[0]}–{ts.tenure[1]}), "
+                         f"{ts.improvements} en iyi güncellemesi, {ts.aspirations} aspirasyon, {ts.resets} yeniden başlangıç, "
+                         f"{ts.clears} tabu listesi temizliği; hamleler {mv}; "
+                         f"durma: {ts.stop_reason}; amaç {k3[1]:.2f} TL"
+                         + (f" (önceki en iyi {best_key[1]:.2f} TL'den iyi, tutuldu)." if better
+                            else " (önceki en iyiden iyi değil; önceki plan tutuldu)."))
+            if better:
+                best_key, assigned, left, repaired = k3, a3, l3, r3
     if repaired:
         notes.append(f"araç ataması onarımı: {repaired} parça araçsız rotadan başka araca taşındı.")
     notes.append("araç ataması: evaluate.assign_vehicles; sezgisel sonuç, optimallik kanıtı yok.")
