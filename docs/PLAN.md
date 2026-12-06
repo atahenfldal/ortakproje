@@ -37,5 +37,32 @@ Kararlar: `docs/KARARLAR.md`. Sözleşme: `docs/SOZLESME.md`. Sorumluluklar: `do
 
 Öncelik: önce toy uçtan uca demo (rezervasyon → talep → plan → çalışan ekranı → panel), sonra gerçek ölçek ve deneyler.
 
+## Durum (2026-12-06)
+| Paket | Durum | Kanıt / not |
+|---|---|---|
+| F0, A2, A4+A5, B4, B5, A3/B2 | bitti | `python -m pytest -q`: 167 test geçti (yavaş testler dahil) |
+| B6 deneyler | bitti, tablolar okundu | `results/scenarios.md`, `results/lambda_sensitivity.md`, `results/milp_vs_heuristic.md` (başlıkta komut, tohum, kod sürümü) |
+| B7 SDD + izlenebilirlik | bitti | `python scripts/trace.py` → `docs/sdd/izlenebilirlik.md`; 28 gereksinimin hepsi GEÇTİ / DOSYA VAR |
+| A7 temiz kurulum provası | bitti | ayrı klasöre `git clone` + README §1 kurulum; `demo-toy`, `generate`, `plan`, Streamlit ve hızlı testler loopback dışı ağ engelliyken çalıştı (engellenen deneme 0) |
+| Tabu arama | yapılmadı | K-12'de "süre kalırsa"; CW + yerel arama + çok başlangıç yeterli görüldü |
+
+Entegrasyon sonrası düzeltmeler:
+- **MILP NO_SOLUTION (çözüldü):** 20–25 duraklı alt örneklerde SCIP 60 sn'de çözüm bulamıyordu. Neden modelin uygun
+  çözümü dışlaması değildi: CW ipucu, aynı durağın parçaları ters sırada geldiğinde modele eşlenemiyor ve sessizce
+  düşüyordu. CW çözümü ikili değişkenlere sabitlenince 12 alt örneğin 12'si uygun çıktı. İpucu eşlemesi düzeltildi
+  (`test_warm_start_same_stop_either_order`); tabloda "İpucu" ve karşılanamayan koltuk (MILP/CW) sütunları var.
+  Sonuç: 12 örneğin 5'inde SCIP optimumu kanıtladı ve CW aynı değeri buldu; 7'sinde 60 sn'de CW'yi iyileştiremedi
+  (alt sınıra göre gap %13–22). Bu 7 satırdaki "CW farkı" gerçek fark değil, alt sınıra göre üst tahmindir.
+- **İzlenebilirlik betiği:** gereksinim metnindeki `;` sütunları kaydırıyordu; düzeltildi (`tests/test_trace.py`).
+- **CW süre sınırı:** yavaş makinede 200 duraklı testte `runtime_s` 60,00 çıkıyordu; arama artık sınırdan önce durur.
+- **Streamlit** yalnız localhost'a bağlanır; böylece açılışta dış IP tespiti için ağa çıkmaz.
+
+EM kararı bekleyen bulgular (sayılar sentetik veriden; gerçek tasarruf iddiası değildir):
+- **T−90 ile uzak duraklar (K-18, K-19):** rapor kuralıyla 10 günde Ş1 157, Ş2 202 koltuk tek başına bile uygun
+  rotaya sahip değil. Tüm talebi taşıyan tek dinamik satır "ilk alış T−150" varyantı (VARSAYIM).
+- **Tahmin yuvarlaması (K-20):** grup başına yukarı yuvarlama günde ~127 boş planlı koltuk ekliyor; temkinli kural tutuldu.
+- **Havuz senaryosu:** karşı-olgusal olduğu için tasarruf sütunu bilinçli olarak boş; paylaşımlı aylık ücret bölüşümü EM konusu.
+- **λ:** ızgara VARSAYIM; tabloda λ'nın etkisi sezgisel arama gürültüsüyle aynı büyüklükte (bkz. tablo notları).
+
 ## Komutlar
 README.md'ye bakın (kurulum, test, deney, demo).
