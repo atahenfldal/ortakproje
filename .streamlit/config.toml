@@ -2,4 +2,6 @@
 gatherUsageStats = false
 
 [server]
+# yalnız bu makine; ayrıca Streamlit dış IP tespiti (8.8.8.8, checkip.amazonaws.com) yapmaz
+address = "localhost"
 fileWatcherType = "none"

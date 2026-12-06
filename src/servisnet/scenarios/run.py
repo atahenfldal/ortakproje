@@ -286,10 +286,15 @@ def lambda_sensitivity(n_days: int = 3, grid=(0, 1, 2, 5, 10, 50), method: str =
     out = [_header("λ duyarlılığı (S1 şirket içi, iki şirket toplamı)", "python -m servisnet experiment lambda")]
     out.append(f"Son {n_days} değerlendirme günü ortalaması. Maliyet sütunu emisyon bedeli **hariç** gerçek TL; CO₂ ayrı. "
                "λ değerleri VARSAYIM ızgarasıdır (rapor değer vermez, K-05).\n")
-    out.append("| λ (TL/kg CO₂) | Ort. araç | Ort. km | Ort. maliyet TL/gün | Ort. CO₂ kg/gün | İhlal | Karşılanamayan |")
+    out.append("| λ (TL/kg CO₂) | Ort. araç | Ort. km | Ort. maliyet TL/gün | Ort. CO₂ kg/gün | İhlal | Karşılanamayan koltuk ({n_days} gün toplamı) |")
     out.append("|---|---|---|---|---|---|---|")
     for r in g.itertuples():
         out.append(f"| {r.lambda_tl_kg:g} | {r.arac:.1f} | {r.km:.1f} | {r.maliyet:,.0f} | {r.co2:.1f} | {int(r.ihlal)} | {int(r.uns)} |")
+    if g["uns"].nunique() > 1:
+        out.append("\n**Uyarı:** karşılanamayan koltuk λ satırları arasında aynı değil ("
+                   + ", ".join(f"λ={a:g}: {int(b)}" for a, b in zip(g.lambda_tl_kg, g.uns)) + "). Clarke–Wright tek başına "
+                   "uygun olmayan parçaları mevcut rotalara eklemeye çalışır; bunun başarısı rota yapısına, dolayısıyla λ'ya "
+                   "bağlıdır. Bu satırlar aynı talebi taşımadığından maliyet/CO₂ farkı yalnız λ'ya bağlanamaz.")
     out.append("\nNot: araç tipinin km başına CO₂'si sabit olduğundan λ, amaçta km ağırlığını artırır; yalnız araç sayısı–km "
                "ödünleşimi ya da midibüs–otobüs seçimi değiştiğinde çözüm değişir. Sezgisel çözümde küçük farklar arama gürültüsü de olabilir.")
     (RESULTS / "lambda_sensitivity.md").write_text("\n".join(out) + "\n", encoding="utf-8")

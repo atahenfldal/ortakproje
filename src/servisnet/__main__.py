@@ -91,9 +91,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.cmd == "app":
         from servisnet.pipeline import REPO
 
-        # internetsiz demo: kullanım istatistiği gönderimi kapalı (ayrıca .streamlit/config.toml)
+        # internetsiz demo: kullanım istatistiği kapalı; yalnız localhost (dış IP tespiti de yapılmaz). Ayrıca .streamlit/config.toml
         return subprocess.call([sys.executable, "-m", "streamlit", "run", str(REPO / "app" / "Home.py"),
-                                "--browser.gatherUsageStats", "false"], cwd=REPO)
+                                "--browser.gatherUsageStats", "false", "--server.address", "localhost"], cwd=REPO)
     return 2
 
 

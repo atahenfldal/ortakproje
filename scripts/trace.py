@@ -46,9 +46,26 @@ def run_pytest() -> dict[str, str]:
         return res
 
 
+def read_requirements(path: Path = REQ) -> list[dict[str, str]]:
+    """Satır: req_id;kaynak;gereksinim;dogrulama. Gereksinim metni ';' içerebilir (tırnaksız):
+    ilk iki ve son alan sabit, aradakiler gereksinim metnine geri birleştirilir."""
+    with path.open(encoding="utf-8", newline="") as fh:
+        it = csv.reader(fh, delimiter=";")
+        header = next(it)
+        assert header == ["req_id", "kaynak", "gereksinim", "dogrulama"], header
+        rows = []
+        for f in it:
+            if not f:
+                continue
+            if len(f) < 4:
+                raise ValueError(f"{path.name}: eksik alan: {f}")
+            rows.append({"req_id": f[0], "kaynak": f[1], "gereksinim": ";".join(f[2:-1]), "dogrulama": f[-1]})
+        return rows
+
+
 def main() -> int:
     results = run_pytest()
-    rows = list(csv.DictReader(REQ.open(encoding="utf-8"), delimiter=";"))
+    rows = read_requirements()
     missing = 0
     lines = ["# Gereksinim – doğrulama izlenebilirliği", "",
              f"Üretildi: {datetime.now().astimezone().isoformat(timespec='seconds')} · komut: `python scripts/trace.py` · "
