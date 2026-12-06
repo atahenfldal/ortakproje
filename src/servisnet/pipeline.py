@@ -73,17 +73,29 @@ def run_day(
     runs_root: Path | None = None,
     reservations: Optional[pd.DataFrame] = None,
     lambda_tl_per_kg: Optional[float] = None,
+    notify_triggers: Optional[list[str]] = None,
 ) -> RunResult:
+    """method="repair": önceki plan.json korunarak yalnız değişen gruplar güncellenir (K-24; kesim öncesi
+    rezervasyon değişikliği). Önceki plan yoksa "auto". Tam çözüm (auto/cw/...) kesimdeki koşudur.
+    notify_triggers verilirse (boş liste de olur) önceki plan.json ile fark bildirimleri yazılır
+    (servisnet.notify); listedeki çalışanlar değişikliği kendisi yapanlardır. None: bildirim yazılmaz."""
     ds = load_dataset(dataset_dir(data))
     rd = run_dir_for(ds, runs_root)
     rd.mkdir(parents=True, exist_ok=True)
+    has_prev = (rd / "plan.json").exists()
+    old_plan = load_plan(rd / "plan.json") if (has_prev and (notify_triggers is not None or method == "repair")) else None
     res = reservations if reservations is not None else current_reservations(ds, rd)
     p_hat, src = compute_p_hat(ds)
     inp = planning_input_from_dataset(ds, reservations=res, p_hat=p_hat)
     if lambda_tl_per_kg is not None:
         inp = inp.model_copy(update={"params": inp.params.model_copy(update={"lambda_tl_per_kg_co2": lambda_tl_per_kg})})
     t0 = time.perf_counter()
-    plan = solve(inp, method, time_limit_s=time_limit_s)
+    if method == "repair" and old_plan is not None:  # kesim öncesi değişiklik: önceki planı onar (K-24)
+        from servisnet.routing.repair import repair_plan
+
+        plan = repair_plan(inp, old_plan)
+    else:
+        plan = solve(inp, "auto" if method == "repair" else method, time_limit_s=time_limit_s)
     solve_s = time.perf_counter() - t0
     validation = None
     try:
@@ -111,6 +123,11 @@ def run_day(
         "created_at": datetime.now().astimezone().isoformat(timespec="seconds"),
     }
     (rd / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+    if notify_triggers is not None:
+        from servisnet import notify
+
+        labels = {s.stop_id: s.label for s in ds.stops}
+        notify.append(rd, notify.plan_changes(old_plan, plan, labels, notify_triggers, meta["created_at"]))
     return RunResult(rd, inp, plan, validation, src)
 
 

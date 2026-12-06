@@ -25,3 +25,4 @@ kimin neyi fiilen yaptığına göre ekip tarafından güncellenmelidir.
 | `src/servisnet/contract.py`, `examples/toy3/`, `docs/KARARLAR.md`, `docs/SOZLESME.md` | ortak — değişiklik iki onayla |
 | `src/servisnet/{demand,data,forecast,validate,sim}/`, `pipeline.py`, `app/Home.py`, `app/pages/1_*` | A |
 | `src/servisnet/{routing,geo,scenarios,report}/`, `app/pages/2_*`, `experiments/`, `docs/sdd/` | B |
+| `src/servisnet/mobile/`, `src/servisnet/notify.py`, `app/mobile/`, `src/servisnet/routing/repair.py` | koordinatör (2026-12-06; teslimden sonra A: mobil/bildirim, B: onarım) |

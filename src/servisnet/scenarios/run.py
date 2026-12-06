@@ -656,3 +656,7 @@ def main(name: str, days: int = 10, method: str = "cw", time_limit_s: float | No
         milp_long(time_limit_s=time_limit_s or 600.0, workers=workers)
     if name in ("heuristics", "all"):
         heuristics_compare()
+    if name in ("stability", "all"):
+        from servisnet.scenarios import stability
+
+        stability.run(time_limit_s=time_limit_s or 20.0)

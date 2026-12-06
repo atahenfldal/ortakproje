@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<title>ServisNet — iki telefon</title>
+</head>
+<body class="duo">
+  <form class="duo-bar" id="duo-form">
+    <span>Sol telefon</span><input id="a" name="a" autocomplete="off" aria-label="Sol telefondaki çalışan numarası">
+    <span>Sağ telefon</span><input id="b" name="b" autocomplete="off" aria-label="Sağ telefondaki çalışan numarası">
+    <button type="submit">Aç</button>
+  </form>
+  <div class="duo-row">
+    <div><div class="device"><iframe id="fa" title="Sol telefon"></iframe></div><p class="duo-cap" id="ca"></p></div>
+    <div><div class="device"><iframe id="fb" title="Sağ telefon"></iframe></div><p class="duo-cap" id="cb"></p></div>
+  </div>
+  <script src="/ikili.js"></script>
+</body>
+</html>

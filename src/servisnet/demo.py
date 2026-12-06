@@ -33,7 +33,18 @@ def set_reservation(run_dir: Path, current: pd.DataFrame, ds: Dataset, employee_
                     stop_id: str = "", at: Optional[datetime] = None) -> pd.DataFrame:
     if status not in (EVET, HAYIR, CEVAP_YOK):
         raise ValueError(status)
-    at = at or demo_clock(ds)
+    if at is None:
+        # Demo saati sabit (kesim − 1 sa). Çalışanın kesimden önce daha geç bir kaydı varsa (ör. toy3'te E1-003,
+        # 19:30) demo değişikliği ondan 1 sn sonraya yazılır; yoksa "son kayıt" kuralı (K-07) değişikliği yok sayardı.
+        at = demo_clock(ds)
+        mine = current[(current["employee_id"].astype(str) == employee_id)
+                       & (pd.to_datetime(current["service_date"]).dt.date == ds.service_date)] if len(current) else current
+        if len(mine):
+            ts = pd.to_datetime(mine["updated_at"], utc=True)
+            cut = pd.Timestamp(ds.cutoff).tz_convert("UTC")
+            before = ts[ts <= cut]
+            if len(before) and before.max() >= pd.Timestamp(at).tz_convert("UTC"):
+                at = min(before.max() + pd.Timedelta(seconds=1), cut).tz_convert(pd.Timestamp(at).tz).to_pydatetime()
     row = pd.DataFrame([{"employee_id": employee_id, "service_date": ds.service_date.isoformat(), "status": status,
                          "stop_id": stop_id if status == EVET else "", "updated_at": at.isoformat()}])
     out = pd.concat([current.astype(str), row.astype(str)], ignore_index=True)

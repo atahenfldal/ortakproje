@@ -8,7 +8,7 @@ dosyasındadır ve `python scripts/trace.py` ile pytest koşusundan yeniden üre
 |---|---|
 | Proje | IND 496 Grup 6 — ServisNet, bilgisayar mühendisliği kısmı (ara rapor maddeleri 6–9) |
 | Sürüm | sözleşme v0.1 (`contract.SCHEMA_VERSION`), paket 0.1.0 |
-| Kapsam dışı | gerçek mobil uygulama, gerçek GPS, ödeme, akşam dönüşleri (K-10), garaj boş gidişi (K-14) |
+| Kapsam dışı | mağazaya çıkan yerel mobil uygulama (demoda telefon görünümlü web istemcisi var, K-25), kimlik doğrulama, gerçek push/SMS, gerçek GPS, ödeme, akşam dönüşleri (K-10), garaj boş gidişi (K-14) |
 | Kaynak belgeler | `docs/kaynak/ara_rapor.txt` (R), `docs/kaynak/sunum.txt` (S) |
 | Karar günlüğü | `docs/KARARLAR.md` (K-xx); veri sözleşmesi `docs/SOZLESME.md` |
 
@@ -36,7 +36,9 @@ göstergeleri, servis firmasına manifest, senaryo ve duyarlılık tabloları.
  simülasyon (günün gerçekleşmesi) ──► history'ye ekleme ──► ertesi günün p̂'si (geri besleme)
 ```
 Dış sistem bağlantısı yoktur. OSRM, İBB açık verisi ve harita karoları kullanılmaz (K-06, K-15, K-16);
-yerine etiketli yerel sentetik veri vardır.
+yerine etiketli yerel sentetik veri vardır. Çalışan tarafında iki istemci vardır: telefon görünümlü **mobil istemci**
+(`python -m servisnet mobile`, yerel API üzerinden; 5.6) ve Streamlit çalışan ekranı. İkisi de aynı koşu klasörünü
+okur ve kesim öncesi değişikliği aynı yoldan (onarım + bildirim, K-24) işler.
 
 ## 2. Kaynaklar
 - IEEE Std 1016-2009, *Software Design Descriptions*.
@@ -89,9 +91,13 @@ Zaman demoda SİMÜLASYON saatidir (kesimden 1 saat önce, `demo.demo_clock`).
 | Günlük akış | `pipeline.py` | koşu klasörü, tek `plan.json` | `test_pipeline.py`, `test_integration_toy.py` |
 | Rapor | `report/manifest.py`, `report/metrics.py` | manifest, şirket göstergeleri | `test_pipeline.py` |
 | Simülasyon | `sim/position.py`, `sim/realize.py` | araç konumu, günün gerçekleşmesi, geri besleme | `test_pipeline.py` |
-| Demo durumu | `demo.py` | demo saati, rezervasyon değişikliği, çalışan görünümü | `test_pipeline.py`, `test_app.py` |
+| Demo durumu | `demo.py` | demo saati, rezervasyon değişikliği, çalışan görünümü | `test_pipeline.py`, `test_app.py`, `test_mobile.py` |
+| Kesim öncesi onarım | `routing/repair.py` | rezervasyon değişikliğinde önceki planı koruyarak yalnız değişen grupları güncelleme (K-24) | `test_repair.py` |
+| Bildirim | `notify.py` | eski/yeni plan farkından çalışan başına değişiklik bildirimi (`notifications.jsonl`) | `test_repair.py`, `test_mobile.py` |
+| Mobil API | `mobile/server.py` | yerel HTTP sunucusu (standart kütüphane): JSON API + statik istemci, arka planda yeniden planlama kuyruğu | `test_mobile.py` |
+| Mobil istemci | `app/mobile/` (`index.html`, `app.js`, `style.css`, `ikili.html`) | telefon görünümlü çalışan uygulaması; dış kaynak yüklemez | `test_mobile.py` |
 | Arayüz | `app/Home.py`, `app/pages/1_Calisan.py`, `app/pages/2_Sirket_Paneli.py` | Streamlit ekranları | `test_app.py` |
-| Senaryolar | `scenarios/baseline_fixed.py`, `scenarios/run.py` | S0/S1/S2, λ, MILP–sezgisel deneyleri | `results/*.md` |
+| Senaryolar | `scenarios/baseline_fixed.py`, `scenarios/run.py`, `scenarios/stability.py` | S0/S1/S2, λ, MILP–sezgisel, plan kararlılığı deneyleri | `results/*.md` |
 | Komut satırı | `__main__.py` | `python -m servisnet …` | README komutları |
 
 ### 5.3 Bağımlılık görünümü
@@ -104,7 +110,9 @@ contract ◄── dataset ◄── demand ◄── pipeline ◄── app
    └── forecast ◄── pipeline, sim, scenarios
 ```
 Kural: `validate/` yalnız `contract` ve standart kütüphaneyi kullanır; kısıtları sözleşme belgesinden
-bağımsız olarak yeniden hesaplar. Böylece çözücüdeki bir hata doğrulayıcıya taşınmaz.
+bağımsız olarak yeniden hesaplar. Böylece çözücüdeki bir hata doğrulayıcıya taşınmaz. `mobile/` yalnız `pipeline`,
+`demo`, `notify`, `sim` ve (demo çifti seçiminde) `routing.repair` kullanır; istemci (`app/mobile/`) yalnız
+`/api/...` uçlarını çağırır, Python koduna bağımlı değildir.
 
 ### 5.4 Bilgi görünümü
 Sözleşme ayrıntısı `docs/SOZLESME.md`'de, veri alanlarının GÖZLEM/SENTETİK/VARSAYIM etiketleri
@@ -122,6 +130,7 @@ Sözleşme ayrıntısı `docs/SOZLESME.md`'de, veri alanlarının GÖZLEM/SENTET
 | `runs/<veri>/<gün>/plan.json` | **tek** plan; ekranların hepsi bunu okur | `pipeline` | çalışan ekranı, panel, manifest |
 | `runs/<veri>/<gün>/validation.json` | doğrulayıcı raporu | `pipeline` | panel |
 | `runs/<veri>/<gün>/manifest.csv` | araç × durak sırası, alış, kişi sayısı (kimlik yok) | `report.manifest` | servis firması |
+| `runs/<veri>/<gün>/notifications.jsonl` | değişiklik bildirimleri: çalışan no, tür, metin, eski/yeni alış–araç–durak | `notify` (onarımlı koşu) | mobil istemci |
 
 Talep kuralı (K-07): her çalışanın kesimden önceki **son** durumu tek kovaya düşer — EVET → seçtiği durakta 1
 kesin koltuk; HAYIR → 0; yanıt yok → varsayılan durağında p̂. Bir çalışan iki kovada olamaz (sözleşme
@@ -134,17 +143,36 @@ kanıt (tam sayım ya da MILP'in kapattığı alt sınır) varsa; sezgisel her z
 
 ### 5.6 Arayüz görünümü
 **Komut satırı** (`python -m servisnet`): `demo-toy`, `generate`, `plan --data … --method …`,
-`experiment {forecast,scenarios,lambda,milp,milp-long,heuristics,all}`, `validate <girdi> <plan>`, `app`.
+`experiment {forecast,scenarios,lambda,milp,milp-long,heuristics,stability,all}`, `validate <girdi> <plan>`, `app`,
+`mobile [--data toy3|sentetik] [--port 8600] [--fresh] [--host localhost]`.
 
 **Çalışan ekranı** (`app/pages/1_Calisan.py`): çalışan kimliği seçilir (ad yok); yarın için
-bineceğim/binmeyeceğim/yanıt yok ve durak seçilir; "Kaydet ve planı yeniden çalıştır" rezervasyonu
-`reservations.csv`'ye ekler ve planı yeniden kurar. Plan satırı: durak, alış saati, Maslak'a varış (ETA),
+bineceğim/binmeyeceğim/yanıt yok ve durak seçilir; "Kaydet ve planı güncelle" rezervasyonu
+`reservations.csv`'ye ekler ve önceki planı onarır (K-24; giriş sayfasındaki "Planı yeniden çalıştır" tam çözümdür). Plan satırı: durak, alış saati, Maslak'a varış (ETA),
 dayanak (KESİN rezervasyon / TAHMİNİ koltuk). Toplu taşıma süresi TAHMİN etiketlidir; araç konumu
 SİMÜLASYON etiketli kaydırıcıyla gösterilir.
 
 **Şirket paneli** (`app/pages/2_Sirket_Paneli.py`): şirket başına araç, koltuk, yolcu, doluluk, km, TL/gün,
 CO₂, kişi başı TL, karşılanamayan koltuk; doğrulayıcı sonucu; rota tablosu ve çizimi; manifest indirme;
 "Günü simüle et" (gerçekleşen biniş ve p̂ geri beslemesi); `results/scenarios.md` varsa senaryo tablosu.
+
+**Mobil çalışan uygulaması** (`python -m servisnet mobile` → `http://localhost:8600`; iki telefon yan yana:
+`/ikili`). Telefon görünümlü web istemcisi (K-25): geniş ekranda telefon çerçevesi içinde, telefonda tam ekran açılır;
+PWA manifest ile ana ekrana eklenebilir. Ekranlar: giriş (çalışan numarası; şifre yok, demo), **Yarın** (alış saati,
+durak ve yürüme, araç, Maslak'a varış, yolculuk süresi ve 1,5·dᵢ sınırı, araçta planlı/izin verilen koltuk, KESİN/TAHMİN
+rozeti; bineceğim/binmeyeceğim ve durak seçimi; servis–toplu taşıma karşılaştırması), **Aracım** (durak koordinatlarıyla
+SVG güzergâh şeması, SİMÜLASYON konumu ve oynatıcı, durak listesi), **Bildirimler** (yalnız değişiklikte; okunmamış
+rozeti ve anlık bildirim balonu), **Profil** (mesai, esneklik, pencere, kayıtlı duraklar, veri/gizlilik notu).
+API (JSON, yalnız aynı kaynak; CSP dış bağlantıyı yasaklar):
+
+| Uç | İş |
+|---|---|
+| `GET /api/meta` | veri etiketi, servis günü, kesim, demo saati, plan özeti (yöntem, durum, doğrulayıcı), yeniden planlama durumu |
+| `GET /api/me?eid=` | çalışan görünümü (`demo.employee_view`) + araç güzergâhı ve karşılaştırma |
+| `POST /api/reservation` | `{employee_id, status, stop_id}`; doğrulanır, kuyruğa alınır, arka planda onarımlı yeniden planlama (202) |
+| `GET /api/notifications?eid=` | çalışanın bildirimleri, en yeni önce |
+| `GET /api/position?eid=&t=` | `sim.position.vehicle_position` (SİMÜLASYON) |
+| `GET /api/demo-pair` | iki telefon gösterimi için aynı araçtan çift (iptal onarımla bellekte denenir) |
 
 **Etiketler**: KESİN, TAHMİN, HESAPLANAN, SİMÜLASYON, SENTETİK — her ekranda renkli rozetle.
 
@@ -156,10 +184,17 @@ CO₂, kişi başı TL, karşılanamayan koltuk; doğrulayıcı sonucu; rota tab
    araç başına binen/koltuk; gün geçmişe eklenir ve ertesi iş gününün p̂'si önce/sonra gösterilir.
 toy3 için bu akış `tests/test_pipeline.py::test_reservation_change_updates_plan` ve `tests/test_app.py` ile sınanır.
 
+Mobil akış (`/ikili`, iki telefon): sol telefonda E1-007 "Binmeyeceğim" → `POST /api/reservation` → arka planda
+`run_day(method="repair", notify_triggers=[E1-007])` → yalnız S1-V01 değişir; sağ telefondaki E1-001 birkaç saniye içinde
+"alış 07:58 → 08:00" bildirimini ve yeni planı görür; Ş2'nin aracındaki çalışanlar bildirim almaz
+(`tests/test_mobile.py::test_reservation_repairs_plan_and_notifies_only_affected`).
+
 ### 5.8 Durum dinamiği
 Rezervasyon durumu: (yok) → EVET/HAYIR, kesime kadar istenen kadar değişebilir; kesimden sonraki olay o
 günün planına girmez (`test_demand_toy.py::test_cutoff_and_latest_status`). Plan durumu: koşu başına yeni
-`plan_id`; ekranlar her zaman koşu klasöründeki son planı okur.
+`plan_id`; ekranlar her zaman koşu klasöründeki son planı okur. Kesimden önceki değişiklik planı onarır (K-24); tam
+çözüm kesimde bir kez çalışır. Bildirim: onarımlı koşu, önceki planla farkı `notifications.jsonl`'e yazar; mobil istemci
+2 sn'de bir yoklar (teslim SİMÜLASYON).
 
 ### 5.9 Algoritma görünümü
 
@@ -253,6 +288,18 @@ doğrulanır; aylık filo = en yüksek günlük araç × aylık ücret. Tasarruf
 Süre sınırlı sezgisel tohuma duyarlı olduğundan (K-22) her gün ve senaryo 3 tohumla ayrı ayrı 20 sn çözülür; en az
 karşılanamayan koltuk, sonra en düşük amaçlı plan seçilir. Tabloda "Tohum duyarlılığı" bölümü tek tohumla sonucu da verir.
 
+#### 5.9.11 Kesim öncesi onarım ve değişiklik bildirimi (`routing/repair.py`, `notify.py`, K-24)
+Kesimden önceki bir rezervasyon değişikliğinde planı baştan çözmek rotaları karıştırır; değişiklikle ilgisi olmayan
+çalışanların alış saati ve aracı da değişir, bildirim gürültüye döner. Onarım önceki planın araç–ziyaret dizilerini
+korur: (1) talebi azalan grubun koltukları ziyaretlerinden düşülür, koltuğu kalmayan ziyaret çıkar (K-03'te uygunluk
+bozulmaz; matris üçgen eşitsizliğine uymazsa rota yeniden değerlendirilir); (2) talebi artan grup önce aynı ziyarete
+eklenir (saat değişmez); (3) kalan koltuklar `split_chunks` parça boyunda en ucuz uygun konuma, olmazsa boş araçtan en
+ucuz uygun olanla yeni rotaya yerleşir; yerleşemeyen koltuk önceki gerekçesiyle karşılanamayan kalır. Değişmeyen rotalar
+ve araç numaraları aynı kalır; plan doğrulayıcıdan geçer; durum `FEASIBLE`. Bildirim, eski ve yeni planın ekranda
+görünen değerlerini (durak, alış, araç, varış, kesin/tahmini, koltuk var/yok) karşılaştırır; yalnız kesin rezervasyonu
+olana ve değişikliği yapana gider (yanıt vermeyenin tahmini koltuğu garanti değildir).
+Ölçüm (`results/plan_stability.md`): sentetik demo gününde rastgele 10 tek değişiklikte (5 iptal, 5 "bineceğim") baştan çözüm (CW+LS 20 sn) kesin rezervasyonu olan 99–287 (ortanca 272) başka çalışanın ekranını ve 26 aracın 6–26'sını değiştirdi; onarımda başka çalışana bildirim 0, değişen araç en çok 1, hepsi 0 ihlal, süre < 0,1 sn. Bu 10 değişiklikte onarımın amacı temel planla aynı kaldı (km değişmedi, değişiklik mevcut ziyaretin koltuğuna yansıdı); durak rotadan çıktığında aynı araçtaki kesin yolcuların saati değişir ve yalnız onlar bildirim alır (toy3: E1-001 07:58 → 08:00, `test_repair.py`). Karşılanamayan koltuğu eşit 5 satırda onarımın amacı tam çözümden ortanca %0,18, en çok %2,82 yüksek; tam çözüm süre sınırlı sezgisel olduğu için bu fark kısmen tohum gürültüsüdür (K-22).
+
 ### 5.10 Kaynak görünümü
 - Bağımlılıklar: Python ≥ 3.11, numpy, pandas, pydantic 2, ortools (SCIP içinde), streamlit; geliştirme için pytest.
   Lisanslı çözücü yok (Gurobi kullanılmaz, K-12). İnternet, API anahtarı ve harita karosu gerekmez.
@@ -292,7 +339,9 @@ gösteren bir öneridir; teknoloji adları örnektir ve rapordaki bir karar değ
 | `forecast/` | gece yeniden hesaplanan p̂ | gerçekleşen biniş ve gerçek süre kayıtlarıyla (R 6.7 adım 6) |
 | `report/manifest.py` | taşıyıcı uygulamasına / e-postaya plan | çalışan kimliği yok (R 7.4) |
 | `sim/position.py` (SİMÜLASYON) | sürücü uygulamasından GPS akışı | KE1 H7: 30 sn güncelleme |
-| Streamlit sayfaları | mobil uygulama + web panel | ekranların içeriği aynı, yalnız istemci değişir |
+| `app/mobile/` + `mobile/server.py` | mobil uygulama + API sunucusu | ekranlar ve uçlar prototipte var (K-25); üretimde kimlik doğrulama, HTTPS, gerçek push |
+| `notify.py` (yoklama) | bildirim servisi (push / SMS) | değişiklik kuralı aynı (K-24); teslim kanalı değişir |
+| Streamlit sayfaları | web panel | şirket paneli içeriği aynı, yalnız istemci değişir |
 
 Üretimde ek olarak gereken ve prototipte olmayanlar: kimlik doğrulama ve rol yetkisi (çalışan / şirket / taşıyıcı),
 KVKK aydınlatma ve açık rıza akışı, şirket formundaki "verinin yurt içinde kalması" şartına uygun barındırma (R, Ş2
@@ -339,10 +388,12 @@ yapıldı. **Sapma**: bilinçli olarak farklı yapıldı (gerekçeli). **EM**: d
 | 6.8 | Gurobi | OR-Tools SCIP | Sapma | jüri makinesinde lisans (K-12) |
 | 6.8 | OR-Tools ile gerçek ölçek (CVRPTW) | OR-Tools Routing kullanılmadı; kendi CW + yerel arama | Sapma | açık rota, şirket uyumu ve grup başına 1,5 kat kuralı doğrulayıcıyla aynı değerlendiriciden (K-12) |
 | 6.8 | OSM + OSRM süre matrisi | yerel sentetik matris | Sapma | internetsiz demo şartı (K-06); üretimde OSRM (5.11) |
-| 6.8 | ML kütüphanesi, sunucu, mobil arayüz BM'de belirlenecek | Python paketi + Streamlit prototip | Kısmen | hedef mimari 5.11 (öneri) |
+| 6.8 | ML kütüphanesi, sunucu, mobil arayüz BM'de belirlenecek | Python paketi; yerel API sunucusu + telefon görünümlü web istemcisi (çalışan); Streamlit (şirket paneli) | Kısmen | yerel uygulama değil, kimlik doğrulama yok (K-25); hedef mimari 5.11 |
 | 7.2 | İBB açık veri, OSM | kullanılmadı | Sapma | internetsiz; gün etkisi VARSAYIM deseni (K-15) |
 | 7.4 | Veri gizliliği | ad ve adres yok; manifestte çalışan kimliği yok | Tamam | `test_generate.py`, `test_pipeline.py` |
-| 1.3, 5.c, 6.7 | Mobil uygulamada durak, kalkış, tahmini varış, araç konumu; toplu taşıma karşılaştırması | çalışan ekranında hepsi; toplu taşıma TAHMİN, konum SİMÜLASYON | Kısmen | gerçek GPS yok |
+| 1.3, 5.c, 6.7 | Mobil uygulamada durak, kalkış, tahmini varış, araç konumu; toplu taşıma karşılaştırması | mobil istemcide ve Streamlit çalışan ekranında hepsi; toplu taşıma TAHMİN, konum SİMÜLASYON | Kısmen | gerçek GPS yok; `test_mobile.py` |
+| 5.c | Günlük bildirim yerine haftalık plan ve yalnız değişiklikte bildirim | yalnız değişiklikte bildirim (planı değişen kesin yolcuya); kesim öncesi değişiklik planı onarır | Kısmen | haftalık plan yok; teslim yoklamayla (K-24); `results/plan_stability.md` |
+| 5.c | Bildirime ödül, farklı duraktan binme (ikinci aşama) | farklı kayıtlı duraktan binme seçilebilir; ödül yok | Kısmen | rapor ikinci aşamaya bırakır |
 | 5.f | Ş1 12→10, Ş2 20→14 araç (fizibilite tahmini) | rapor kuralıyla (T−90) uzak duraklar taşınamıyor, tasarruf hesaplanmaz; T−150 varsayımıyla sabah filosu Ş1 11, Ş2 12 | EM | K-18, K-19, K-22; `results/scenarios.md` |
 | 5 tablo | Ş2 dönüşleri 17:45 / 19:00 | yalnız sabah | Kısmen | K-10; aylık filo iddiası sabah filosuyla sınırlı |
 | KE1 H7 | Konum 30 sn'de güncellenir | simüle konum | Kısmen | üretimde sürücü uygulaması (5.11) |
@@ -361,6 +412,9 @@ ile yeniden üretilir ve başlıklarında komut, tohum ve kod sürümü (git kı
 - Tabu arama seçenek olarak uygulandı (`--method tabu`), varsayılan yöntem `cw` (K-21); ALNS uygulanmadı (K-12).
   Sezgisel kalite kanıtı sınırlıdır: 12 MILP alt örneğinin 6'sında CW+LS kanıtlı optimumu buldu; diğer 6'sında MILP
   600 sn'de kapanmadığı için gerçek fark bilinmiyor (üst tahmin %17–27; §5.9.8).
+- Mobil istemci demodur: kimlik doğrulama yok (çalışan numarası girilir), bildirim teslimi 2 sn'lik yoklama (gerçek push
+  yok), haftalık plan yok. Aynı koşu klasörüne mobil sunucu ve Streamlit'ten aynı anda değişiklik yazılmamalıdır.
+  Onarım art arda çok değişiklikte tam çözümden uzaklaşabilir; bu yüzden kesimde tam çözüm çalışır (K-24).
 - Sezgisel sonuç süre sınırı ve tohuma bağlıdır; aynı gün tohumlar arası fark ~%1 mertebesindedir ve aylık filoyu
   ±1 araç oynatabilir (K-22, `results/scenarios.md` "Tohum duyarlılığı").
 

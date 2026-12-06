@@ -40,12 +40,14 @@ Kararlar: `docs/KARARLAR.md`. Sözleşme: `docs/SOZLESME.md`. Sorumluluklar: `do
 ## Durum (2026-12-06)
 | Paket | Durum | Kanıt / not |
 |---|---|---|
-| F0, A2, A4+A5, B4, B5, A3/B2 | bitti | `python -m pytest -q`: 172 test geçti (yavaş testler dahil) |
+| F0, A2, A4+A5, B4, B5, A3/B2 | bitti | `python -m pytest -q`: 183 test geçti (yavaş testler dahil; 2026-12-06, mobil + onarım testleriyle) |
 | B6 deneyler | bitti, tablolar okundu | `results/scenarios.md`, `results/lambda_sensitivity.md`, `results/milp_vs_heuristic.md`, `results/heuristics_compare.md`, `results/scenarios_tabu.md` (tek tohum, kod c16c783) (başlıkta komut, tohum, kod sürümü) |
-| B7 SDD + izlenebilirlik | bitti | `python scripts/trace.py` → `docs/sdd/izlenebilirlik.md`; 28 gereksinimin hepsi GEÇTİ / DOSYA VAR |
+| B7 SDD + izlenebilirlik | bitti | `python scripts/trace.py` → `docs/sdd/izlenebilirlik.md`; 31 gereksinimin hepsi GEÇTİ / DOSYA VAR |
 | A7 temiz kurulum provası | bitti | ayrı klasöre `git clone` + README §1 kurulum; `demo-toy`, `generate`, `plan`, Streamlit ve hızlı testler loopback dışı ağ engelliyken çalıştı (engellenen deneme 0) |
 | Tabu arama (R 6.5) | bitti, seçenek (K-21) | `--method tabu` (`routing/tabu.py`, `tests/test_routing_tabu.py`). Aynı sürede 5 gün × 3 senaryo kıyası (`results/heuristics_compare.md`): km'yi kısaltıyor ama araç sayısını CW+LS kadar düşüremiyor (40 eşleşmenin 13'ünde +1 araç); şirket içi senaryolarda ort. %0,1–0,5 pahalı, havuzda 10/10 ucuz. Önceden konan karar kuralı sağlanmadı → varsayılan `cw` kaldı. MILP kıyasında 12 örneğin 1'inde CW'den iyi |
 | MILP uzun koşu (R 6.5 kanıtı) | bitti (K-23) | `python -m servisnet experiment milp-long` → `results/milp_long.md` (kod e582f04, ~25 dk). 60 sn'de kapanmayan 7 alt örnek 600 sn SCIP (CW ipucu) + HiGHS (ipucusuz): yalnız S2/20/1 kapandı (ikisi de 40.120,64; CW optimum). Toplam 12'nin 6'sında optimum kanıtlı, CW altısında da optimum. Kalan 6'da SCIP alt sınırı %0,03–5,1 yükseldi; HiGHS çözüm bulamadı; CW farkı yalnız üst tahmin (%17–27). 10 kat süre alt sınırı az oynattı → darboğaz büyük olasılıkla zayıf LP gevşemesi |
+| Mobil çalışan uygulaması (R 1.3, 3; K-25) | bitti | `python -m servisnet mobile [--data toy3] [--fresh]` → http://localhost:8600 (tek telefon), /ikili (iki telefon). Yerel API (standart kütüphane) + telefon görünümlü web istemcisi, internetsiz; Yarın / Aracım / Bildirimler / Profil. `tests/test_mobile.py` |
+| Kesim öncesi onarım + değişiklik bildirimi (R 5.c; K-24) | bitti | `routing/repair.py`, `notify.py`; `results/plan_stability.md` (`experiment stability`). Çalışan ekranı ve mobil uygulama aynı yolu kullanır; tam çözüm kesimde. `tests/test_repair.py` |
 
 Entegrasyon sonrası düzeltmeler:
 - **MILP NO_SOLUTION (çözüldü):** 20–25 duraklı alt örneklerde SCIP 60 sn'de çözüm bulamıyordu. Neden modelin uygun

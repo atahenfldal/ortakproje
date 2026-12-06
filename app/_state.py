@@ -43,10 +43,14 @@ def ensure_plan():
     return load_run(rd)
 
 
-def replan():
+def replan(trigger: str | None = None):
+    """trigger (çalışan numarası) verilirse kesim öncesi değişikliktir: önceki plan onarılır ve planı değişen
+    çalışanlara bildirim yazılır (K-24, mobil uygulamayla aynı yol). Verilmezse tam yeniden çözüm."""
     ds = dataset()
     rd = run_dir()
     with st.spinner("Planlayıcı çalışıyor…"):
+        if trigger:
+            return run_day(selected(), method="repair", reservations=current_reservations(ds, rd), notify_triggers=[trigger])
         return run_day(selected(), reservations=current_reservations(ds, rd))
 
 

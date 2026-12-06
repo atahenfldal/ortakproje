@@ -1,6 +1,6 @@
 # Gereksinim – doğrulama izlenebilirliği
 
-Üretildi: 2026-12-06T19:35:45+03:00 · komut: `python scripts/trace.py` · kaynak: `docs/sdd/gereksinimler.csv`. Test sonucu bu komutun çalıştırdığı pytest koşusundan alınır.
+Üretildi: 2026-12-06T20:11:00+03:00 · komut: `python scripts/trace.py` · kaynak: `docs/sdd/gereksinimler.csv`. Test sonucu bu komutun çalıştırdığı pytest koşusundan alınır.
 
 | Kimlik | Kaynak | Gereksinim | Doğrulama | Sonuç |
 |---|---|---|---|---|
@@ -24,16 +24,19 @@
 | G-18 | R 7.1–7.4, R 5 tablo | Sentetik veri: sabit tohum, 66 iş günü, Ş1 350 / Ş2 520, ≈184 / 260 binen, günlük değişkenlik; ofise gelme, binme, ön bildirim ayrı olaylar | `test_generate.py::test_same_seed_same_bytes`<br>`test_generate.py::test_employee_counts`<br>`test_generate.py::test_history_shape_and_calendar`<br>`test_generate.py::test_calibration_targets`<br>`test_generate.py::test_events_are_consistent`<br>`results/calibration.md` | GEÇTİ |
 | G-19 | R 7.4, kullanıcı şartı | Veri sözlüğü her alanı GÖZLEM / SENTETİK / VARSAYIM etiketler; dış veri yoksa etiketli yerel örnek | `docs/VERI_SOZLUGU.md`<br>`test_generate.py::test_dataset_matrix_bosphorus` | GEÇTİ |
 | G-20 | Kullanıcı şartı, R 7.4 | Kişi adı ve gerçek ev adresi yok; manifestte çalışan kimliği yok | `test_generate.py::test_no_name_or_address_columns`<br>`test_pipeline.py::test_manifest_matches_plan_and_has_no_employee_ids` | GEÇTİ |
-| G-21 | R 1.3, 6.7 | Çalışan rezervasyonunu değiştirir → durak talebi güncellenir → planlayıcı çalışır → çalışan durak, kalkış ve ETA'yı görür | `test_demand_toy.py::test_preference_change_updates_stop_demand`<br>`test_pipeline.py::test_reservation_change_updates_plan`<br>`test_pipeline.py::test_employee_view_shows_stop_departure_eta`<br>`test_app.py::test_employee_page_and_change` | GEÇTİ |
+| G-21 | R 1.3, 6.7 | Çalışan rezervasyonunu değiştirir → durak talebi güncellenir → planlayıcı çalışır → çalışan durak, kalkış ve ETA'yı görür | `test_demand_toy.py::test_preference_change_updates_stop_demand`<br>`test_pipeline.py::test_reservation_change_updates_plan`<br>`test_pipeline.py::test_employee_view_shows_stop_departure_eta`<br>`test_app.py::test_employee_page_and_change`<br>`test_mobile.py::test_late_existing_record_does_not_hide_demo_change` | GEÇTİ |
 | G-22 | R 5.h–i KE2, 6.7 | Şirket paneli doluluk, araç, maliyet, CO₂'yi aynı plandan gösterir | `test_pipeline.py::test_panel_numbers_come_from_same_plan`<br>`test_app.py::test_company_panel_same_numbers`<br>`test_pipeline.py::test_run_dir_has_single_plan_read_by_all` | GEÇTİ |
 | G-23 | R 6.7 adım 4 | Servis firmasına manifest (araç, durak sırası, alış, kişi sayısı) | `test_pipeline.py::test_manifest_matches_plan_and_has_no_employee_ids` | GEÇTİ |
 | G-24 | R 6.7 adım 6 | Gerçekleşen biniş geri beslemesi ertesi günün tahminine girer | `test_pipeline.py::test_simulated_day_boards_reserved_and_counts_unserved`<br>`test_forecast.py::test_append_realized_feeds_next_day` | GEÇTİ |
 | G-25 | R 5.c, KE1 | Toplu taşıma süre karşılaştırması (TAHMİN etiketli) ve simüle araç konumu (SİMÜLASYON etiketli) | `test_generate.py::test_transit_estimate`<br>`test_pipeline.py::test_simulated_position_states` | GEÇTİ |
 | G-26 | Kullanıcı şartı, K-16 | Demo internet ve API anahtarı olmadan açılır; uçtan uca toy akışı doğrulayıcıdan geçer | `test_integration_toy.py::test_toy_end_to_end`<br>`test_app.py::test_home_shows_plan` | GEÇTİ |
 | G-27 | R 2, 5.f, S 20–21 | Sabit sistem / şirket içi dinamik / izinli havuz aynı talep üzerinde; referans Ş1 12→10, Ş2 20→14; yalnız sabah sınırı yazılı | `results/scenarios.md` | GEÇTİ |
-| G-28 | Kullanıcı şartı | Her sonuç tablosu tek komutla yeniden üretilir (komut, tohum, kod sürümü başlıkta) | `results/scenarios.md`<br>`results/lambda_sensitivity.md`<br>`results/milp_vs_heuristic.md`<br>`results/forecast_eval.md`<br>`results/rounding_compare.md`<br>`test_generate.py::test_same_seed_same_bytes` | GEÇTİ |
+| G-28 | Kullanıcı şartı | Her sonuç tablosu tek komutla yeniden üretilir (komut, tohum, kod sürümü başlıkta) | `results/scenarios.md`<br>`results/lambda_sensitivity.md`<br>`results/milp_vs_heuristic.md`<br>`results/plan_stability.md`<br>`results/forecast_eval.md`<br>`results/rounding_compare.md`<br>`test_generate.py::test_same_seed_same_bytes` | GEÇTİ |
+| G-29 | R 1.3, R 3, S 30, K-25 | Çalışan mobil uygulaması (telefon görünümü, internetsiz): numarayla giriş, yarın bineceğim/binmeyeceğim ve durak, alış/ETA/araç, toplu taşıma karşılaştırması, simüle araç konumu; sayılar şirket paneliyle aynı plan dosyasından | `test_mobile.py::test_me_matches_plan_file`<br>`test_mobile.py::test_static_and_security_headers`<br>`test_mobile.py::test_client_loads_nothing_from_internet`<br>`test_mobile.py::test_input_validation` | GEÇTİ |
+| G-30 | R 5.c, K-24 | Günlük bildirim yerine yalnız plan değişince bildirim: planı değişen kesin yolcuya ve değişikliği yapana; yanıt vermeyene tahmini koltuk için bildirim yok | `test_mobile.py::test_reservation_repairs_plan_and_notifies_only_affected`<br>`test_repair.py::test_no_change_keeps_plan` | GEÇTİ |
+| G-31 | R 6.7, K-24 | Kesim öncesi tek değişiklik yalnız ilgili aracı değiştirir; onarılan plan doğrulayıcıdan geçer; tam çözüm kesimde | `test_repair.py::test_cancel_removes_stop_only_on_that_vehicle`<br>`test_repair.py::test_new_rider_is_inserted_feasibly`<br>`test_repair.py::test_synthetic_single_cancel_touches_one_vehicle`<br>`results/plan_stability.md` | GEÇTİ |
 
-pytest: 120 test fonksiyonu (parametreli testin örnekleri tek sayılır, en kötü sonucu alınır), 120 geçti, 0 atlandı, 0 kaldı.
+pytest: 131 test fonksiyonu (parametreli testin örnekleri tek sayılır, en kötü sonucu alınır), 131 geçti, 0 atlandı, 0 kaldı.
 
 Bir gereksinime bağlanmamış testler (yardımcı/ayrıntı testleri):
 
@@ -49,6 +52,7 @@ Bir gereksinime bağlanmamış testler (yardımcı/ayrıntı testleri):
 - `tests/test_generate.py::test_stops`
 - `tests/test_independence.py::test_no_routing_import_in_sources_regex`
 - `tests/test_independence.py::test_regex_catches_known_forms`
+- `tests/test_mobile.py::test_demo_pair`
 - `tests/test_routing_cw.py::test_deterministic_for_seed`
 - `tests/test_routing_cw.py::test_direct_95_min_stop_unserved_random`
 - `tests/test_routing_cw.py::test_fleet_insufficient`

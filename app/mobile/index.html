@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e3a5b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ServisNet">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<title>ServisNet</title>
+</head>
+<body>
+<div class="device" id="device">
+  <div class="screen">
+    <div class="statusbar" aria-hidden="true">
+      <span id="sb-clock">19:00</span>
+      <span class="sb-right"><span class="sb-pill">DEMO</span></span>
+    </div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <main id="view" class="view" tabindex="-1"></main>
+    <nav id="tabs" class="tabs" hidden aria-label="Ana menü">
+      <button type="button" class="tab" data-tab="yarin" aria-label="Yarın">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+        <span>Yarın</span>
+      </button>
+      <button type="button" class="tab" data-tab="arac" aria-label="Aracım">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="13" rx="3"/><path d="M4 11h16M7.5 20v-3M16.5 20v-3"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/></svg>
+        <span>Aracım</span>
+      </button>
+      <button type="button" class="tab" data-tab="bildirim" aria-label="Bildirimler">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg>
+        <span>Bildirimler</span><i id="badge" class="badge" hidden></i>
+      </button>
+      <button type="button" class="tab" data-tab="profil" aria-label="Profil">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg>
+        <span>Profil</span>
+      </button>
+    </nav>
+  </div>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

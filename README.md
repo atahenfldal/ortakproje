@@ -58,6 +58,7 @@ Bir planı ayrıca doğrulamak için: `.venv\Scripts\python -m servisnet validat
 | `results/milp_long.md` | `.venv\Scripts\python -m servisnet experiment milp-long` (önce `milp`; 8 çekirdekte 7 paralel süreç) | ~25 dk |
 | `results/heuristics_compare.md` | `.venv\Scripts\python -m servisnet experiment heuristics` | ~35 dk |
 | `results/scenarios_tabu.md` | `.venv\Scripts\python -m servisnet experiment scenarios --days 10 --method tabu` | ~35 dk (3 tohum) |
+| `results/plan_stability.md` | `.venv\Scripts\python -m servisnet experiment stability` | ~4 dk |
 
 Her tablonun başında komut, tohum ve kod sürümü (git kısa karması) yazar. Sentetik veri, süreler ve maliyet parametreleri
 VARSAYIM içerir (`docs/KARARLAR.md`); tablolar gerçek tasarruf iddiası değildir.
@@ -67,12 +68,22 @@ VARSAYIM içerir (`docs/KARARLAR.md`); tablolar gerçek tasarruf iddiası değil
 .venv\Scripts\python -m servisnet app
 ```
 Tarayıcıda `http://localhost:8501` açılır (yerel sunucu; internet gerekmez). Sol menüden veri (`toy3` / `sentetik`) seçilir.
+
+**Çalışan mobil uygulaması** (telefon görünümlü; ikinci bir terminalde):
+```
+.venv\Scripts\python -m servisnet mobile --data toy3 --fresh
+```
+`http://localhost:8600` tek telefon, `http://localhost:8600/ikili` iki telefon yan yana (biri rezervasyonunu değiştirince
+diğerinin planı ve bildirimi görünür). `--fresh` rezervasyonları veri klasöründen sıfırlar ve eski bildirimleri siler.
+Gerçek telefonda açmak için `--host 0.0.0.0` ve bilgisayarın yerel ağ adresi (aynı Wi-Fi; kimlik doğrulama olmadığı
+için yalnız güvendiğiniz ağda). Streamlit ile aynı koşu klasörünü kullanır; ikisinden aynı anda değişiklik yapmayın.
+
 Adım adım jüri senaryosu: `docs/DEMO.md`.
 
 ## Klasörler
 ```
 src/servisnet/   contract (sözleşme), dataset, demand, forecast, data, geo, routing, validate, pipeline, report, sim, scenarios
-app/             Streamlit: Home, 1_Calisan, 2_Sirket_Paneli
+app/             Streamlit: Home, 1_Calisan, 2_Sirket_Paneli; app/mobile/: telefon görünümlü çalışan istemcisi
 examples/toy3/   elle doğrulanabilir 3 duraklı örnek
 tests/           pytest
 results/         deney tabloları (komutla yeniden üretilir)

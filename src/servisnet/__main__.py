@@ -3,9 +3,10 @@
   python -m servisnet demo-toy                      toy3 uçtan uca (rezervasyon -> plan -> doğrulama)
   python -m servisnet generate [--seed 496]         sentetik veri (data/synthetic)
   python -m servisnet plan --data sentetik [--method cw] [--lam 0]
-  python -m servisnet experiment {forecast,scenarios,lambda,milp,milp-long,heuristics,all}
+  python -m servisnet experiment {forecast,scenarios,lambda,milp,milp-long,heuristics,stability,all}
   python -m servisnet validate <input.json> <plan.json>
-  python -m servisnet app                           Streamlit demo
+  python -m servisnet app                           Streamlit demo (şirket paneli + çalışan ekranı)
+  python -m servisnet mobile [--data toy3]          çalışan mobil uygulaması: http://localhost:8600
 """
 from __future__ import annotations
 
@@ -50,15 +51,22 @@ def main(argv: list[str] | None = None) -> int:
     pl.add_argument("--lam", type=float, default=None)
     pl.add_argument("--time-limit", type=float, default=60.0)
     ex = sub.add_parser("experiment")
-    ex.add_argument("name", choices=["forecast", "scenarios", "lambda", "milp", "milp-long", "heuristics", "all"])
+    ex.add_argument("name", choices=["forecast", "scenarios", "lambda", "milp", "milp-long", "heuristics", "stability", "all"])
     ex.add_argument("--days", type=int, default=10)
     ex.add_argument("--method", default="cw", help="yalnız scenarios: cw (varsayılan) ya da tabu; tabu çıktısı scenarios_tabu.md")
-    ex.add_argument("--time-limit", type=float, default=None, help="yalnız milp-long: çözücü başına süre sınırı sn (varsayılan 600)")
+    ex.add_argument("--time-limit", type=float, default=None, help="milp-long: çözücü başına süre sınırı sn (varsayılan 600); stability: CW süre sınırı (varsayılan 20)")
     ex.add_argument("--workers", type=int, default=7, help="yalnız milp-long: paralel süreç (≤ fiziksel çekirdek)")
     v = sub.add_parser("validate")
     v.add_argument("input")
     v.add_argument("plan")
     sub.add_parser("app")
+    mo = sub.add_parser("mobile", help="çalışan mobil uygulaması (telefon görünümlü web istemcisi + yerel API)")
+    mo.add_argument("--data", default="toy3", choices=["toy3", "sentetik"])
+    mo.add_argument("--host", default="localhost", help="telefondan açmak için 0.0.0.0 (aynı ağdaki herkes erişir)")
+    mo.add_argument("--port", type=int, default=8600)
+    mo.add_argument("--time-limit", type=float, default=60.0, help="ilk plan (ve --fresh) için çözücü süresi (sn)")
+    mo.add_argument("--fresh", action="store_true", help="demo provası: rezervasyonları veri klasöründen sıfırla, bildirimleri sil")
+    mo.add_argument("--runs", default=None, help="koşu klasörü kökü (varsayılan runs/; Streamlit ile aynı)")
     a = ap.parse_args(argv)
 
     if a.cmd == "demo-toy":
@@ -91,6 +99,13 @@ def main(argv: list[str] | None = None) -> int:
         rep = validate_plan(load_input(a.input), load_plan(a.plan))
         print("0 ihlal" if rep.ok else "\n".join(f"{x.code} {x.vehicle_id or ''} {x.group_id or ''} {x.message}" for x in rep.violations))
         return 0 if rep.ok else 1
+    if a.cmd == "mobile":
+        from servisnet.mobile.server import serve
+
+        from pathlib import Path
+
+        return serve(a.data, host=a.host, port=a.port, time_limit_s=a.time_limit, fresh=a.fresh,
+                     runs_root=Path(a.runs) if a.runs else None)
     if a.cmd == "app":
         from servisnet.pipeline import REPO
 

@@ -18,6 +18,8 @@ rd = S.run_dir()
 res = current_reservations(ds, rd)
 
 st.title("Çalışan uygulaması")
+st.caption("Telefon görünümü: `python -m servisnet mobile` → http://localhost:8600 · iki telefon yan yana: /ikili. "
+           "Kesim öncesi değişiklik önceki planı onarır; yalnız etkilenen aracın yolcuları bildirim alır (K-24).")
 st.caption(f"Servis günü {meta['service_date']} sabah · kesim {ds.cutoff.strftime('%d.%m %H:%M')} · "
            f"demo saati {demo_clock(ds).strftime('%d.%m %H:%M')} (SİMÜLASYON)")
 
@@ -40,10 +42,10 @@ with left:
         cur = v.chosen_stop if v.chosen_stop in stops else next(o[0] for o in v.origins if o[3])
         stop = st.selectbox("Bineceğiniz durak", stops, index=stops.index(cur),
                             format_func=lambda s: next(f"{o[1]} ({o[2]:.0f} dk yürüme)" for o in v.origins if o[0] == s))
-        ok = st.form_submit_button("Kaydet ve planı yeniden çalıştır")
+        ok = st.form_submit_button("Kaydet ve planı güncelle")
     if ok:
         set_reservation(rd, res, ds, eid, choice, stop)
-        S.replan()
+        S.replan(trigger=eid)
         st.rerun()
 
 with right:
