@@ -39,6 +39,9 @@ Beklenen: 2 araç, 28 km, 12.549,80 TL/gün, doğrulayıcı 0 ihlal, durum OPTIM
 .venv\Scripts\python -m servisnet generate --seed 496
 .venv\Scripts\python -m servisnet plan --data sentetik --method cw
 ```
+`--method`: `cw` (Clarke–Wright + yerel arama + çok başlangıç; varsayılan `auto` büyük örnekte bunu seçer), `tabu`
+(aynısı + tabu arama, rapor 6.5; süre sınırını büyük ölçüde kullanır, `--time-limit` sn, varsayılan 60), `milp` (yalnız
+küçük örnekler), `exact_small` (tam sayım, ≤ 8 ziyaret parçası; `auto` ≤ 7'de seçer).
 `generate` aynı tohumla bayt bayt aynı dosyaları `data/synthetic/` altına yazar (`plan` veri yoksa kendisi üretir).
 Plan `runs/synthetic/<gün>/` altına yazılır: `plan.json`, `validation.json`, `manifest.csv`.
 Bir planı ayrıca doğrulamak için: `.venv\Scripts\python -m servisnet validate <planning_input.json> <plan.json>`.

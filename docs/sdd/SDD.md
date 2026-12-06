@@ -209,6 +209,16 @@ kapsamlı araç ataması. Bütün alan tarandığı için sonuç kanıtlı optim
 Sonuç her zaman `FEASIBLE` (kanıt yok). Toy ve rastgele küçük örneklerde tam sayımla, 15–25 duraklı örneklerde MILP ile
 kıyaslanır (`test_routing_cw.py`, `results/milp_vs_heuristic.md`).
 
+#### 5.9.7a Tabu arama (`routing/tabu.py`, R 6.5; `--method tabu`, yöntem adı `cw+ls+tabu`)
+Rapor 6.5 "CW başlangıç, 2-opt ve Tabu Arama veya ALNS" der. Süre sınırının %40'ı 5.9.7'deki çok başlangıca, kalanı
+en iyi rota kümesinden başlayan tabu aramaya ayrılır. Her yinelemede rotalar arası relocate ve swap komşuluğundaki en
+iyi *tabu olmayan* uygun hamle uygulanır (amaç kötüleşse bile). Tabu özelliği (parça, kaynak rota); süre rastgele
+[max(5, n/10), max(10, n/4)] yineleme. Aspirasyon: en iyiyi geçen tabu hamle kabul. Filo açığı artamaz. Değişen
+rotalarda rota içi sıra yalnız kesin mesafe azalmasıyla düzeltilir; izinli hamle kalmazsa tabu listesi temizlenir;
+max(100, 4n) yineleme iyileşme yoksa en iyiden yeniden başlanır (en çok 5). En iyi çözüm yerel aramayla cilalanır ve
+yalnız önceki en iyiden iyiyse tutulur; sonuç CW+LS'den kötü olamaz. Uygunluk yine yalnız `eval_sequence`.
+Kıyas: `test_routing_tabu.py`, `results/milp_vs_heuristic.md` (tabu sütunları).
+
 #### 5.9.8 MILP (`routing/milp.py`, R 6.4)
 Değişkenler xᵢⱼₖ (parça→parça/M), yₖ, sᵢ (alış), Aₖ (varış). Amaç günlük TL. Kısıtlar R 6.4 numaralarıyla: her parça tam
 bir araç; kapasite; akış; araç sahibi ve şirket uyumu; zaman yayılımı (büyük M parça bazında sıkı); pencere; T−90;
@@ -267,5 +277,6 @@ ile yeniden üretilir ve başlıklarında komut, tohum ve kod sürümü (git kı
 - Rapor kuralı T−90 ile bazı uzak duraklar doğrudan servisle karşılanamaz (K-18); EM kararı gerekir.
 - Akşam dönüşleri (Ş2 17:45 / 19:00), garaj boş gidişi, gerçek trafik, gerçek GPS modellenmedi.
 - Km bedeli ile aylık ücretin birlikte kullanılması çift sayım riski taşır (K-04, EM onayı bekleniyor).
-- Tabu arama ve ALNS uygulanmadı (K-12); sezgisel kalite kanıtı MILP/tam sayım kıyasıyla sınırlı örneklerdedir.
+- Tabu arama seçenek olarak uygulandı (`--method tabu`), varsayılan yöntem `cw`; ALNS uygulanmadı (K-12). Sezgisel
+  kalite kanıtı MILP/tam sayım kıyasıyla sınırlı örneklerdedir.
 

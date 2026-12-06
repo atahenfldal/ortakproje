@@ -40,11 +40,11 @@ Kararlar: `docs/KARARLAR.md`. Sözleşme: `docs/SOZLESME.md`. Sorumluluklar: `do
 ## Durum (2026-12-06)
 | Paket | Durum | Kanıt / not |
 |---|---|---|
-| F0, A2, A4+A5, B4, B5, A3/B2 | bitti | `python -m pytest -q`: 167 test geçti (yavaş testler dahil) |
+| F0, A2, A4+A5, B4, B5, A3/B2 | bitti | `python -m pytest -q`: 172 test geçti (yavaş testler dahil) |
 | B6 deneyler | bitti, tablolar okundu | `results/scenarios.md`, `results/lambda_sensitivity.md`, `results/milp_vs_heuristic.md` (başlıkta komut, tohum, kod sürümü) |
 | B7 SDD + izlenebilirlik | bitti | `python scripts/trace.py` → `docs/sdd/izlenebilirlik.md`; 28 gereksinimin hepsi GEÇTİ / DOSYA VAR |
 | A7 temiz kurulum provası | bitti | ayrı klasöre `git clone` + README §1 kurulum; `demo-toy`, `generate`, `plan`, Streamlit ve hızlı testler loopback dışı ağ engelliyken çalıştı (engellenen deneme 0) |
-| Tabu arama | yapılmadı | K-12'de "süre kalırsa"; CW + yerel arama + çok başlangıç yeterli görüldü |
+| Tabu arama (R 6.5) | bitti, seçenek | `--method tabu` (`routing/tabu.py`, `tests/test_routing_tabu.py`); varsayılan `cw` değişmedi. MILP kıyasında 12 örneğin 1'inde CW'den iyi (40.321,10 → 40.283,95 TL), kalanlarda aynı; tam ölçek sentetik günde 60 sn'de 185.259,74 → 184.867,01 TL/gün (araç 26, aynı), doğrulayıcı 0 ihlal |
 
 Entegrasyon sonrası düzeltmeler:
 - **MILP NO_SOLUTION (çözüldü):** 20–25 duraklı alt örneklerde SCIP 60 sn'de çözüm bulamıyordu. Neden modelin uygun
@@ -53,6 +53,8 @@ Entegrasyon sonrası düzeltmeler:
   (`test_warm_start_same_stop_either_order`); tabloda "İpucu" ve karşılanamayan koltuk (MILP/CW) sütunları var.
   Sonuç: 12 örneğin 5'inde SCIP optimumu kanıtladı ve CW aynı değeri buldu; 7'sinde 60 sn'de CW'yi iyileştiremedi
   (alt sınıra göre gap %13–22). Bu 7 satırdaki "CW farkı" gerçek fark değil, alt sınıra göre üst tahmindir.
+  Tabu bunlardan birinde (S2/25/2) CW'den ve MILP'in 60 sn çözümünden daha iyi plan buldu; yani en az o örnekte
+  CW optimum değil. Diğer 6'sında farkın ne kadarının zayıf alt sınırdan geldiği bilinmiyor.
 - **İzlenebilirlik betiği:** gereksinim metnindeki `;` sütunları kaydırıyordu; düzeltildi (`tests/test_trace.py`).
 - **CW süre sınırı:** yavaş makinede 200 duraklı testte `runtime_s` 60,00 çıkıyordu; arama artık sınırdan önce durur.
 - **Streamlit** yalnız localhost'a bağlanır; böylece açılışta dış IP tespiti için ağa çıkmaz.

@@ -1,6 +1,6 @@
 # Gereksinim – doğrulama izlenebilirliği
 
-Üretildi: 2026-12-06T09:42:52+03:00 · komut: `python scripts/trace.py` · kaynak: `docs/sdd/gereksinimler.csv`. Test sonucu bu komutun çalıştırdığı pytest koşusundan alınır.
+Üretildi: 2026-12-06T10:35:24+03:00 · komut: `python scripts/trace.py` · kaynak: `docs/sdd/gereksinimler.csv`. Test sonucu bu komutun çalıştırdığı pytest koşusundan alınır.
 
 | Kimlik | Kaynak | Gereksinim | Doğrulama | Sonuç |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@
 | G-09 | R 6.4 amaç, K-04, K-05 | Amaç tutarlı günlük birimlerle: sabit + km + λ·CO₂; aylık filo ayrı raporlanır | `test_contract_toy.py::test_expected_plan_hand_values`<br>`test_validator_cases.py::test_cost_mismatch_objective_and_tolerance`<br>`test_validator_cases.py::test_totals_mismatch`<br>`results/scenarios.md` | GEÇTİ |
 | G-10 | R 6.4 | λ duyarlılığı maliyet ve CO₂ ayrı sütunlarda raporlanır | `results/lambda_sensitivity.md` | GEÇTİ |
 | G-11 | R 6.5, 5.d, S 28 | MILP 15–25 durakta; durum, alt sınır ve gap raporlanır; süre sınırındaki çözüm OPTIMAL denmez | `test_routing_milp.py::test_toy3_optimal`<br>`test_routing_milp.py::test_milp_equals_exact`<br>`test_routing_milp.py::test_scale`<br>`test_status_honesty.py::test_time_limited_milp_reports_bound_and_gap`<br>`results/milp_vs_heuristic.md` | GEÇTİ |
-| G-12 | R 6.5, K-12 | Tam ölçek için sezgisel (CW + yerel arama); sezgisel sonuç FEASIBLE etiketlidir | `test_routing_cw.py::test_random_vs_exact_small`<br>`test_routing_cw.py::test_scale`<br>`test_status_honesty.py::test_heuristic_is_never_optimal` | GEÇTİ |
+| G-12 | R 6.5, K-12 | Tam ölçek için sezgisel (CW + yerel arama; seçenek olarak tabu arama); sezgisel sonuç FEASIBLE etiketlidir | `test_routing_cw.py::test_random_vs_exact_small`<br>`test_routing_tabu.py::test_tabu_vs_exact_and_cw`<br>`test_routing_cw.py::test_scale`<br>`test_status_honesty.py::test_heuristic_is_never_optimal` | GEÇTİ |
 | G-13 | Kullanıcı şartı, K-11 | Doğrulayıcı çözücüden bağımsızdır (routing import etmez) | `test_independence.py::test_no_routing_import_in_sources_ast`<br>`test_independence.py::test_checker_does_not_load_routing_module` | GEÇTİ |
 | G-14 | Kullanıcı şartı | Uygunsuz örnek: tek başına uygun rotası olmayan talep plandan düşmez, gerekçesiyle görünür | `test_routing_toy.py::test_infeasible_stop_reported_not_dropped`<br>`test_routing_cw.py::test_direct_95_min_stop_unserved`<br>`test_routing_milp.py::test_toy3_stop_C_alone_infeasible`<br>`test_validator_cases.py::test_n3_missing_demand_and_flag` | GEÇTİ |
 | G-15 | Kullanıcı şartı | Yolcu düşürerek elde edilen maliyet azalması tasarruf sayılmaz | `test_validator_cases.py::test_n3_missing_demand_and_flag`<br>`test_status_honesty.py::test_unserved_is_listed_not_dropped`<br>`results/scenarios.md` | GEÇTİ |
@@ -33,7 +33,7 @@
 | G-27 | R 2, 5.f, S 20–21 | Sabit sistem / şirket içi dinamik / izinli havuz aynı talep üzerinde; referans Ş1 12→10, Ş2 20→14; yalnız sabah sınırı yazılı | `results/scenarios.md` | GEÇTİ |
 | G-28 | Kullanıcı şartı | Her sonuç tablosu tek komutla yeniden üretilir (komut, tohum, kod sürümü başlıkta) | `results/scenarios.md`<br>`results/lambda_sensitivity.md`<br>`results/milp_vs_heuristic.md`<br>`results/forecast_eval.md`<br>`results/rounding_compare.md`<br>`test_generate.py::test_same_seed_same_bytes` | GEÇTİ |
 
-pytest: 115 test fonksiyonu (parametreli testin örnekleri tek sayılır, en kötü sonucu alınır), 115 geçti, 0 atlandı, 0 kaldı.
+pytest: 120 test fonksiyonu (parametreli testin örnekleri tek sayılır, en kötü sonucu alınır), 120 geçti, 0 atlandı, 0 kaldı.
 
 Bir gereksinime bağlanmamış testler (yardımcı/ayrıntı testleri):
 
@@ -61,6 +61,10 @@ Bir gereksinime bağlanmamış testler (yardımcı/ayrıntı testleri):
 - `tests/test_routing_milp.py::test_toy3_mutual_pool_one_vehicle`
 - `tests/test_routing_milp.py::test_warm_start_hint_accepted`
 - `tests/test_routing_milp.py::test_warm_start_same_stop_either_order`
+- `tests/test_routing_tabu.py::test_tabu_deterministic_without_time_pressure`
+- `tests/test_routing_tabu.py::test_tabu_escapes_cw_local_optimum_on_synthetic_subinstance`
+- `tests/test_routing_tabu.py::test_tabu_requires_local_search`
+- `tests/test_routing_tabu.py::test_tabu_search_keeps_every_chunk_and_never_raises_fleet_excess`
 - `tests/test_routing_toy.py::test_demo_change_drops_stop_B`
 - `tests/test_routing_toy.py::test_exact_matches_expected`
 - `tests/test_trace.py::test_every_trace_item_points_to_something_real`
