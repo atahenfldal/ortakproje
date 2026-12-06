@@ -114,11 +114,12 @@ def _shortfall(ds: Dataset, inp: PlanningInput, plan, realized: pd.DataFrame) ->
     return out
 
 
-def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0) -> pd.DataFrame:
+def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0, seeds=(0, 1, 2)) -> pd.DataFrame:
     """Çıktı: results/scenarios{sfx}.md ve scenarios_daily{sfx}.csv; sfx = "" (cw, panelin okuduğu) ya da "_<yöntem>"."""
     ds = load_dataset(dataset_dir("sentetik"))
     lines = build_fixed_lines(ds)
     rows = []
+    seed_rows = []
     for d in eval_dates(ds, n_days):
         inp, realized = day_input(ds, d)
         f = evaluate_fixed(ds, inp, lines)
@@ -133,7 +134,19 @@ def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0) 
         for scen, sinp in (("S1_sirket_ici", inp), ("S1_sirket_ici_T150", relaxed(inp)),
                            ("S2_izinli_havuz_KARSI_OLGUSAL_T150", pooled(relaxed(inp)))):
             t0 = time.perf_counter()
-            plan = solve(sinp, method, time_limit_s=time_limit_s)
+            # Süre sınırlı sezgisel tohuma duyarlıdır (results/heuristics_compare.md: günde ~%0,8); aylık filo tek bir
+            # şanssız koşuya bağlı kalmasın diye her tohum ayrı çözülür, (karşılanamayan, amaç) en iyisi seçilir.
+            cands = []
+            for sd in seeds:
+                pl = solve(sinp, method, time_limit_s=time_limit_s, seed=sd)
+                uns = sum(u.seats for u in pl.unserved)
+                cands.append((uns, pl.objective_tl, sd, pl))
+                seed_rows.append({"gun": d.isoformat(), "senaryo": scen, "tohum": sd, "karsilanamayan": uns,
+                                  "amac_tl": pl.objective_tl, "arac": pl.totals.vehicles,
+                                  **{f"arac_{c.company_id}": sum(1 for r in pl.routes if c.company_id in r.company_ids)
+                                     for c in sinp.companies}})
+            cands.sort(key=lambda x: (x[0], x[1], x[2]))
+            plan = cands[0][3]
             dt = time.perf_counter() - t0
             nviol = _validate(sinp, plan)
             short = _shortfall(ds, sinp, plan, realized)
@@ -149,7 +162,7 @@ def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0) 
                              "koltuk_asimi": 0, "yuzde90_asan_hat": 0,
                              "max_sure_orani": float(mine["en_buyuk_sure_orani"].max()) if len(mine) else 0.0,
                              "sure_orani_1_5_asan_durak_payi": 0.0, "karsilanamayan": int(kk["karsilanamayan"]),
-                             "ihlal": nviol, "acikta_kalan": short.get(c.company_id, 0), "cozum_sn": round(dt, 2), "durum": plan.solver_status,
+                             "ihlal": nviol, "acikta_kalan": short.get(c.company_id, 0), "cozum_sn": round(dt, 2), "durum": plan.solver_status, "tohum": cands[0][2],
                              "arac_tipleri": ",".join(sorted(r.type_id for r in plan.routes if c.company_id in r.company_ids))})
             t = plan.totals
             seats_tot = sum(next(x.seats for x in sinp.vehicle_types if x.type_id == r.type_id) for r in plan.routes)
@@ -159,14 +172,16 @@ def scenarios(n_days: int = 10, method: str = "cw", time_limit_s: float = 20.0) 
                          "maliyet_tl": t.cost_tl, "co2_kg": t.co2_kg, "amac_tl": t.objective_tl, "koltuk_asimi": 0,
                          "yuzde90_asan_hat": 0, "max_sure_orani": float(rt["en_buyuk_sure_orani"].max()) if len(rt) else 0.0,
                          "sure_orani_1_5_asan_durak_payi": 0.0, "karsilanamayan": sum(u.seats for u in plan.unserved),
-                         "ihlal": nviol, "acikta_kalan": sum(short.values()), "cozum_sn": round(dt, 2), "durum": plan.solver_status,
+                         "ihlal": nviol, "acikta_kalan": sum(short.values()), "cozum_sn": round(dt, 2), "durum": plan.solver_status, "tohum": cands[0][2],
                          "arac_tipleri": ",".join(sorted(r.type_id for r in plan.routes))})
         print(d, "tamam", flush=True)
     df = pd.DataFrame(rows)
     RESULTS.mkdir(exist_ok=True)
     sfx = "" if method == "cw" else f"_{method}"
     df.to_csv(RESULTS / f"scenarios_daily{sfx}.csv", index=False)
-    _write_scenarios_md(ds, df, n_days, method, sfx)
+    sdf = pd.DataFrame(seed_rows)
+    sdf.to_csv(RESULTS / f"scenarios_seeds{sfx}.csv", index=False)
+    _write_scenarios_md(ds, df, n_days, method, sfx, sdf, seeds, time_limit_s)
     return df
 
 
@@ -195,14 +210,44 @@ SCEN_LABEL = {
 }
 
 
-def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str, sfx: str = "") -> None:
+def _seed_section(sdf: pd.DataFrame, seeds) -> list[str]:
+    """Tohum duyarlılığı: seçim kuralının aylık filoya (en çok günlük araç) etkisi."""
+    out = ["\n## Tohum duyarlılığı\n",
+           f"Aynı gün ve senaryo {len(seeds)} tohumla çözüldü. 'Tek tohum (0)' sütunu, seçim yapılmasaydı (yalnız tohum 0) "
+           "en çok günlük araç sayısının ne olacağını gösterir; aylık filo bu sayıyla hesaplandığı için tasarruf satırı doğrudan "
+           "etkilenir. Yayılım = aynı gün tohumlar arasındaki en büyük − en küçük amaç (yalnız karşılanamayan koltuğu eşit olanlar).\n",
+           "| Senaryo | Şirket | En çok araç: tek tohum (0) | En çok araç: seçilen | Araç sayısı tohuma göre değişen gün | "
+           "Ort. amaç yayılımı TL/gün | En büyük yayılım TL/gün |",
+           "|---|---|---|---|---|---|---|"]
+    names = {"S1": "Ş1", "S2": "Ş2"}
+    comps = sorted(c[5:] for c in sdf.columns if c.startswith("arac_"))
+    for scen in [s for s in SCEN_LABEL if s in set(sdf.senaryo)]:
+        g = sdf[sdf.senaryo == scen]
+        best = g.sort_values(["karsilanamayan", "amac_tl", "tohum"]).groupby("gun").head(1)
+        spread = []
+        for _, x in g.groupby("gun"):
+            x = x[x.karsilanamayan == x.karsilanamayan.min()]
+            spread.append(x.amac_tl.max() - x.amac_tl.min())
+        for cid in comps:
+            col = f"arac_{cid}"
+            s0 = g[g.tohum == seeds[0]][col].max()
+            changed = int((g.groupby("gun")[col].nunique() > 1).sum())
+            out.append(f"| {SCEN_LABEL[scen]} | {names.get(cid, cid)} | {int(s0)} | {int(best[col].max())} | {changed} | "
+                       f"{sum(spread) / len(spread):,.0f} | {max(spread):,.0f} |")
+    return out
+
+
+def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str, sfx: str = "",
+                        sdf: pd.DataFrame | None = None, seeds=(0,), time_limit_s: float = 20.0) -> None:
     names = {"S1": "Ş1", "S2": "Ş2", "TOPLAM": "**İki şirket**"}
     scens = list(SCEN_LABEL)
     out = [_header("Senaryo karşılaştırması (yalnız sabah)" + (f" — yöntem {method}" if sfx else ""),
                    "python -m servisnet experiment scenarios" + (f" --method {method}" if sfx else ""))]
     out.append(f"Değerlendirme: son {n_days} iş günü ({df.gun.min()} – {df.gun.max()}). Her gün dört senaryo **aynı** talebi taşır "
                "(kesin rezervasyon + yanıtsızlar için ⌈Σp̂⌉ tahmini koltuk, K-07). Dinamik planlar `" + method +
-               "` (Clarke–Wright + yerel arama + çok başlangıç" + (" + tabu arama" if method == "tabu" else "") + "; kanıt yok → FEASIBLE) ile çözüldü; her plan bağımsız doğrulayıcıdan geçti.\n")
+               "` (Clarke–Wright + yerel arama + çok başlangıç" + (" + tabu arama" if method == "tabu" else "") + "; kanıt yok → FEASIBLE) ile çözüldü; her gün ve senaryo "
+               f"{len(seeds)} tohumla ({', '.join(map(str, seeds))}) ayrı ayrı {time_limit_s:g} sn çözülüp en az karşılanamayan koltuk, "
+               "sonra en düşük amaçlı plan seçildi (bkz. 'Tohum duyarlılığı'); seçilen her plan bağımsız doğrulayıcıdan geçti.\n")
     out.append("| Şirket | Senaryo | Ort. araç/gün | En çok araç | Ort. planlı yolcu | Ort. doluluk | Ort. km/gün | "
                "Ort. maliyet TL/gün | Ort. CO₂ kg/gün | En büyük süre oranı | Karşılanamayan koltuk (toplam) | Doğrulayıcı ihlali | Açıkta kalan (gerçekleşen > plan) |")
     out.append("|---|---|---|---|---|---|---|---|---|---|---|---|---|")
@@ -265,7 +310,9 @@ def _write_scenarios_md(ds: Dataset, df: pd.DataFrame, n_days: int, method: str,
                "1,5 kat kuralı ve tahmin yuvarlamasından doğabilir. Tablo bu farkı göstermek içindir, gerçek tasarruf iddiası değildir.")
     out.append("- 'Açıkta kalan': o gün gerçekten binen kişi sayısının aynı durak+şirket+pencere grubuna planda ayrılan koltuğu aştığı kısım "
                "(tahmin hatasının etkisi; araçtaki boş koltukla karşılanabilir). Doğrulayıcı ihlali 0 değilse plan geçersizdir.")
-    out.append(f"- Günlük satırlar: `results/scenarios_daily{sfx}.csv`.")
+    out.append(f"- Günlük satırlar: `results/scenarios_daily{sfx}.csv`; tohum başına sonuçlar: `results/scenarios_seeds{sfx}.csv`.")
+    if sdf is not None and len(seeds) > 1:
+        out += _seed_section(sdf, seeds)
     (RESULTS / f"scenarios{sfx}.md").write_text("\n".join(out) + "\n", encoding="utf-8")
 
 
