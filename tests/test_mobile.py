@@ -8,7 +8,7 @@ import urllib.request
 import pytest
 
 pytest.importorskip("servisnet.validate.checker")
-from servisnet.mobile.server import STATIC, MobileBackend, make_server  # noqa: E402
+from servisnet.mobile.server import STATIC, MobileBackend, display_label, make_server  # noqa: E402
 from servisnet.pipeline import load_run  # noqa: E402
 
 
@@ -67,7 +67,9 @@ def test_me_matches_plan_file(srv):
     backend, base = srv
     me = _json(base + "/api/me?eid=E1-006")
     assert me["assignment"]["pickup"] == "08:10" and me["assignment"]["eta"] == "08:30"
-    assert me["assignment"]["label"] == "KESİN"
+    assert me["assignment"]["label"] == "KESİN" and me["assignment"]["stop_label"] == "Durak B"
+    meta = _json(base + "/api/meta")
+    assert meta["data_label"] == "TOY" and meta["destination"] == "Maslak"   # veri türü ayrı alanda kalır
     _, plan, val, _ = load_run(backend.rd)
     a = next(x for x in plan.assignments if x.employee_id == "E1-006")
     assert me["assignment"]["vehicle_id"] == a.vehicle_id and val["ok"]
@@ -119,3 +121,11 @@ def test_demo_pair(srv):
     _, base = srv
     p = _json(base + "/api/demo-pair")
     assert p["a"] != p["b"] and p["vehicle_id"] == "S1-V01" and p["changes"] is False   # toy3: tek iptal kimseyi değiştirmez
+
+
+def test_display_label_hides_data_tag_in_stop_names():
+    assert display_label("Toy durak B (sentetik)") == "Durak B"
+    assert display_label("Beşiktaş sentetik durak 1") == "Beşiktaş · Durak 1"
+    assert display_label("Maslak (toy varış)") == "Maslak"
+    assert display_label("Maslak (YAKLAŞIK konum)") == "Maslak"
+    assert display_label("Levent (aktarma)") == "Levent (aktarma)"   # veri etiketi olmayan parantez korunur

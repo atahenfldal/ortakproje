@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import threading
 from dataclasses import dataclass, field
 from datetime import date, datetime
@@ -57,6 +58,25 @@ class ApiError(Exception):
         super().__init__(message)
         self.status = status
         self.message = message
+
+
+_DATA_PAREN = re.compile(r"\s*\((?=[^)]*(?:sentetik|toy|yaklaşık))[^)]*\)", re.IGNORECASE)
+_SYN_STOP = re.compile(r"^(.*?)\s+sentetik durak\s+(\d+)$", re.IGNORECASE)
+_TOY_STOP = re.compile(r"^toy durak\s+", re.IGNORECASE)
+
+
+def display_label(label: str) -> str:
+    """Telefonda gösterilen durak adı. Veri etiketi (TOY / SENTETİK) her durak adında tekrarlanmaz; uygulamada
+    giriş ekranında, profilde ve "Demo modu" panelinde ayrıca gösterilir. Kaynak veri değişmez.
+
+    "Toy durak B (sentetik)" -> "Durak B", "Beşiktaş sentetik durak 1" -> "Beşiktaş · Durak 1",
+    "Maslak (toy varış)" ve "Maslak (YAKLAŞIK konum)" -> "Maslak"."""
+    s = _DATA_PAREN.sub("", str(label)).strip()
+    m = _SYN_STOP.match(s)
+    if m:
+        return f"{m.group(1)} · Durak {m.group(2)}"
+    s = _TOY_STOP.sub("Durak ", s)
+    return s or str(label)
 
 
 def tr_date(d: date) -> str:
@@ -125,11 +145,14 @@ class MobileBackend:
 
     def meta(self) -> dict:
         inp, plan, val, meta = self._run()
+        clk = demo_clock(self.ds)
         return {
             "dataset": self.data, "data_label": inp.data_label, "service_date": self.ds.service_date.isoformat(),
             "service_date_text": tr_date(self.ds.service_date), "cutoff_text": tr_datetime(self.ds.cutoff),
-            "demo_clock_text": tr_datetime(demo_clock(self.ds)),
-            "destination": inp.destination.label,
+            "cutoff_time": f"{self.ds.cutoff.hour:02d}:{self.ds.cutoff.minute:02d}",
+            "demo_clock_text": tr_datetime(clk), "demo_time": f"{clk.hour:02d}:{clk.minute:02d}",
+            "minutes_to_cutoff": max(0, int((self.ds.cutoff - clk).total_seconds() // 60)),
+            "destination": display_label(inp.destination.label),
             "plan": {"version": str(self._cache[0][0]), "created_at": meta["created_at"], "method": plan.method, "solver_status": plan.solver_status,
                      "vehicles": plan.totals.vehicles, "validation_ok": bool(val and val.get("ok"))},
             "job": self.job(),
@@ -154,7 +177,8 @@ class MobileBackend:
             "shift_start": fmt_min(float(emp.shift_start_min)),
             "window": [fmt_min(v.window[0]), fmt_min(v.window[1])],
             "status": v.status, "status_text": STATUS_TEXT[v.status], "chosen_stop": v.chosen_stop,
-            "origins": [{"stop_id": s, "label": lab, "walk_min": round(w), "is_default": d} for s, lab, w, d in v.origins],
+            "origins": [{"stop_id": s, "label": display_label(lab), "walk_min": round(w), "is_default": d}
+                        for s, lab, w, d in v.origins],
             "note": v.note, "assignment": None, "route": None,
             "comparison": None if v.transit_min is None else {
                 "servis_min": round(servis_min), "transit_min": round(v.transit_min), "walk_min": round(walk)},
@@ -165,15 +189,16 @@ class MobileBackend:
             vt = next((t for t in inp.vehicle_types if t.type_id == route.type_id), None)
             cap = math.floor(inp.params.capacity_factor * vt.seats) if vt else None
             out["assignment"] = {
-                **a, "ride_min": round(a["ride_min"]), "label": BASIS_LABEL.get(a["basis"], a["basis"]),
+                **a, "stop_label": display_label(a["stop_label"]), "ride_min": round(a["ride_min"]),
+                "walk_min": round(walk), "label": BASIS_LABEL.get(a["basis"], a["basis"]),
                 "ride_limit_min": None if v.direct_min is None else round(inp.params.max_ride_ratio * v.direct_min),
                 "direct_min": None if v.direct_min is None else round(v.direct_min)}
             out["route"] = self._route_payload(inp, route, a["stop_id"], vt, cap)
         return out
 
     def _route_payload(self, inp, route, my_stop: str, vt, cap) -> dict:
-        labels = {s.stop_id: s.label for s in inp.stops}
-        labels[inp.destination.node_id] = inp.destination.label
+        labels = {s.stop_id: display_label(s.label) for s in inp.stops}
+        labels[inp.destination.node_id] = display_label(inp.destination.label)
         coords = {s.stop_id: (s.lat, s.lon) for s in inp.stops}
         coords[inp.destination.node_id] = (inp.destination.lat, inp.destination.lon)
         seats_at: dict[str, int] = {}
@@ -197,8 +222,8 @@ class MobileBackend:
             raise ApiError(HTTPStatus.NOT_FOUND, "Bu plan sizin için araç içermiyor.")
         route = next(r for r in plan.routes if r.vehicle_id == a.vehicle_id)
         pos = vehicle_position(inp, route, t)
-        labels = {s.stop_id: s.label for s in inp.stops}
-        labels[inp.destination.node_id] = inp.destination.label
+        labels = {s.stop_id: display_label(s.label) for s in inp.stops}
+        labels[inp.destination.node_id] = display_label(inp.destination.label)
         mins_to_me = round(a.pickup_min - t)
         return {**pos, "time": fmt_min(t), "sonraki_label": labels.get(pos["sonraki"], pos["sonraki"]),
                 "minutes_to_pickup": mins_to_me, "passed_my_stop": t > a.pickup_min}
@@ -262,8 +287,17 @@ class MobileBackend:
         return out
 
     def notifications(self, eid: str) -> list[dict]:
+        """Bildirim metnindeki durak adları ekrandaki adlarla aynı biçimde gösterilir (dosyadaki kayıt değişmez)."""
         self._check(eid)
-        return notify.for_employee(self.rd, eid)
+        pretty = sorted(((s.label, display_label(s.label)) for s in self.ds.stops if s.label != display_label(s.label)),
+                        key=lambda x: -len(x[0]))
+        out = []
+        for n in notify.for_employee(self.rd, eid):
+            text = n.get("text", "")
+            for raw, nice in pretty:
+                text = text.replace(raw, nice)
+            out.append({**n, "text": text})
+        return out
 
     def job(self) -> dict:
         with self._lock:

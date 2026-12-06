@@ -15,9 +15,9 @@
 <body>
 <div class="device" id="device">
   <div class="screen">
-    <div class="statusbar" aria-hidden="true">
-      <span id="sb-clock">19:00</span>
-      <span class="sb-right"><span class="sb-pill">DEMO</span></span>
+    <div class="statusbar">
+      <span id="sb-clock" aria-hidden="true">19:00</span>
+      <button type="button" class="sb-pill" id="demo-pill" aria-label="Demo modu: ayrıntılar"><span class="sb-dot"></span>DEMO</button>
     </div>
     <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
     <main id="view" class="view" tabindex="-1"></main>
@@ -39,6 +39,15 @@
         <span>Profil</span>
       </button>
     </nav>
+    <div id="sheet" class="sheet" hidden>
+      <div class="sheet-bg" data-close></div>
+      <section class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <div class="grab" aria-hidden="true"></div>
+        <header class="sheet-head"><h3 id="sheet-title"></h3>
+          <button type="button" class="sheet-close" data-close aria-label="Kapat"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></header>
+        <div class="sheet-body" id="sheet-body"></div>
+      </section>
+    </div>
   </div>
 </div>
 <script src="/app.js"></script>

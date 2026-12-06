@@ -1,6 +1,6 @@
 # Gereksinim – doğrulama izlenebilirliği
 
-Üretildi: 2026-12-06T20:11:00+03:00 · komut: `python scripts/trace.py` · kaynak: `docs/sdd/gereksinimler.csv`. Test sonucu bu komutun çalıştırdığı pytest koşusundan alınır.
+Üretildi: 2026-12-06T20:44:53+03:00 · komut: `python scripts/trace.py` · kaynak: `docs/sdd/gereksinimler.csv`. Test sonucu bu komutun çalıştırdığı pytest koşusundan alınır.
 
 | Kimlik | Kaynak | Gereksinim | Doğrulama | Sonuç |
 |---|---|---|---|---|
@@ -36,7 +36,7 @@
 | G-30 | R 5.c, K-24 | Günlük bildirim yerine yalnız plan değişince bildirim: planı değişen kesin yolcuya ve değişikliği yapana; yanıt vermeyene tahmini koltuk için bildirim yok | `test_mobile.py::test_reservation_repairs_plan_and_notifies_only_affected`<br>`test_repair.py::test_no_change_keeps_plan` | GEÇTİ |
 | G-31 | R 6.7, K-24 | Kesim öncesi tek değişiklik yalnız ilgili aracı değiştirir; onarılan plan doğrulayıcıdan geçer; tam çözüm kesimde | `test_repair.py::test_cancel_removes_stop_only_on_that_vehicle`<br>`test_repair.py::test_new_rider_is_inserted_feasibly`<br>`test_repair.py::test_synthetic_single_cancel_touches_one_vehicle`<br>`results/plan_stability.md` | GEÇTİ |
 
-pytest: 131 test fonksiyonu (parametreli testin örnekleri tek sayılır, en kötü sonucu alınır), 131 geçti, 0 atlandı, 0 kaldı.
+pytest: 132 test fonksiyonu (parametreli testin örnekleri tek sayılır, en kötü sonucu alınır), 132 geçti, 0 atlandı, 0 kaldı.
 
 Bir gereksinime bağlanmamış testler (yardımcı/ayrıntı testleri):
 
@@ -53,6 +53,7 @@ Bir gereksinime bağlanmamış testler (yardımcı/ayrıntı testleri):
 - `tests/test_independence.py::test_no_routing_import_in_sources_regex`
 - `tests/test_independence.py::test_regex_catches_known_forms`
 - `tests/test_mobile.py::test_demo_pair`
+- `tests/test_mobile.py::test_display_label_hides_data_tag_in_stop_names`
 - `tests/test_routing_cw.py::test_deterministic_for_seed`
 - `tests/test_routing_cw.py::test_direct_95_min_stop_unserved_random`
 - `tests/test_routing_cw.py::test_fleet_insufficient`

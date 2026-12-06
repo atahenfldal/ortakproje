@@ -40,7 +40,7 @@ Kararlar: `docs/KARARLAR.md`. Sözleşme: `docs/SOZLESME.md`. Sorumluluklar: `do
 ## Durum (2026-12-06)
 | Paket | Durum | Kanıt / not |
 |---|---|---|
-| F0, A2, A4+A5, B4, B5, A3/B2 | bitti | `python -m pytest -q`: 183 test geçti (yavaş testler dahil; 2026-12-06, mobil + onarım testleriyle) |
+| F0, A2, A4+A5, B4, B5, A3/B2 | bitti | `python -m pytest -q`: 184 test geçti (yavaş testler dahil; 2026-12-06, mobil + onarım testleriyle) |
 | B6 deneyler | bitti, tablolar okundu | `results/scenarios.md`, `results/lambda_sensitivity.md`, `results/milp_vs_heuristic.md`, `results/heuristics_compare.md`, `results/scenarios_tabu.md` (tek tohum, kod c16c783) (başlıkta komut, tohum, kod sürümü) |
 | B7 SDD + izlenebilirlik | bitti | `python scripts/trace.py` → `docs/sdd/izlenebilirlik.md`; 31 gereksinimin hepsi GEÇTİ / DOSYA VAR |
 | A7 temiz kurulum provası | bitti | ayrı klasöre `git clone` + README §1 kurulum; `demo-toy`, `generate`, `plan`, Streamlit ve hızlı testler loopback dışı ağ engelliyken çalıştı (engellenen deneme 0) |

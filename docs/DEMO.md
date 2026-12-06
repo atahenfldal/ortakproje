@@ -34,9 +34,12 @@ gösterin (iki istemciden aynı anda yazmak önerilmez).
 - Söz: "Planlanan koltuk = kesin rezervasyon + yanıt vermeyenler için geçmişten tahmin; bir kişi iki kez sayılmaz."
 
 **2. Mobil uygulama (iki telefon: sol E1-006, sağ E1-001; ikisi aynı araçta).**
-- **Yarın** sekmesi: E1-006 durak B, alış 08:10, Maslak'a varış 08:30, yolculuk 20 dk (sınır 30), KESİN rozeti;
-  E1-001 durak A, alış 07:58. Altta servis–toplu taşıma karşılaştırması (toplu taşıma TAHMİN).
-- **Aracım** sekmesi: güzergâh şeması; ▶ ile SİMÜLASYON konumu ("alışınıza 6 dk"); gerçek GPS değil.
+- **Yarın** sekmesi: bilet kartı — E1-006 Durak B, alış 08:10 → Maslak 08:30, 20 dk yolculuk (en fazla 30),
+  "Kesin rezervasyon" rozeti, araç doluluğu 5/24; E1-001 Durak A, alış 07:58. Altta servis–toplu taşıma karşılaştırması
+  (toplu taşıma kaba tahmin; ⓘ formülü açar).
+- **Aracım** sekmesi: güzergâh şeması; ▶ ile simüle konum (sağda alışa kalan dakika); gerçek GPS değil.
+- Durum çubuğundaki **DEMO** düğmesi: demo saati, veri türü, konum/bildirim simülasyonu ve etiketlerin anlamı tek
+  panelde. Jüri "bu gerçek mi?" diye sorarsa buradan gösterin.
 
 Aynı bilgiler Streamlit'teki **Çalışan uygulaması** sayfasında da var (yedek):
 - Planınız: durak B, alış 08:10, Maslak'a varış (ETA) 08:30, dayanak KESİN.

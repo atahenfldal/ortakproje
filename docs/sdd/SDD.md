@@ -158,11 +158,17 @@ CO₂, kişi başı TL, karşılanamayan koltuk; doğrulayıcı sonucu; rota tab
 
 **Mobil çalışan uygulaması** (`python -m servisnet mobile` → `http://localhost:8600`; iki telefon yan yana:
 `/ikili`). Telefon görünümlü web istemcisi (K-25): geniş ekranda telefon çerçevesi içinde, telefonda tam ekran açılır;
-PWA manifest ile ana ekrana eklenebilir. Ekranlar: giriş (çalışan numarası; şifre yok, demo), **Yarın** (alış saati,
-durak ve yürüme, araç, Maslak'a varış, yolculuk süresi ve 1,5·dᵢ sınırı, araçta planlı/izin verilen koltuk, KESİN/TAHMİN
-rozeti; bineceğim/binmeyeceğim ve durak seçimi; servis–toplu taşıma karşılaştırması), **Aracım** (durak koordinatlarıyla
-SVG güzergâh şeması, SİMÜLASYON konumu ve oynatıcı, durak listesi), **Bildirimler** (yalnız değişiklikte; okunmamış
-rozeti ve anlık bildirim balonu), **Profil** (mesai, esneklik, pencere, kayıtlı duraklar, veri/gizlilik notu).
+PWA manifest ile ana ekrana eklenebilir. Ekranlar: giriş (çalışan numarası; şifre yok, demo), **Yarın** (bilet görünümlü
+plan kartı: alış saati, durak ve yürüme → Maslak'a varış, aradaki yolculuk süresi; araç; "Kesin rezervasyon" / "Tahmini
+koltuk" rozeti; araç doluluğu (planlı / kullanılabilir koltuk) ve yolculuğun 1,5·dᵢ sınırına göre çubukları; kesime kalan
+süre, bineceğim/binmeyeceğim ve durak seçimi; servis–toplu taşıma karşılaştırması; plan doğrulama satırı), **Aracım**
+(araç özeti, durak koordinatlarıyla SVG güzergâh şeması, SİMÜLASYON konumu ve oynatıcı, durak listesi), **Bildirimler**
+(yalnız değişiklikte; okunmamış rozeti ve anlık bildirim balonu), **Profil** (mesai, esneklik, pencere, kayıtlı duraklar,
+plan bilgisi, veri/gizlilik notu). Durum çubuğundaki **DEMO** düğmesi ve ⓘ simgeleri bir bilgi paneli açar: demo saati,
+veri türü (TOY/SENTETİK), konum ve bildirim simülasyonu, toplu taşıma formülü ve etiketlerin anlamı burada toplanır.
+Durak adları ekranda sadeleştirilir ("Toy durak B (sentetik)" → "Durak B", "Beşiktaş sentetik durak 1" → "Beşiktaş ·
+Durak 1"; `mobile.server.display_label`); veri türü durak adında tekrarlanmaz, giriş ekranında, profilde ve bilgi
+panelinde gösterilir. Kaynak veri ve plan dosyası değişmez.
 API (JSON, yalnız aynı kaynak; CSP dış bağlantıyı yasaklar):
 
 | Uç | İş |
@@ -174,7 +180,7 @@ API (JSON, yalnız aynı kaynak; CSP dış bağlantıyı yasaklar):
 | `GET /api/position?eid=&t=` | `sim.position.vehicle_position` (SİMÜLASYON) |
 | `GET /api/demo-pair` | iki telefon gösterimi için aynı araçtan çift (iptal onarımla bellekte denenir) |
 
-**Etiketler**: KESİN, TAHMİN, HESAPLANAN, SİMÜLASYON, SENTETİK — her ekranda renkli rozetle.
+**Etiketler**: KESİN, TAHMİN, HESAPLANAN, SİMÜLASYON, SENTETİK/TOY — Streamlit ekranlarında renkli etiketle; telefonda yumuşak rozetle ve bilgi panelindeki açıklamayla (anlam aynı).
 
 ### 5.7 Etkileşim görünümü (demo akışı)
 1. Çalışan E1-006 "binmeyeceğim" der → `demo.set_reservation` olayı demo saatinde (kesimden önce) ekler.
