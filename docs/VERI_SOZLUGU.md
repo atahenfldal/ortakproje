@@ -22,7 +22,7 @@ Klasör düzeni `src/servisnet/dataset.py` ile aynıdır; `load_dataset()` ve `p
 | VARSAYIM | Belgede olmayan parametre (ya da raporun kendisinin "varsayım" dediği değer) |
 | TURETILMIS | Başka alanlardan hesaplanan değer (ör. kalibrasyon oranı, günlük maliyet) |
 
-R = `docs/kaynak/ara_rapor.txt` bölümü, K = `docs/KARARLAR.md` kararı.
+R = ara rapor (`docs/kaynak/ara_rapor_revize_grup6.pdf`) bölümü, K = `docs/KARARLAR.md` kararı.
 
 ## Gizlilik (R 7.4)
 

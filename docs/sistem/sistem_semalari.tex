@@ -1,0 +1,574 @@
+% ServisNet — sistem şemaları
+% Derleme (repo kökünden, iki kez):  xelatex -output-directory=docs/sistem docs/sistem/sistem_semalari.tex
+% Sayılar results/*.md dosyalarından alınmıştır.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,left=1.6cm,right=1.6cm,top=2.3cm,bottom=2.2cm,headheight=14pt]{geometry}
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setmainlanguage{turkish}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{Cambria Math}{\setmathfont{Cambria Math}}{\setmathfont{Latin Modern Math}}
+\IfFontExistsTF{Arial}{\setsansfont{Arial}}{\setsansfont{Latin Modern Sans}}
+\IfFontExistsTF{Consolas}{\setmonofont[Scale=0.85]{Consolas}}{\setmonofont{Latin Modern Mono}}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf,labelsep=period]{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\setlist{itemsep=0.1em,topsep=0.25em}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,shapes.misc,backgrounds,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={ServisNet — Sistem Şemaları},pdfauthor={IND 496 Grup 6},pdflang={tr-TR}}
+
+\titleformat{\section}{\normalfont\Large\bfseries\color{black}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{black}}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.2em}{0.6em}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small ServisNet — Sistem Şemaları}
+\fancyhead[R]{\small IND 496 · Grup 6}
+\fancyfoot[C]{\small\thepage}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\emergencystretch=2em
+
+\newcommand{\COtwo}{CO\textsubscript{2}}
+\newcommand{\dosya}[1]{\texttt{\small #1}}
+
+\tikzset{
+  b/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=0.9cm,inner sep=4pt,fill=white,
+    text width=#1,execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}},
+  b/.default=3.2cm,
+  d/.style={b=#1,fill=gray!12},
+  d/.default=3.2cm,
+  v/.style={b=#1,line width=1.0pt},
+  v/.default=3.2cm,
+  ok/.style={-{Stealth[length=2.2mm]},thick},
+  ince/.style={-{Stealth[length=1.8mm]}},
+  etk/.style={font=\footnotesize,align=center,fill=white,inner sep=1.5pt},
+  grup/.style={draw,dashed,rounded corners=4pt,inner sep=7pt},
+  grupad/.style={font=\footnotesize\bfseries,anchor=south west,inner sep=2pt},
+}
+
+\begin{document}
+
+% ================================================================ KAPAK
+\begin{titlepage}
+\centering
+{\large GALATASARAY ÜNİVERSİTESİ · ENDÜSTRİ MÜHENDİSLİĞİ BÖLÜMÜ\\ IND 496 — Proje Çalışması · Grup 6\par}
+\vspace{2.2cm}
+\rule{\textwidth}{1pt}\par\vspace{0.4cm}
+{\fontsize{28}{33}\selectfont\bfseries ServisNet\par}
+\vspace{0.3cm}
+{\LARGE\bfseries Sistem Şemaları\par}
+\vspace{0.3cm}
+{\large Kurumsal servisler için talep tahmini ve dinamik sabah rota planlaması — Maslak pilotu\par}
+\vspace{0.3cm}
+\rule{\textwidth}{1pt}\par
+\vspace{1.5cm}
+\begin{minipage}{0.86\textwidth}
+\small
+Bu belge, final raporunda anlattığımız sistemi şemalarla gösterir: kimin sistemi nasıl kullandığını, bir günün
+nasıl işlediğini, verinin hangi modüllerden geçtiğini, çözücülerin nasıl çalıştığını ve çalışan uygulamasının
+akışını. Her şemanın altında kısa bir açıklama vardır. Ayrıntılı gerekçeler final raporunda
+(\dosya{docs/rapor/final\_rapor.pdf}), modül ve arayüz tanımları tasarım belgesinde (\dosya{docs/sdd/SDD.md})
+yer almaktadır. Bütün sayılar sentetik veriden elde edilmiştir ve \dosya{results/} klasöründeki tablolardan alınmıştır.
+\end{minipage}
+\vfill
+\begin{minipage}{0.86\textwidth}\small
+\textbf{Şemalar:}
+1~Bağlam · 2~Günlük zaman çizelgesi · 3~Uçtan uca veri akışı · 4~Yazılım mimarisi · 5~Talep kurucu ·
+6~Açık rota ve çizelge · 7~Çözücü seçimi · 8~Clarke–Wright + yerel arama · 9~Kesin küme bölme ·
+10~Bağımsız doğrulayıcı · 11~Kesim öncesi değişiklik · 12~Çalışan uygulaması · 13~Bulgular
+\end{minipage}
+\vspace{1cm}
+
+{\large Aralık 2026\par}
+\end{titlepage}
+
+% ================================================================ 1
+\clearpage
+\section{Bağlam: kim, sistemle nasıl etkileşir?}
+ServisNet, servis hizmeti alan şirketin kullandığı tarafsız bir planlama platformudur. Kendine ait aracı veya şoförü
+yoktur; araçlar mevcut servis firmalarından gelir. Çalışan bildirim yapar ve planını görür. Şirket doluluk, maliyet
+ve emisyon raporunu alır. Servis firması ise kişisel veri içermeyen bir manifest alır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[v=3.0cm, minimum height=5.0cm, font=\normalsize] (sn) at (0,0) {\textbf{ServisNet}\\[4pt]\small talep tahmini\\+ günlük rota planlaması\\+ bağımsız doğrulama};
+\node[b=2.8cm,minimum height=1.6cm] (cal) at (-6.6,1.3) {\textbf{Çalışan}\\(Ş1: 350, Ş2: 520 kayıtlı)};
+\node[b=2.8cm,minimum height=1.2cm] (em) at (-6.6,-1.6) {\textbf{EM ekibi}\\(parametre kararları)};
+\node[b=2.8cm,minimum height=1.6cm] (sir) at (6.6,1.3) {\textbf{Şirket İK / idari işler}\\(Ş1, Ş2)};
+\node[b=2.8cm,minimum height=1.2cm] (ser) at (6.6,-1.6) {\textbf{Servis firması}\\(araç + şoför)};
+\tikzset{lbl/.style={font=\footnotesize,align=center,text width=3.4cm,inner sep=1pt,execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000}}}
+\draw[ok] ([yshift=3.5mm]cal.east) -- node[lbl,above]{bineceğim / binmeyeceğim, durak seçimi} ([yshift=3.5mm]cal.east -| sn.west);
+\draw[ok] ([yshift=-3.5mm]cal.east -| sn.west) -- node[lbl,below]{durak, alış, varış, araç, bildirim} ([yshift=-3.5mm]cal.east);
+\draw[ok] (em.east) -- node[lbl,below]{T$-$90, $\lambda$, km bedeli, servis düzeyi} (em.east -| sn.west);
+\draw[ok] ([yshift=3.5mm]sir.west -| sn.east) -- node[lbl,above]{araç, doluluk, TL, \COtwo} ([yshift=3.5mm]sir.west);
+\draw[ok] ([yshift=-3.5mm]sir.west) -- node[lbl,below]{filo, mesai, paylaşım izni} ([yshift=-3.5mm]sir.west -| sn.east);
+\draw[ok] (ser.west -| sn.east) -- node[lbl,below]{manifest (çalışan kimliği yok)} (ser.west);
+\end{tikzpicture}
+\caption{Sistem bağlamı. Dış sistem bağlantısı yoktur; harita, trafik ve açık veri yerine etiketli yerel sentetik veri kullanılır.}
+\end{figure}
+
+\begin{figure}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Kullanıcı} & \textbf{Gördüğü / yaptığı}\\
+\midrule
+Çalışan & Telefon görünümlü uygulama: yarınki durak, alış saati, Maslak'a varış, araç; kesin / tahmini koltuk etiketi; bildirim; toplu taşıma karşılaştırması\\
+Şirket & Streamlit paneli: araç sayısı, kesin ve tahmini yolcu, doluluk, km, TL/gün, \COtwo/gün, karşılanamayan koltuk, doğrulayıcı sonucu\\
+Servis firması & Manifest: araç başına durak sırası, alış saati, kişi sayısı (çalışan kimliği yok)\\
+\bottomrule
+\end{tabularx}
+\end{figure}
+
+% ================================================================ 2
+\clearpage
+\section{Günlük zaman çizelgesi}
+Planlama her iş günü tekrarlanan bir döngüdür. D$-$1 günü kesime kadar bildirim toplanır. Kesimde tam çözüm bir kez
+çalışır. D sabahı servis yapılır. Gün bitince gerçekleşen binişler bir sonraki günün tahminine geri beslenir.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\draw[very thick,-{Stealth[length=3mm]}] (0,0) -- (16.4,0);
+\foreach \x/\t in {0.4/{D$-$1\\ sabah},4.8/{D$-$1\\ 20:00},8.2/{D\\ 07:00},10.6/{D\\ 08:30},14.6/{D\\ akşam}}{
+  \draw[thick] (\x,-0.15) -- (\x,0.15);
+  \node[font=\footnotesize,align=center,below] at (\x,-0.2) {\t};
+}
+\fill[gray!20] (0.4,0.25) rectangle (4.8,0.65);
+\node[font=\footnotesize] at (2.6,0.45) {bildirim penceresi};
+\node[b=3.4cm,above] (n1) at (2.6,1.2) {Çalışan bineceğim / binmeyeceğim der, durak seçer; kesime kadar değiştirebilir};
+\node[v=2.8cm,above] (n2) at (6.2,1.2) {\textbf{Kesim} (VARSAYIM)\\ son durum alınır, tam çözüm (CW+LS) çalışır};
+\node[b=2.6cm,above] (n3) at (9.4,1.2) {İlk alış $\ge T-90$\\(07:00)};
+\node[b=2.6cm,above] (n4) at (12.2,1.2) {Maslak'a varış\\penceresi $[T-30,T]$};
+\node[b=2.4cm,above] (n5) at (15.0,1.2) {Gerçekleşen biniş $\to$ geçmiş};
+\draw[ince] (n1.south) -- (2.6,0.7);
+\draw[ince] (n2.south) -- (4.8,0.15);
+\draw[ince] (n3.south) -- (8.2,0.15);
+\draw[ince] (n4.south) -- (10.6,0.15);
+\draw[ince] (n5.south) -- (14.6,0.15);
+\node[b=4.8cm] (on) at (2.6,-2.3) {Kesimden önce değişiklik $\Rightarrow$ plan \textbf{onarılır}; yalnız etkilenen kesin yolcuya bildirim (Şema 11)};
+\node[b=4.4cm] (man) at (8.2,-2.3) {Plan yayımlanır: çalışan uygulaması, şirket paneli, servis firması manifesti};
+\node[b=4.2cm] (geri) at (13.6,-2.3) {Ertesi günün $\hat p$ tahmini güncellenir (geri besleme)};
+\draw[ince] (on.north) -- (2.6,-0.75);
+\draw[ince] (man.north) -- (6.2,-0.75) -- (6.2,-0.05);
+\draw[ince] (geri.north) -- (13.2,-0.05);
+\draw[ok,dashed] (geri.east) -- ++(0.5,0) |- (-0.5,-3.6) |- (0,0);
+\node[font=\footnotesize,fill=white] at (8.2,-3.6) {D+1 için aynı döngü};
+\end{tikzpicture}
+\caption{Bir iş gününün zaman çizelgesi ($T$ = 08:30, sabit pencere örneği; esnek pencereler $[T-30,T+30]$ ve $[T-60,T+60]$).}
+\end{figure}
+
+% ================================================================ 3
+\clearpage
+\section{Uçtan uca veri akışı}
+Her koşu kendi klasörüne yazılır: \dosya{runs/<veri>/<gün>/}. Bütün ekranlar aynı \dosya{plan.json} dosyasını okur.
+Ekranların hiçbiri kendi başına hesap yapmaz. Bu sayede çalışan ekranı ile şirket paneli asla farklı sayı göstermez.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+% girdiler
+\node[d=3.3cm] (emp) at (0,0) {\texttt{employees.csv}\\\texttt{origins.csv}};
+\node[d=3.3cm] (his) at (0,-1.5) {\texttt{history.csv}\\(gün × çalışan)};
+\node[d=3.3cm] (res) at (0,-3.0) {\texttt{reservations.csv}\\(zaman damgalı olay)};
+\node[d=3.3cm] (cfg) at (0,-4.5) {\texttt{config.json}\\\texttt{stops.csv}, matris};
+\node[grupad] at ($(emp.north west)+(0,0.1)$) {Veri klasörü};
+% işlem
+\node[b=3.3cm] (fc) at (4.6,-1.5) {\texttt{forecast/}\\M0: $\hat p_e$};
+\node[b=3.3cm] (dm) at (4.6,-3.0) {\texttt{demand/}\\talep kurucu};
+\node[v=3.3cm] (pi) at (4.6,-4.7) {\texttt{PlanningInput}\\(sözleşme)};
+\node[b=3.3cm] (rt) at (9.2,-4.7) {\texttt{routing/}\\çözücü};
+\node[b=3.3cm] (vl) at (9.2,-3.0) {\texttt{validate/}\\doğrulayıcı};
+\node[v=3.3cm] (po) at (9.2,-1.3) {\texttt{PlanOutput}\\\texttt{plan.json}};
+% çıktılar
+\node[d=3.0cm] (vj) at (13.6,0.3) {\texttt{validation.json}};
+\node[d=3.0cm] (mf) at (13.6,-1.0) {\texttt{manifest.csv}};
+\node[d=3.0cm] (nt) at (13.6,-2.3) {\texttt{notifications.jsonl}};
+\node[grupad] at ($(vj.north west)+(0,0.1)$) {\texttt{runs/<veri>/<gün>/}};
+% ekranlar
+\node[b=3.0cm] (mob) at (13.6,-3.8) {Çalışan uygulaması};
+\node[b=3.0cm] (pan) at (13.6,-5.0) {Şirket paneli};
+\node[b=3.0cm] (sim) at (13.6,-6.2) {Simülasyon\\(günü gerçekleştir)};
+\draw[ok] (his) -- (fc);
+\draw[ok] (fc) -- (dm);
+\draw[ok] (res) -- (dm);
+\draw[ok] (emp.east) -| (fc.north);
+\draw[ok] (dm) -- (pi);
+\draw[ok] (cfg) -- (pi);
+\draw[ok] (pi) -- (rt);
+\draw[ok] (rt) -- node[etk,right]{yalnız sıra} (vl);
+\draw[ok] (vl) -- node[etk,right]{0 ihlal} (po);
+\draw[ok] (po.east) -- ++(0.4,0) |- (vj.west);
+\draw[ok] (po.east) -- ++(0.4,0) |- (mf.west);
+\draw[ok] (po.east) -- ++(0.4,0) |- (nt.west);
+\draw[ok] (po.east) -- ++(0.4,0) |- (mob.west);
+\draw[ok] (po.east) -- ++(0.4,0) |- (pan.west);
+\draw[ok] (po.east) -- ++(0.4,0) |- (sim.west);
+\draw[ok,dashed] (sim.south) -- ++(0,-0.5) -| node[etk,pos=0.25,below]{gerçekleşen biniş $\to$ geçmişe eklenir} ($(his.west)+(-0.5,0)$) -- (his.west);
+\end{tikzpicture}
+\caption{Dosyalar, modüller ve ekranlar. Çözücü yalnız ziyaret sırasını üretir; saat, km ve maliyet değerlendiricide yeniden hesaplanır.
+Çalışan uygulamasından gelen her rezervasyon \texttt{reservations.csv} dosyasına zaman damgalı olay olarak eklenir (Şema 11).}
+\end{figure}
+
+% ================================================================ 4
+\clearpage
+\section{Yazılım mimarisi}
+Sistem tek bir Python paketidir (\texttt{servisnet}). Bütün veri modelleri \texttt{contract.py} içindeki ortak sözleşmede
+tanımlıdır. Doğrulayıcı (\texttt{validate/}) çözücü paketini (\texttt{routing/}) import etmez. Bu kural kaynak kodun söz
+dizimi ağacı üzerinden test edilir (K-11). Böylece çözücüdeki bir hata doğrulayıcıya taşınamaz.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+% katman 1: arayüz
+\node[b=3.4cm] (st) at (0,0) {\textbf{Streamlit}\\\texttt{app/} Home, Çalışan, Şirket Paneli};
+\node[b=3.4cm] (mb) at (4.1,0) {\textbf{Mobil istemci}\\\texttt{app/mobile/} (HTML, JS)};
+\node[b=3.4cm] (cli) at (8.2,0) {\textbf{Komut satırı}\\\texttt{python -m servisnet}};
+\node[b=3.4cm] (api) at (12.3,0) {\textbf{Yerel API}\\\texttt{mobile/server.py}};
+\node[grup,fit=(st)(mb)(cli)(api)] (L1) {};
+\node[grupad] at (L1.north west) {Arayüz katmanı};
+% katman 2: uygulama
+\node[b=3.4cm] (pl) at (0,-2.9) {\texttt{pipeline.py}\\günlük koşu, koşu klasörü};
+\node[b=3.4cm] (de) at (4.1,-2.9) {\texttt{demo.py}\\demo saati, çalışan görünümü};
+\node[b=3.4cm] (nf) at (8.2,-2.9) {\texttt{notify.py}\\değişiklik bildirimi};
+\node[b=3.4cm] (sc) at (12.3,-2.9) {\texttt{scenarios/}\\deneyler (S0/S1/S2, $\lambda$, MILP)};
+\node[grup,fit=(pl)(de)(nf)(sc)] (L2) {};
+\node[grupad] at (L2.north west) {Uygulama katmanı};
+% katman 3: alan
+\node[b=2.3cm] (dmd) at (-0.6,-6.0) {\texttt{demand/}\\talep kurucu};
+\node[b=2.3cm] (fct) at (2.2,-6.0) {\texttt{forecast/}\\M0, hafta günü};
+\node[v=3.6cm] (rou) at (6.0,-6.0) {\texttt{routing/}\\evaluate, exact\_small, cw, local\_search, tabu, milp, set\_partition, repair};
+\node[v=2.3cm] (val) at (10.5,-6.0) {\texttt{validate/}\\checker};
+\node[b=2.1cm] (rep) at (13.3,-6.0) {\texttt{report/}\\\texttt{sim/}};
+\node[grup,fit=(dmd)(fct)(rou)(val)(rep)] (L3) {};
+\node[grupad] at (L3.north west) {Alan katmanı};
+% katman 4: temel
+\node[b=3.6cm] (ct) at (2.0,-9.1) {\texttt{contract.py}\\pydantic veri modelleri};
+\node[b=3.4cm] (ds) at (6.4,-9.1) {\texttt{dataset.py}, \texttt{data/}\\veri yükleme, sentetik üretici};
+\node[b=3.4cm] (geo) at (10.8,-9.1) {\texttt{geo/}\\süre/mesafe matrisi};
+\node[grup,fit=(ct)(ds)(geo)] (L4) {};
+\node[grupad] at (L4.north west) {Temel katman};
+\draw[ok] (L1.south) -- (L2.north);
+\draw[ok] (L2.south) -- (L3.north);
+\draw[ok] (L3.south) -- (L4.north);
+\draw[ince,dashed] (val.west) -- (val.west -| rou.east) coordinate[pos=0.5] (yz);
+\node[font=\Large\bfseries] at (yz) {$\times$};
+\node[font=\scriptsize,align=center,above=1pt] at (yz |- val.north) {import\\yok};
+\end{tikzpicture}
+\caption{Katmanlı paket yapısı (yaklaşık 7.600 satır kaynak, 2.650 satır test, 200 test). Oklar ``kullanır'' ilişkisidir.}
+\end{figure}
+
+% ================================================================ 5
+\clearpage
+\section{Talep kurucu: çift saymayan talep}
+Her çalışanın kesimden önceki \emph{son} durumu tek bir kovaya düşer. Bu yüzden aynı kişi hem kesin rezervasyon hem
+de tahmin olarak sayılamaz. Grup = durak × şirket × varış penceresi sınıfı.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[d=3.2cm] (olay) at (0,0) {Çalışanın kesime kadarki olayları (zaman damgalı)};
+\node[v=2.6cm] (son) at (4.2,0) {Kesimden önceki \textbf{son} durum};
+\node[b=3.2cm] (evet) at (9.0,1.6) {\textbf{EVET} $\to$ seçtiği durakta \textbf{1 kesin} koltuk};
+\node[b=3.2cm] (hayir) at (9.0,0) {\textbf{HAYIR} $\to$ 0 koltuk};
+\node[b=3.2cm] (yok) at (9.0,-1.6) {\textbf{Yanıt yok} $\to$ varsayılan durakta olasılık $\hat p_e$};
+\node[v=3.8cm] (q) at (13.6,0) {$q_g = |E^{\text{evet}}_g| + \bigl\lceil \sum_{E^{\text{yok}}_g} \hat p_e \bigr\rceil$};
+\draw[ok] (olay) -- (son);
+\draw[ok] (son.east) -- (evet.west);
+\draw[ok] (son) -- (hayir);
+\draw[ok] (son.east) -- (yok.west);
+\draw[ok] (evet.east) -- (q.north west);
+\draw[ok] (yok.east) -- (q.south west);
+\node[b=3.4cm] (m0) at (9.0,-3.6) {M0: $\hat p_e = \dfrac{k_e + 5\,p_c}{n_e + 5}$\\yalnız D'den önceki günler};
+\draw[ok] (m0) -- (yok);
+\node[b=3.4cm] (kes) at (4.2,-2.4) {Kesimden sonraki olay o günün planına girmez};
+\draw[ince,dashed] (kes) -- (son);
+\end{tikzpicture}
+\caption{Talep kurucu (K-07, K-08). Yukarı yuvarlama yanıt vermeyen olası her yolcunun durağının ziyaret edilmesini sağlar (K-20).}
+\end{figure}
+
+% ================================================================ 6
+\clearpage
+\section{Açık rota ve beklemesiz çizelge}
+Rota açıktır: araç ilk alıştan başlar ve Maslak'ta ($M$) biter. Bir ziyaret dizisi verildiğinde varış saati, araçtaki
+grupların pencere sonlarının en küçüğü olarak seçilir. Alış saatleri varıştan geriye doğru hesaplanır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=0.9cm]
+% coğrafya
+\node[circle,draw,fill=gray!15,minimum size=0.7cm] (A) at (0,0) {A};
+\node[circle,draw,fill=gray!15,minimum size=0.7cm] (B) at (3.5,1.2) {B};
+\node[circle,draw,fill=gray!15,minimum size=0.7cm] (C) at (7,0.4) {C};
+\node[rectangle,draw,line width=1pt,minimum size=0.9cm,font=\bfseries] (M) at (11,1.4) {M};
+\draw[ok] (A) -- node[etk,above,sloped]{12 dk} (B);
+\draw[ok] (B) -- node[etk,above,sloped]{10 dk} (C);
+\draw[ok] (C) -- node[etk,above,sloped]{18 dk} (M);
+\node[font=\footnotesize,align=center,below=2pt] at (A.south) {alış 07:28\\Ş1, sabit};
+\node[font=\footnotesize,align=center,above=2pt] at (B.north) {alış 07:40\\Ş1, esnek};
+\node[font=\footnotesize,align=center,below=2pt] at (C.south) {alış 07:50\\Ş1, sabit};
+\node[font=\footnotesize,align=center,above=2pt] at (M.north) {varış 08:08};
+\node[font=\footnotesize,align=left,text width=4.6cm] at (3.0,-2.6) {Depoya dönüş yok (açık rota).\\Örnek süreler gösterim içindir.};
+% zaman ekseni
+\begin{scope}[shift={(0,-5.6)}]
+\draw[thick,-{Stealth}] (0,0) -- (12.5,0) node[right,font=\footnotesize]{saat};
+\foreach \x/\t in {0/07:00,2/07:20,4/07:40,6/08:00,8/08:20,9/08:30,11/08:50}{\draw (\x,-0.1)--(\x,0.1); \node[font=\scriptsize,below] at (\x,-0.1) {\t};}
+\fill[gray!25] (6,0.25) rectangle (9,0.6); \node[font=\scriptsize] at (7.5,0.42) {sabit: $[T-30,T]$};
+\fill[gray!12] (6,0.7) rectangle (12,1.05); \node[font=\scriptsize] at (9,0.88) {esnek: $[T-30,T+30]$};
+\draw[dashed] (0,-0.1) -- (0,1.5) node[above,font=\scriptsize]{$T-90$ (ilk alış sınırı)};
+\draw[very thick] (6.8,-0.3) -- (6.8,1.3) node[above,font=\scriptsize]{varış $A$};
+\draw[{Stealth}-{Stealth}] (2.8,-0.75) -- node[below,font=\scriptsize]{A grubunun araç içi süresi $\le 1{,}5\,d_A$} (6.8,-0.75);
+\end{scope}
+\end{tikzpicture}
+\caption{Açık rota ve beklemesiz çizelge (K-03). Varış $A=\min_i b_i$ seçilir; her grup için pencere, $T-90$ ve
+$A - s_i \le 1{,}5\, d_i$ ayrı denetlenir. Bekleme hiçbir kısıtı gevşetmediği için bu çizelge uygun değilse hiçbiri uygun değildir.}
+\end{figure}
+
+\begin{figure}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Kısıt} & \textbf{Kural}\\
+\midrule
+Kapasite & yük $\le \lfloor 0{,}90 \times$ koltuk$\rfloor$ (27 $\to$ 24, 45 $\to$ 40); fazlası parçalara bölünür\\
+Varış penceresi & sabit $[T-30,T]$, esnek $[T-30,T+30]$, tam esnek $[T-60,T+60]$; araçtaki her grup için\\
+İlk alış & $s_i \ge T - 90$\\
+Araç içi süre & $A - s_i \le 1{,}5\, d_i$ ($d_i$: duraktan Maslak'a doğrudan süre)\\
+Şirket ve araç sahibi & Ş1–Ş2 aynı araçta değil (havuz yalnız izinle, ayrı senaryo); araç kendi şirketini taşır\\
+Amaç & $\sum_k f_k y_k + (c_{\text{km}} + \lambda e)\,\ell_k$; $f_k$ = aylık ücret / 22, $c_{\text{km}}$ = 50,48 TL/km, $e$ = 0,54 kg \COtwo/km\\
+\bottomrule
+\end{tabularx}
+\end{figure}
+
+% ================================================================ 7
+\clearpage
+\section{Çözücü seçimi ve durum etiketi}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[d=3.0cm] (in) at (0,0) {\texttt{PlanningInput}};
+\node[b=3.4cm,shape=rectangle] (q1) at (4.4,0) {Ziyaret parçası sayısı $\le 7$? (\texttt{auto})};
+\node[b=3.2cm] (ex) at (9.2,1.3) {\textbf{Tam sayım}\\$\to$ OPTIMAL (kanıtlı)};
+\node[b=3.2cm] (cw) at (9.2,-1.3) {\textbf{CW + yerel arama}\\$\to$ FEASIBLE};
+\node[b=3.2cm] (tb) at (13.6,-1.3) {\textbf{Tabu} (\texttt{--method tabu})\\$\to$ FEASIBLE};
+\node[b=3.4cm] (sp) at (4.4,-3.2) {\textbf{Küme bölme} (\texttt{setpart})\\15–25 durak, kesin};
+\node[b=3.4cm] (mi) at (9.2,-3.2) {\textbf{MILP} (\texttt{milp})\\ara rapor modeli, SCIP};
+\node[b=3.2cm] (rp) at (13.6,-3.2) {\textbf{Onarım} (\texttt{repair})\\kesim öncesi değişiklik};
+\node[v=6.0cm] (et) at (9.2,-5.2) {OPTIMAL yalnız kanıt varsa; süre sınırında FEASIBLE + alt sınır; sayım sınırı aşılırsa NO\_SOLUTION};
+\draw[ok] (in) -- (q1);
+\draw[ok] (q1.east) -- ++(0.4,0) |- node[etk,pos=0.75,above]{evet} (ex.west);
+\draw[ok] (q1.east) -- ++(0.4,0) |- node[etk,pos=0.75,below]{hayır} (cw.west);
+\draw[ok,dashed] (cw) -- node[etk,above]{seçenek} (tb);
+\draw[ince,dashed] (sp) -- (et);
+\draw[ince,dashed] (mi) -- (et);
+\node[font=\footnotesize,align=left] at (0.2,-3.2) {Deney ve\\kalite ölçümü:};
+\end{tikzpicture}
+\caption{Çözücüler (\texttt{routing/solve.py}). Hepsi aynı değerlendiriciyi kullanır; tam ölçekte varsayılan CW+LS'dir (K-12, K-21).}
+\end{figure}
+
+% ================================================================ 8
+\clearpage
+\section{Clarke–Wright + yerel arama + çok başlangıç}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[b=3.2cm] (s0) at (0,0) {Her parça kendi aracında};
+\node[b=3.4cm] (s1) at (4.4,0) {Açık rota tasarrufları; büyükten küçüğe birleştir};
+\node[v=3.8cm] (ev) at (4.4,-4.5) {\textbf{Değerlendirici}\\pencere, $T-90$, 1,5 kat, kapasite, şirket};
+\node[b=3.4cm] (s2) at (8.8,0) {Yerel arama: 2-opt, relocate, swap, 2-opt*};
+\node[b=3.4cm] (s3) at (13.2,0) {Araç azaltma: rota boşaltma, çıkarma zinciri};
+\node[b=3.4cm] (ms) at (11.0,-2.4) {Yeni tohumla yeniden başla (çok başlangıç)};
+\node[v=3.4cm] (out) at (11.0,-4.5) {Süre doldu: en iyi plan (araç, sonra TL) $\to$ FEASIBLE};
+\draw[ok] (s0) -- (s1);
+\draw[ok] (s1) -- (s2);
+\draw[ok] (s2) -- (s3);
+\draw[ok] (s3.south) |- (ms.east);
+\draw[ok] (ms.west) -| node[etk,pos=0.3,below]{süre varsa} (s1.south);
+\draw[ok] (ms) -- node[etk,right]{süre bitti} (out);
+\draw[ince,dashed,{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}] (ev.west) -| node[etk,pos=0.75,left]{her adımda} (s0.south);
+\draw[ince,dashed,{Stealth[length=1.8mm]}-{Stealth[length=1.8mm]}] (ev.east) -- (out.west);
+\end{tikzpicture}
+\caption{Tam ölçek sezgiseli (\texttt{routing/cw.py}, \texttt{local\_search.py}, K-17). Her hamle değerlendiricide uygunluk açısından denetlenir.}
+\end{figure}
+
+% ================================================================ 9
+\clearpage
+\section{Kesin küme bölme yöntemi}
+Sezgiselin optimumdan ne kadar uzak olduğunu ölçmek için yazdık (K-26). Ara rapordaki MILP 12 alt örneğin yalnız
+6'sını kapatabildi. Bu yöntem 11'ini kapattı.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[d=3.4cm] (a) at (0,0) {Alt örnek\\(15–25 durak, 24–45 parça)};
+\node[b=3.6cm] (b) at (4.6,0) {\textbf{1. Rota sayımı}\\sondan başa ekleme; (süre, varış sınırı, km) baskınlığı};
+\node[b=3.6cm] (c) at (9.2,0) {\textbf{2. Kök LP}\\sütun üretimi, bütün sütunlar taranır};
+\node[b=3.4cm] (d) at (13.6,0) {\textbf{3. Üst sınır UB}\\CW planı / LP sütunları};
+\node[v=3.6cm] (e) at (13.6,-2.4) {\textbf{4. Araç sayısı $k$}\\LB$(k)$; LB$(k)\ge$UB ise $k$ elenir};
+\node[b=3.6cm] (f) at (9.2,-2.4) {\textbf{5. Eleme}\\indirgenmiş maliyet $>$ UB$-$LB$(k)$ olan sütun atılır};
+\node[b=3.6cm] (g) at (4.6,-2.4) {\textbf{6. SCIP}\\kalan sütunlar, $\sum x = k$, gap 0};
+\node[v=3.4cm] (h) at (0,-2.4) {\textbf{7. Durum}\\bütün $k$ kapandı $\to$ OPTIMAL};
+\draw[ok] (a) -- (b); \draw[ok] (b) -- (c); \draw[ok] (c) -- (d);
+\draw[ok] (d) -- (e); \draw[ok] (e) -- (f); \draw[ok] (f) -- (g); \draw[ok] (g) -- (h);
+\draw[ok,dashed] (b.north) -- ++(0,0.4) -| node[etk,pos=0.2,above]{sayım sınırı (12 M etiket) aşılırsa NO\_SOLUTION} (-2.1,-2.4) -- (h.west);
+% örnek
+\node[draw,rounded corners=2pt,align=left,font=\footnotesize,text width=15.6cm,fill=gray!8] at (6.8,-4.7) {
+\textbf{Örnek (Ş2, 25 durak, 77 yolcu):} 45 parça $\to$ 617.631 uygun küme (sayım 17 sn) $\to$ 1,23 milyon sütun (küme × araç sınıfı).
+Kök LP 35.776 TL ve 5,25 araç (kesirli). $k=5$ ve $k=7$: LB$(k)\ge$ UB, elendi. $k=6$: LB = 39.832,78 TL;
+elemeden sonra SCIP'e 482 sütun kaldı. Sonuç: \textbf{OPTIMAL 39.835,58 TL} (45 sn). CW+LS planı da 39.835,58 TL:
+bu örnekte sezgisel optimumun kendisi.};
+\end{tikzpicture}
+\caption{Küme bölme akışı (\texttt{routing/set\_partition.py}). Önerme: LB$(k)$ ikil değerleriyle $\gamma^\top x \ge$ LB$(k) + \bar\gamma^\top x$; bu yüzden eleme optimumu kaybetmez.}
+\end{figure}
+
+% ================================================================ 10
+\clearpage
+\section{Bağımsız doğrulayıcı}
+Yayımlanan her plan, çözücüden bağımsız yazılmış doğrulayıcıdan geçer. Doğrulayıcı yalnız sözleşmeyi (girdi ve plan
+JSON dosyalarını) okur ve her şeyi matristen yeniden hesaplar.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[d=3.2cm] (pi) at (0,0.8) {\texttt{planning\_input.json}};
+\node[d=3.2cm] (pj) at (0,-0.8) {\texttt{plan.json}};
+\node[v=3.4cm,minimum height=2.4cm] (ch) at (4.8,0) {\textbf{\texttt{validate/checker.py}}\\[2pt]\texttt{routing/} import edilmez (K-11)};
+\draw[ok] (pi) -- (ch); \draw[ok] (pj) -- (ch);
+\node[b=4.6cm,align=left] (k1) at (11.0,2.2) {\textbf{Zaman:} pencere (WINDOW), ilk alış (EARLY\_PICKUP), araç içi süre (RIDE\_TIME), çizelge tutarlılığı};
+\node[b=4.6cm,align=left] (k2) at (11.0,0.7) {\textbf{Araç:} kapasite (CAPACITY), şirket uyumu, araç sahibi, aracın tekrar kullanımı};
+\node[b=4.6cm,align=left] (k3) at (11.0,-0.8) {\textbf{Talep:} planlanan = taşınan + karşılanamayan; eksik / fazla hizmet; atama tutarlılığı};
+\node[b=4.6cm,align=left] (k4) at (11.0,-2.3) {\textbf{Para:} km, maliyet, \COtwo, amaç ve toplamlar matristen yeniden};
+\draw[ok] (ch.east) -- (k1.west); \draw[ok] (ch.east) -- (k2.west); \draw[ok] (ch.east) -- (k3.west); \draw[ok] (ch.east) -- (k4.west);
+\node[v=3.4cm] (out) at (4.8,-2.6) {\texttt{validation.json}\\0 ihlal / ihlal listesi};
+\draw[ok] (ch) -- (out);
+\end{tikzpicture}
+\caption{Doğrulayıcı 16 ihlal koduyla çalışır. Elle bozulmuş planlarda doğru kodu verdiği ve bekleme içeren tutarlı çizelgeleri kabul ettiği test edilir.}
+\end{figure}
+
+% ================================================================ 11
+\clearpage
+\section{Kesim öncesi değişiklik: onarım ve bildirim}
+Bir çalışan kesimden önce kararını değiştirdiğinde plan baştan çözülmez, onarılır. Değişmeyen rotalar ve araç
+numaraları korunur. Bildirim yalnız ekranda görünen bilgisi değişen kesin yolcuya ve değişikliği yapana gider.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=0.9cm,y=1cm]
+\foreach \x/\n in {0/{Sol telefon\\(değiştiren)},3.2/{Mobil istemci},6.4/{Yerel API\\\texttt{mobile/server}},9.6/{\texttt{pipeline}\\+ \texttt{repair}},12.8/{\texttt{notify}},15.6/{Sağ telefon\\(aynı araçtaki kesin yolcu)}}{
+  \node[b=2.3cm] at (\x,0) {\n};
+  \draw[dashed,gray] (\x,-0.55) -- (\x,-9.2);
+}
+\draw[ok] (0,-1.1) -- node[etk,above]{``Binmeyeceğim''} (3.2,-1.1);
+\draw[ok] (3.2,-1.8) -- node[etk,above]{\texttt{POST /api/reservation}} (6.4,-1.8);
+\draw[ok,dashed] (6.4,-2.4) -- node[etk,above]{202 kabul} (3.2,-2.4);
+\draw[ok] (6.4,-3.1) -- node[etk,above]{kuyruk, arka planda} (9.6,-3.1);
+\node[b=2.6cm,font=\footnotesize] at (9.6,-4.4) {önceki planı koru; grubu güncelle; doğrula (0 ihlal); yeni \texttt{plan.json}};
+\draw[ok] (9.6,-5.6) -- node[etk,above]{eski / yeni plan} (12.8,-5.6);
+\node[b=2.4cm,font=\footnotesize] at (12.8,-6.8) {yalnız görünen bilgi değiştiyse, kesin yolcuya};
+\draw[ok] (15.6,-7.9) -- node[etk,above]{\texttt{GET /api/notifications} (2 sn)} (6.4,-7.9);
+\draw[ok,dashed] (6.4,-8.6) -- node[etk,above]{bildirim: ör. ``alış saatiniz değişti''} (15.6,-8.6);
+\end{tikzpicture}
+\caption{İki telefonlu demo akışı (\texttt{/ikili}). Ölçüm (\texttt{results/plan\_stability.md}): 10 tek değişiklikte
+baştan çözüm 99–287 başka çalışanın planını değiştirdi; onarım 0. Onarım $<$ 0,1 sn, baştan çözüm $\approx$ 19 sn.}
+\end{figure}
+
+% ================================================================ 12
+\clearpage
+\section{Çalışan uygulaması}
+Telefon görünümlü bir web istemcisi ile yerel bir API sunucusundan oluşur (K-25). Kurulum gerektirmez, internete
+çıkmaz ve dış kaynak yüklemez. Mağaza uygulaması, kimlik doğrulama ve gerçek push bildirimi hedef üretim mimarisine
+bırakılmıştır.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\node[v=3.0cm] (g) at (0,0) {\textbf{Giriş}\\çalışan numarası (demo)};
+\node[b=3.4cm,align=left] (y) at (4.6,1.9) {\textbf{Yarın}\\alış, durak, varış, araç; kesin / tahmini rozeti; kesime kalan süre; bineceğim / binmeyeceğim; toplu taşıma karşılaştırması};
+\node[b=3.4cm,align=left] (a) at (4.6,-1.3) {\textbf{Aracım}\\güzergâh şeması, SİMÜLASYON konum, durak listesi};
+\node[b=3.4cm,align=left] (n) at (9.2,1.9) {\textbf{Bildirimler}\\yalnız değişiklikte; okunmamış rozeti};
+\node[b=3.4cm,align=left] (p) at (9.2,-1.3) {\textbf{Profil}\\mesai, esneklik, pencere, kayıtlı duraklar, gizlilik notu};
+\draw[ok] (g) -- (y.west); \draw[ok] (g) -- (a.west);
+\draw[ince,{Stealth}-{Stealth}] (y) -- (n); \draw[ince,{Stealth}-{Stealth}] (a) -- (p);
+\draw[ince,{Stealth}-{Stealth}] (y) -- (a); \draw[ince,{Stealth}-{Stealth}] (n) -- (p);
+\node[b=3.6cm,align=left,font=\footnotesize] (api) at (14.0,0.3) {\textbf{API (yalnız aynı kaynak)}\\
+\texttt{GET /api/meta}\\ \texttt{GET /api/me}\\ \texttt{POST /api/reservation}\\ \texttt{GET /api/notifications}\\ \texttt{GET /api/position}\\ \texttt{GET /api/demo-pair}};
+\draw[ince,dashed] (n.east) -- (api.north west);
+\draw[ince,dashed] (p.east) -- (api.south west);
+\end{tikzpicture}
+\caption{Ekran akışı. Her bilgi kaynağıyla etiketlidir: KESİN, TAHMİN, HESAPLANAN, SİMÜLASYON, SENTETİK/TOY.}
+\end{figure}
+
+% ================================================================ 13
+\clearpage
+\section{Bulgular (sentetik veri)}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  name=sol, ybar, bar width=14pt, width=7.6cm, height=5.6cm,
+  title={\small Talep tahmini: günlük koltuk (22 gün)},
+  symbolic x coords={Yalnız rez.,M0 (yukarı),M0 (en yakın)}, xtick=data, x tick label style={font=\footnotesize},
+  ymin=0, ymax=150, ylabel={koltuk/gün}, ymajorgrids, grid style={gray!25},
+  legend style={at={(0.5,-0.22)},anchor=north,font=\footnotesize,draw=none,legend columns=2},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=1,use comma]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\scriptsize}, enlarge x limits=0.25,
+]
+\addplot[fill=black] coordinates {(Yalnız rez.,127.7) (M0 (yukarı),7.7) (M0 (en yakın),45.5)};
+\addplot[fill=gray!45] coordinates {(Yalnız rez.,0) (M0 (yukarı),126.7) (M0 (en yakın),16.6)};
+\legend{açık koltuk, boş planlı koltuk}
+\end{axis}
+\begin{axis}[
+  at={(sol.east)}, anchor=west, xshift=1.6cm,
+  ybar, bar width=14pt, width=7.6cm, height=5.6cm,
+  title={\small Senaryolar: ortalama araç (10 gün)},
+  symbolic x coords={S0 sabit,S1 T$-$90,S1 T$-$150,S2 havuz}, xtick=data, x tick label style={font=\footnotesize},
+  ymin=0, ymax=36, ylabel={araç/gün}, ymajorgrids, grid style={gray!25},
+  nodes near coords={\pgfmathprintnumber[fixed,precision=1,use comma]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\scriptsize}, enlarge x limits=0.18,
+]
+\addplot[fill=gray!45] coordinates {(S0 sabit,32.0) (S1 T$-$90,26.3) (S1 T$-$150,22.2) (S2 havuz,21.2)};
+\end{axis}
+\end{tikzpicture}
+\caption{Sol: tahmin açık koltuğu 127,7'den 7,7'ye indirir; boş planlı koltuklar yukarı yuvarlamadan gelir (K-20).
+Sağ: S1 T$-$90 satırında 10 günde 353 koltuk karşılanamadı, bu yüzden maliyeti diğerleriyle karşılaştırılmaz (K-18).}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=9pt, width=\linewidth, height=5.4cm,
+  title={\small Sezgiselin optimumdan uzaklığı: MILP üst tahmini ve küme bölme ile gerçek fark},
+  ylabel={CW+LS farkı (\%)}, ymin=0, ymax=30,
+  symbolic x coords={Ş1-20-37,Ş1-25-53,Ş1-25-49,Ş2-20-66,Ş2-25-77a,Ş2-25-77b},
+  xtick=data, x tick label style={font=\footnotesize},
+  legend style={at={(0.5,-0.2)},anchor=north,font=\footnotesize,draw=none,legend columns=2,
+    /tikz/every even column/.append style={column sep=0.6cm}},
+  ymajorgrids, grid style={gray!25}, enlarge x limits=0.1,
+  nodes near coords={\pgfmathprintnumber[fixed,precision=2,use comma,fixed zerofill]{\pgfplotspointmeta}},
+  every node near coord/.append style={font=\scriptsize},
+]
+\addplot[fill=gray!45, draw=black] coordinates {(Ş1-20-37,22.08) (Ş1-25-53,26.96) (Ş1-25-49,22.64) (Ş2-20-66,23.35) (Ş2-25-77a,19.21) (Ş2-25-77b,16.97)};
+\addplot[fill=black, draw=black] coordinates {(Ş1-20-37,0) (Ş1-25-53,0) (Ş2-20-66,0) (Ş2-25-77a,0) (Ş2-25-77b,0.09)};
+\legend{MILP alt sınırına göre üst tahmin, küme bölme ile gerçek fark}
+\end{axis}
+\end{tikzpicture}
+\caption{12 alt örneğin 11'inde optimum kanıtlandı; CW+LS 10'unda optimumun kendisi, birinde \%0,09 uzak. Ş1-25-49'da
+rota sayımı sınırı aştı, gerçek fark bilinmiyor (\texttt{results/milp\_exact.md}).}
+\end{figure}
+
+\end{document}

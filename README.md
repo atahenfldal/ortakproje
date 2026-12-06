@@ -1,9 +1,12 @@
 # ServisNet (IND 496 Grup 6 — BM kısmı)
 
 Kurumsal servis için talep tahmini ve dinamik sabah rota planlaması (Maslak pilotu). İnternet bağlantısı ve API
-anahtarı gerektirmez. Belgeler: plan `docs/PLAN.md`, kararlar `docs/KARARLAR.md`, veri sözleşmesi `docs/SOZLESME.md`,
-veri sözlüğü `docs/VERI_SOZLUGU.md`, tasarım `docs/sdd/SDD.md`, izlenebilirlik `docs/sdd/izlenebilirlik.md`,
-demo senaryosu `docs/DEMO.md`.
+anahtarı gerektirmez.
+
+**Teslim belgeleri:** final raporu `docs/rapor/final_rapor.pdf`, sistem şemaları `docs/sistem/sistem_semalari.pdf`,
+jüri savunma dosyası `docs/savunma/savunma.pdf`, tasarım belgesi (IEEE SDD) `docs/sdd/SDD.md`.
+Teknik belgeler: kararlar `docs/KARARLAR.md`, veri sözleşmesi `docs/SOZLESME.md`, veri sözlüğü `docs/VERI_SOZLUGU.md`,
+izlenebilirlik `docs/sdd/izlenebilirlik.md`, demo senaryosu `docs/DEMO.md`, ara rapor ve sunum `docs/kaynak/`.
 
 Bütün komutlar Windows PowerShell'de, repo kökünden. Türkçe karakterli konsol çıktısı için önce:
 ```
@@ -89,5 +92,8 @@ examples/toy3/   elle doğrulanabilir 3 duraklı örnek
 tests/           pytest
 results/         deney tabloları (komutla yeniden üretilir)
 scripts/         izlenebilirlik ve yuvarlama karşılaştırması
-docs/            plan, kararlar, sözleşme, veri sözlüğü, SDD, demo, kaynak metinler
+docs/            final raporu (rapor/), sistem şemaları (sistem/), savunma, SDD, kararlar, sözleşme, veri sözlüğü, demo,
+                 ara rapor ve sunum (kaynak/)
 ```
+PDF'ler LaTeX kaynağından üretilir (XeLaTeX, iki kez): `xelatex -output-directory=docs/rapor docs/rapor/final_rapor.tex`
+(aynı biçimde `docs/sistem/sistem_semalari.tex` ve `docs/savunma/savunma.tex`).

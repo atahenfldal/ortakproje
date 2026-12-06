@@ -1,4 +1,4 @@
-"""Kesin çözüm: rota sayımı + küme bölme MILP (rapor 6.4 kısıtları; ahmet.md, K-23 devamı).
+"""Kesin çözüm: rota sayımı + küme bölme MILP (rapor 6.4 kısıtları; K-23 devamı).
 
 1. Rota sayımı. Bir rota = parça kümesi + ziyaret sırası. Uygunluk evaluate.Evaluator.eval_sequence ile
    aynı kurallardır (K-03 çizelgesi): varış = min(pencere sonu) − emniyet payı ≥ max(pencere başı); alışlar

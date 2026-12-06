@@ -62,11 +62,11 @@
 % ---------------------------------------------------------------- bölüm başlıkları (titlesec olmadan)
 \makeatletter
 \renewcommand\section{\@startsection{section}{1}{\z@}%
-  {-3.0ex \@plus -1ex \@minus -.2ex}{1.2ex \@plus .2ex}{\sffamily\LARGE\bfseries\color{brand}}}
+  {-3.0ex \@plus -1ex \@minus -.2ex}{1.2ex \@plus .2ex}{\sffamily\LARGE\bfseries\color{black}}}
 \renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
-  {-2.4ex \@plus -.8ex \@minus -.2ex}{0.8ex \@plus .2ex}{\sffamily\Large\bfseries\color{brand2}}}
+  {-2.4ex \@plus -.8ex \@minus -.2ex}{0.8ex \@plus .2ex}{\sffamily\Large\bfseries\color{black}}}
 \renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
-  {-1.8ex \@plus -.5ex \@minus -.2ex}{0.5ex}{\sffamily\large\bfseries\color{ink}}}
+  {-1.8ex \@plus -.5ex \@minus -.2ex}{0.5ex}{\sffamily\large\bfseries\color{black}}}
 \renewcommand\@seccntformat[1]{\csname the#1\endcsname\hspace{0.7em}}
 \makeatother
 \setcounter{tocdepth}{2}
@@ -96,7 +96,7 @@
 \newcommand{\TOY}{\etk{datac}{TOY}}
 \newcommand{\VARS}{\etk{dangerc}{VARSAYIM}}
 \newcommand{\EMG}{\etk{brand2}{EM-GİRDİ}}
-\newcommand{\bas}[1]{\leavevmode\sffamily\bfseries\color{brand}#1}
+\newcommand{\bas}[1]{\leavevmode\sffamily\bfseries\color{black}#1}
 
 % Kutu ortamları (framed paketiyle)
 \newenvironment{kutu}[1][boxbg]{%
@@ -125,7 +125,7 @@
 
 % Soru–cevap
 \newcommand{\soru}[1]{\par\needspace{4\baselineskip}\vspace{0.3em}%
-  {\sffamily\bfseries\color{brand}#1}\par\nopagebreak}
+  {\sffamily\bfseries\color{black}#1}\par\nopagebreak}
 
 % Tablolar
 \newcolumntype{L}{>{\raggedright\arraybackslash}X}
@@ -139,12 +139,12 @@
 \begin{titlepage}
 \thispagestyle{empty}
 \vspace*{1.2cm}
-{\setlength{\fboxsep}{18pt}\colorbox{brand}{\parbox{\dimexpr\textwidth-36pt\relax}{%
-  \color{white}\sffamily
+{\color{black}\sffamily
   {\small IND 496 · GRUP 6 · BİLGİSAYAR MÜHENDİSLİĞİ KISMI (MADDE 6–9)}\par\vspace{14pt}
   {\fontsize{34}{38}\selectfont\bfseries ServisNet}\par\vspace{6pt}
   {\LARGE Jüri savunma dosyası}\par\vspace{12pt}
-  {\large Kurumsal servis için talep tahmini ve dinamik sabah rota planlaması — Maslak pilotu}\par}}}
+  {\large Kurumsal servis için talep tahmini ve dinamik sabah rota planlaması — Maslak pilotu}\par
+  \vspace{10pt}\rule{\textwidth}{1.2pt}\par}
 
 \vspace{1.2cm}
 {\sffamily\large\color{ink}
@@ -154,7 +154,7 @@ jürinin sorabileceği sorulara hazır cevapları tek yerde toplar.\par}
 
 \vspace{1cm}
 \begin{kutu}[warnbg]
-{\sffamily\bfseries\color{warnc}Okuma kuralı}\par
+{\sffamily\bfseries\color{black}Okuma kuralı}\par
 Bütün sonuçlar \SENT{} veridendir (870 çalışan × 66 iş günü, tohum 496); yöntemi gösterir, gerçek tasarruf iddiası
 değildir. Belgede olmayan her parametre \VARS{}, EM ekibinden beklenen her değer \EMG{} etiketlidir. Bir çözüm yalnız
 kanıt (tam sayım ya da kapanan MILP alt sınırı) varsa \textbf{OPTIMAL}, aksi hâlde \textbf{FEASIBLE} diye yazılır.
@@ -165,8 +165,8 @@ Yolcu düşürerek elde edilen maliyet azalması tasarruf sayılmaz.
 {\sffamily\color{muted}
 \begin{tabular}{@{}ll}
 Kurum & Galatasaray Üniversitesi, Endüstri Mühendisliği · IND 496 (2026 Güz)\\
-Kod sürümü & \texttt{de8faab} (deney tabloları başlıklarında kendi sürümlerini yazar)\\
-Kaynaklar & \dosya{docs/sdd/SDD.md}, \dosya{docs/KARARLAR.md}, \dosya{docs/PLAN.md}, \dosya{results/*.md}\\
+Kod sürümü & \texttt{339579b} (deney tabloları başlıklarında kendi sürümlerini yazar)\\
+Kaynaklar & \dosya{docs/sdd/SDD.md}, \dosya{docs/KARARLAR.md}, \dosya{results/*.md}, \dosya{docs/rapor/final_rapor.pdf}\\
 Tarih & Aralık 2026\\
 \end{tabular}\par}
 \end{titlepage}
@@ -177,12 +177,12 @@ Tarih & Aralık 2026\\
 % ================================================================ 1
 \section{Tek bakışta}
 
-\noindent\kart{31 / 31}{gereksinim GEÇTİ — her biri en az bir teste ya da deney dosyasına bağlı (183 pytest testi)}\hfill
+\noindent\kart{31 / 31}{gereksinim GEÇTİ — her biri en az bir teste ya da deney dosyasına bağlı (200 pytest testi)}\hfill
 \kart[okc]{0 ihlal}{yayınlanan her plan çözücüden bağımsız doğrulayıcıdan geçer}\hfill
 \kart{12.549,80 TL}{toy3 günlük maliyeti: 2 araç, 28 km, \textbf{OPTIMAL} (tam sayım), elle doğrulandı}
 
 \vspace{7pt}
-\noindent\kart{6 / 12}{MILP alt örneğinde optimum kanıtlandı; CW+LS altısında da aynı optimumu buldu}\hfill
+\noindent\kart{11 / 12}{alt örnekte optimum kanıtlandı (küme bölme); CW+LS 10'unda optimum, birinde \%0,09 uzak}\hfill
 \kart[okc]{127,7 \ra{} 7,7}{günlük açık koltuk: yalnız rezervasyon \ra{} rezervasyon + M0 tahmini (22 gün)}\hfill
 \kart[okc]{0 \,\textnormal{\small/}\, 99–287}{başka çalışana bildirim: kesim öncesi onarım / baştan çözüm (10 değişiklik)}
 
@@ -226,8 +226,9 @@ prototipteki karşılığını ve kanıtını verir; ayrıntılı sapma tablosu 
 \endfoot
 M6 model & R 6.3–6.4, S 26–27 & MILP modeli (kısıt 1–7); aynı kısıtlar değerlendiricide ve bağımsız doğrulayıcıda &
   \dosya{test_validator_cases.py}, \dosya{test_routing_*.py}\\
-M6 çözüm yaklaşımı & R 6.5, 5.d, S 28 & Küçük örnekte OR-Tools + SCIP MILP (alt sınır, gap); tam ölçekte Clarke–Wright +
-  yerel arama + çok başlangıç; tabu arama seçenek & \dosya{results/milp_vs_heuristic.md}, \dosya{results/milp_long.md},
+M6 çözüm yaklaşımı & R 6.5, 5.d, S 28 & Küçük örnekte OR-Tools + SCIP MILP (alt sınır, gap) ve kesin küme bölme
+  (rota sayımı); tam ölçekte Clarke–Wright + yerel arama + çok başlangıç; tabu arama seçenek &
+  \dosya{results/milp_exact.md}, \dosya{results/milp_vs_heuristic.md}, \dosya{results/milp_long.md},
   \dosya{results/heuristics_compare.md}\\
 M6 emisyon & R 6.4 & Amaçta $\lambda\cdot$\COtwo; ızgara duyarlılığı & \dosya{results/lambda_sensitivity.md}\\
 M7 veri & R 7.1–7.4, 6.6, S 29 & 870 çalışan × 66 iş günü, sabit tohum, analitik kalibrasyon, alan etiketli veri sözlüğü &
@@ -335,6 +336,7 @@ hesaplanır. Bekleme hiçbir kısıtı gevşetmediği için bu, dizi uygunsa uyg
 \midrule
 Tam sayım & $\le 8$ parça (toy3) & OPTIMAL & bütün bölümleme ve sıralamalar taranır; kanıtlı\\
 MILP (OR-Tools + SCIP) & 15–25 duraklı alt örnek & OPTIMAL ya da FEASIBLE + gap & süre sınırında kapanmazsa alt sınır ve gap yazılır\\
+Küme bölme (rota sayımı) & 15–25 duraklı alt örnek & OPTIMAL, FEASIBLE ya da NO\_SOLUTION & bütün uygun rotalar sayılır; LP + araç sayısına göre ayrıştırma + SCIP (K-26)\\
 CW + yerel arama + çok başlangıç & tam ölçek, varsayılan & FEASIBLE & 2-opt, relocate, swap, 2-opt*, rota boşaltma, çıkarma zinciri (K-17)\\
 Tabu arama & \texttt{--method tabu} & FEASIBLE & R 6.5; varsayılan yapılmadı (K-21)\\
 Kesim öncesi onarım & rezervasyon değişikliği & FEASIBLE & değişmeyen rotalar ve araç numaraları korunur (K-24)\\
@@ -401,37 +403,38 @@ gelir: yanıt vermeyen her olası yolcunun durağı ziyaret edilsin diye bilinç
 \dosya{results/rounding_compare.md}.
 
 \subsection{MILP ve sezgisel: optimumdan ne kadar uzağız?}
-Sentetik bir günün talebinden 15/20/25 duraklı 12 alt örnek. MILP rapor 6.4 modelidir (OR-Tools + SCIP, CW çözümü
-ipucu olarak); önce 60 sn, kapanmayanlar 600 sn ile (ayrıca HiGHS) yeniden çözüldü.
+Sentetik bir günün talebinden 15/20/25 duraklı 12 alt örnek. İlk olarak rapor 6.4 MILP'i (OR-Tools + SCIP, CW
+çözümü ipucu) 60 sn, kapanmayanlar 600 sn ile çözüldü: yalnız 6 örnek kapandı. Sonra aynı örnekler \emph{küme bölme}
+modeliyle çözüldü (K-26): değerlendiricinin kurallarıyla bütün uygun rotalar sayılır, LP gevşetmesi toplam araç sayısına
+göre ayrıştırılır, indirgenmiş maliyeti büyük sütunlar elenir ve kalanlar SCIP ile kesin çözülür.
 \begin{center}\tablofont
-\begin{tabularx}{\linewidth}{@{}llrlrrL@{}}
+\begin{tabularx}{\linewidth}{@{}llrrlrrL@{}}
 \toprule
-\bas{Şirket} & \bas{Durak} & \bas{Yolcu} & \bas{Optimum kanıtlı} & \bas{En iyi alt sınır TL} & \bas{CW+LS amaç TL} & \bas{CW farkı}\\
+\bas{Şirket} & \bas{Durak} & \bas{Yolcu} & \bas{Uygun rota} & \bas{Durum} & \bas{Optimum TL} & \bas{CW+LS TL} & \bas{Gerçek CW farkı (önceki üst tahmin)}\\
 \midrule
-Ş1 & 15 & 27 & evet (60 sn) & 32.918,51 & 32.918,51 & \textbf{\%0,00} (optimum)\\
-Ş1 & 15 & 31 & evet (60 sn) & 27.429,24 & 27.429,24 & \textbf{\%0,00} (optimum)\\
-Ş1 & 20 & 39 & evet (60 sn) & 26.888,49 & 26.888,49 & \textbf{\%0,00} (optimum)\\
-Ş2 & 15 & 39 & evet (60 sn) & 33.676,07 & 33.676,07 & \textbf{\%0,00} (optimum)\\
-Ş2 & 15 & 39 & evet (60 sn) & 27.284,91 & 27.284,91 & \textbf{\%0,00} (optimum)\\
-Ş2 & 20 & 60 & evet (600 sn) & 40.120,64 & 40.120,64 & \textbf{\%0,00} (optimum)\\
-\midrule
-Ş1 & 20 & 37 & hayır & 21.056,09 & 25.704,28 & $\le$ \%22,08 (üst tahmin)\\
-Ş1 & 25 & 53 & hayır & 20.993,15 & 26.653,51 & $\le$ \%26,96 (üst tahmin)\\
-Ş1 & 25 & 49 & hayır & 26.750,08 & 32.805,54 & $\le$ \%22,64 (üst tahmin)\\
-Ş2 & 20 & 66 & hayır & 26.672,36 & 32.899,34 & $\le$ \%23,35 (üst tahmin)\\
-Ş2 & 25 & 77 & hayır & 33.416,23 & 39.835,58 & $\le$ \%19,21 (üst tahmin)\\
-Ş2 & 25 & 77 & hayır & 34.471,05 & 40.321,10 & $\le$ \%16,97; tabu 40.283,95 buldu\\
+Ş1 & 15 & 27 & 648 & OPTIMAL & 32.918,51 & 32.918,51 & \textbf{\%0,00}\\
+Ş1 & 15 & 31 & 5.375 & OPTIMAL & 27.429,24 & 27.429,24 & \textbf{\%0,00}\\
+Ş1 & 20 & 39 & 5.236 & OPTIMAL & 26.888,49 & 26.888,49 & \textbf{\%0,00}\\
+Ş1 & 20 & 37 & 40.292 & OPTIMAL & 25.704,28 & 25.704,28 & \textbf{\%0,00} (\%22,08)\\
+Ş1 & 25 & 53 & 2.037.236 & OPTIMAL & 26.653,51 & 26.653,51 & \textbf{\%0,00} (\%26,96)\\
+Ş1 & 25 & 49 & $\ge$ 11,4 M & NO\_SOLUTION & — & 32.805,54 & bilinmiyor (\%22,64)\\
+Ş2 & 15 & 39 & 4.098 & OPTIMAL & 33.676,07 & 33.676,07 & \textbf{\%0,00}\\
+Ş2 & 15 & 39 & 3.522 & OPTIMAL & 27.284,91 & 27.284,91 & \textbf{\%0,00}\\
+Ş2 & 20 & 60 & 24.663 & OPTIMAL & 40.120,64 & 40.120,64 & \textbf{\%0,00}\\
+Ş2 & 20 & 66 & 2.602.236 & OPTIMAL & 32.899,34 & 32.899,34 & \textbf{\%0,00} (\%23,35)\\
+Ş2 & 25 & 77 & 617.631 & OPTIMAL & 39.835,58 & 39.835,58 & \textbf{\%0,00} (\%19,21)\\
+Ş2 & 25 & 77 & 754.884 & OPTIMAL & 40.283,95 & 40.321,10 & \textbf{\%0,09} (\%16,97)\\
 \bottomrule
 \end{tabularx}
 \end{center}
 \begin{kutu}[okbg]
-{\sffamily\bfseries\color{okc}Ne söyleyebiliriz, ne söyleyemeyiz?}\par
-\textbf{Söyleyebiliriz:} optimumun kanıtlandığı 6 örneğin 6'sında CW+LS aynı optimumu buldu; CW+LS bu örneklerin her birinde
-1 sn'nin altında, MILP 2,9–519 sn sürdü. \textbf{Söyleyemeyiz:} kalan 6 örnekte CW'nin \%17–27 kötü olduğunu. Bu fark
-alt sınıra göre üst tahmindir. 600 sn'de kapanan örnekte 60 sn'lik alt sınır optimumun \%13,5 altındaydı ama CW+LS
-optimumdu; 10 kat süre kalan örneklerde alt sınırı yalnız \%0,03–5,1 yükseltti. Darboğaz büyük olasılıkla MILP'in zayıf
-LP gevşemesidir (sınanmadı). Bir örnekte tabu CW'den \%0,09 iyi plan buldu: orada CW kesin olarak optimum değil.
-Gerçek farkı ölçmek için küme bölme (rota sayımı) modeli sonraki iştir (K-23).
+{\sffamily\bfseries\color{black}Ne söyleyebiliriz, ne söyleyemeyiz?}\par
+\textbf{Söyleyebiliriz:} 12 alt örneğin 11'inde optimum kanıtlı; CW+LS bunların 10'unda optimumun kendisini, birinde
+optimumdan \%0,09 uzak bir plan buldu. MILP'in bıraktığı \%17–27'lik farklar gerçek değildi; MILP'in LP gevşemesi
+zayıftı. Küme bölmede de kök LP zayıf kaldı (araç sayısını kesirli seçiyor); toplam araç sayısına göre ayrıştırınca alt
+sınır optimuma yaklaştı (Ş2'nin 25 duraklı ilk örneğinde kök LP 35.776 TL, ayrıştırılmış sınır 39.833 TL, optimum 39.836 TL). \textbf{Söyleyemeyiz:} Ş1/25/49'da gerçek farkı.
+Orada uygun rota sayısı patladı (27 M etikette 19,5 M küme ve sayım hâlâ bitmedi); dürüstçe NO\_SOLUTION yazıyoruz. Kanıt
+alt örneklerle sınırlı; tam ölçekte (yaklaşık 360 grup) CW+LS sonucu FEASIBLE'dır. Kaynak: \dosya{results/milp_exact.md}.
 \end{kutu}
 
 \subsection{Tabu arama varsayılan olmalı mı? (K-21)}
@@ -559,7 +562,7 @@ tam çözümden uzaklaşabilir; bu yüzden tam çözüm kesimde çalışır. Kay
 6.8 & Mobil arayüz & telefon görünümlü web istemcisi + yerel API; şirket paneli Streamlit & rapor teslimi “arayüz demosu”; kurulumsuz ve internetsiz (K-25); mağaza uygulaması, kimlik doğrulama, gerçek push üretim mimarisinde (SDD §5.11)\\
 6.5 & Tabu \emph{veya} ALNS & tabu var (seçenek), ALNS yok & raporda “veya”; varsayılan seçimi K-21\\
 \midrule
-\multicolumn{4}{@{}l}{\sffamily\bfseries\color{brand}Kısmen yapılanlar}\\
+\multicolumn{4}{@{}l}{\sffamily\bfseries\color{black}Kısmen yapılanlar}\\
 6.4 k3 & garaj boş gidişi & modellenmedi & garaj konumu yok (K-14 \EMG)\\
 6.6 & hava durumu, çalışma düzeni & kişi geçmişi oranı, hafta günü sürümü & hava verisi yok (internetsiz)\\
 6.7 a6 & gerçek süre geri beslemesi & yalnız biniş geri beslemesi & sentetik ortamda gerçek süre yok; üretimde GPS\\
@@ -614,15 +617,14 @@ internetsiz ve kurulumsuz olmalıydı. Mağaza uygulaması, kimlik doğrulama ve
 (SDD §5.11, K-25).
 
 \soru{Bulduğunuz çözüm optimum mu?}
-toy3'te evet: tam sayım bütün alanı tarar, kanıtlıdır. 15–25 duraklı 12 alt örneğin 6'sında MILP optimumu kanıtladı ve
-CW+LS altısında da aynı değeri buldu. Tam ölçekte (yaklaşık 360 grup) sezgisel kullanıyoruz ve sonucu FEASIBLE
-diye yazıyoruz; optimum demiyoruz.
+toy3'te evet: tam sayım bütün alanı tarar, kanıtlıdır. 15–25 duraklı 12 alt örneğin 11'inde küme bölme modeli
+optimumu kanıtladı; CW+LS bunların 10'unda aynı değeri, birinde \%0,09 uzağını buldu. Tam ölçekte (yaklaşık 360 grup)
+sezgisel kullanıyoruz ve sonucu FEASIBLE diye yazıyoruz; optimum demiyoruz.
 
-\soru{Kapanmayan örneklerde \%17–27 fark var; sezgiseliniz bu kadar mı kötü?}
-Hayır, o sayı gerçek fark değil, alt sınıra göre üst tahmin. 600 sn'de kapanan örnekte 60 sn'deki alt sınır optimumun
-\%13,5 altındaydı ama CW+LS zaten optimumdu. Kalan örneklerde 10 kat süre alt sınırı yalnız \%0,03–5,1 oynattı; bu,
-sorunun büyük olasılıkla MILP'in zayıf gevşemesinde olduğunu düşündürür. Kanıt değil; bunu ölçmek için küme bölme
-modeli sonraki iş. Dürüst olmak için: bir örnekte tabu CW'den \%0,09 iyi plan buldu, orada CW optimum değil.
+\soru{MILP'te kapanmayan örneklerde \%17–27 fark görünüyordu; sezgiseliniz bu kadar mı kötü?}
+Hayır. O sayı alt sınıra göre üst tahmindi. Rota sayımı + küme bölme modeliyle bu altı örneğin beşini kesin çözdük: gerçek
+fark dördünde \%0,00, birinde \%0,09. Yani sorun MILP'in zayıf gevşemesiymiş. Altıncısında (Ş1, 25 durak, 49 yolcu) uygun
+rota sayısı çok büyüdüğü için optimumu kanıtlayamadık; orada fark bilinmiyor diyoruz.
 
 \soru{Neden Gurobi ya da OR-Tools Routing kullanmadınız?}
 Gurobi'nin lisansı jüri makinesinde yok; SCIP açık kaynak ve OR-Tools içinde geliyor. OR-Tools Routing yerine kendi
@@ -684,7 +686,7 @@ Kurulum yalnız PyPI paketlerini indirir; sonrasında hiçbir komut internete ç
 \begin{verbatim}
 python -m venv .venv ; .venv\Scripts\python -m pip install -e ".[dev]"
 $env:PYTHONIOENCODING="utf-8"
-python -m pytest -q                        # 183 test
+python -m pytest -q                        # 200 test
 python scripts/trace.py                    # izlenebilirlik tablosu (31 gereksinim)
 python -m servisnet demo-toy               # toy3: 2 araç, 28 km, OPTIMAL, 0 ihlal
 python -m servisnet generate --seed 496    # sentetik veri (aynı tohum = aynı bayt)
@@ -701,6 +703,7 @@ python -m servisnet plan --data sentetik --method cw
 \dosya{results/lambda_sensitivity.md} & \texttt{python -m servisnet experiment lambda} & 6 dk\\
 \dosya{results/milp_vs_heuristic.md} & \texttt{python -m servisnet experiment milp} & 15 dk\\
 \dosya{results/milp_long.md} & \texttt{python -m servisnet experiment milp-long} & 25 dk\\
+\dosya{results/milp_exact.md} & \texttt{python -m servisnet experiment milp-exact} & 10 dk\\
 \dosya{results/heuristics_compare.md} & \texttt{python -m servisnet experiment heuristics} & 35 dk\\
 \dosya{results/plan_stability.md} & \texttt{python -m servisnet experiment stability} & 4 dk\\
 \bottomrule
@@ -711,13 +714,13 @@ python -m servisnet plan --data sentetik --method cw
 \section{Bilinen sınırlar ve sonraki adımlar}
 \textbf{Sınırlar.} Coğrafya, süreler ve talep sentetiktir. Rapor kuralı T−90 ile bazı uzak duraklar doğrudan servisle
 karşılanamaz. Akşam dönüşleri, garaj boş gidişi, gerçek trafik ve gerçek GPS modellenmedi. Km bedeli ile aylık ücretin
-birlikte kullanılması çift sayım riski taşır. Sezgisel kalite kanıtı 12 alt örnekle sınırlıdır. Mobil istemci demodur:
+birlikte kullanılması çift sayım riski taşır. Sezgisel kalite kanıtı 12 alt örnekle sınırlıdır (11'i kanıtlı). Mobil istemci demodur:
 kimlik doğrulama yok, bildirim teslimi 2 saniyelik yoklama. Sezgisel sonuç tohuma bağlıdır (aynı gün \%1 mertebesi).
 
 \textbf{Sonraki adımlar.}
 \begin{enumerate}\setlength{\itemsep}{0.2em}
-\item \textbf{Küme bölme MILP:} uygun rotaları mevcut değerlendiriciyle sayıp küme bölme modeliyle çözmek; 12 alt
-  örneğin hepsinde gerçek CW farkını ölçmek.
+\item \textbf{Dal-fiyat (branch-and-price):} rotaları baştan saymak yerine fiyatlama alt problemiyle üretmek; rota
+  sayısının patladığı Ş1/25/49 örneğini ve daha büyük örnekleri kesin çözmek.
 \item \textbf{Gerçek veriyle kalibrasyon:} OSRM süre matrisi, gerçek hat verisi (S0), GPS ile gerçek süre geri beslemesi.
 \item \textbf{Üretim mimarisi (SDD §5.11):} API sunucusu + veritabanı, kimlik doğrulama ve rol yetkisi, gerçek push/SMS,
   doğrulayıcının yayın kapısı olması, gece planlama işi.
@@ -762,9 +765,10 @@ K-19 & T−150 varyantı & yalnız ilk alış sınırı gevşer; tasarruf yalnı
 K-20 & Yuvarlama & grup başına yukarı yuvarlama tutuldu (temkinli) & KARAR / EM\\
 K-21 & Varsayılan sezgisel & tabu varsayılan yapılmadı; önceden konan kural sağlanmadı & KARAR\\
 K-22 & Tohum & senaryolar 3 tohumla, en iyi plan seçilir; tek tohum ayrıca gösterilir & KARAR\\
-K-23 & MILP kanıt kapsamı & 12 örneğin 6'sında optimum kanıtlı; kalanında yalnız üst tahmin & KARAR\\
+K-23 & MILP kanıt kapsamı & rapor MILP'i 12 örneğin 6'sını kapattı; kalanında yalnız üst tahmin & KARAR\\
 K-24 & Kesim öncesi değişiklik & onarım + yalnız değişiklikte bildirim; tam çözüm kesimde & KARAR\\
 K-25 & Mobil istemci & telefon görünümlü web istemcisi + yerel API; dış kaynak yok & KARAR\\
+K-26 & Kesin küme bölme & rota sayımı + araç sayısına göre LP + SCIP; 12 örneğin 11'inde optimum, CW farkı \%0–0,09 & KARAR\\
 \end{longtable}}
 
 \end{document}

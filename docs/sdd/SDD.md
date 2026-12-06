@@ -9,7 +9,7 @@ dosyasındadır ve `python scripts/trace.py` ile pytest koşusundan yeniden üre
 | Proje | IND 496 Grup 6 — ServisNet, bilgisayar mühendisliği kısmı (ara rapor maddeleri 6–9) |
 | Sürüm | sözleşme v0.1 (`contract.SCHEMA_VERSION`), paket 0.1.0 |
 | Kapsam dışı | mağazaya çıkan yerel mobil uygulama (demoda telefon görünümlü web istemcisi var, K-25), kimlik doğrulama, gerçek push/SMS, gerçek GPS, ödeme, akşam dönüşleri (K-10), garaj boş gidişi (K-14) |
-| Kaynak belgeler | `docs/kaynak/ara_rapor.txt` (R), `docs/kaynak/sunum.txt` (S) |
+| Kaynak belgeler | `docs/kaynak/ara_rapor_revize_grup6.pdf` (R), `docs/kaynak/ara_sunum_revize_grup6.pptx` (S) |
 | Karar günlüğü | `docs/KARARLAR.md` (K-xx); veri sözleşmesi `docs/SOZLESME.md` |
 
 ## 1. Giriş
@@ -86,7 +86,8 @@ Zaman demoda SİMÜLASYON saatidir (kesimden 1 saat önce, `demo.demo_clock`).
 | Tam sayım | `routing/exact_small.py` | ≤ 8 parçada kanıtlı optimum | `test_routing_toy.py` |
 | Clarke–Wright + yerel arama | `routing/cw.py`, `routing/local_search.py` | tam ölçek sezgisel | `test_routing_cw.py` |
 | MILP | `routing/milp.py` | R 6.4 modeli, OR-Tools SCIP, alt sınır ve gap | `test_routing_milp.py` |
-| Çözücü seçici | `routing/solve.py` | `auto`/`exact_small`/`cw`/`milp` | `test_routing_*.py` |
+| Küme bölme | `routing/set_partition.py` | rota sayımı + küme bölme; alt örneklerde kesin optimum (K-26) | `test_routing_setpart.py` |
+| Çözücü seçici | `routing/solve.py` | `auto`/`exact_small`/`cw`/`tabu`/`setpart`/`milp` | `test_routing_*.py` |
 | Doğrulayıcı | `validate/checker.py` | çözücüden bağımsız kısıt denetimi | `test_validator_cases.py` |
 | Günlük akış | `pipeline.py` | koşu klasörü, tek `plan.json` | `test_pipeline.py`, `test_integration_toy.py` |
 | Rapor | `report/manifest.py`, `report/metrics.py` | manifest, şirket göstergeleri | `test_pipeline.py` |
@@ -143,7 +144,7 @@ kanıt (tam sayım ya da MILP'in kapattığı alt sınır) varsa; sezgisel her z
 
 ### 5.6 Arayüz görünümü
 **Komut satırı** (`python -m servisnet`): `demo-toy`, `generate`, `plan --data … --method …`,
-`experiment {forecast,scenarios,lambda,milp,milp-long,heuristics,stability,all}`, `validate <girdi> <plan>`, `app`,
+`experiment {forecast,scenarios,lambda,milp,milp-long,milp-exact,heuristics,stability,all}`, `validate <girdi> <plan>`, `app`,
 `mobile [--data toy3|sentetik] [--port 8600] [--fresh] [--host localhost]`.
 
 **Çalışan ekranı** (`app/pages/1_Calisan.py`): çalışan kimliği seçilir (ad yok); yarın için
@@ -279,6 +280,24 @@ büyük M'li zaman kısıtları; ayrıca sınanmadı). 600 sn'de kapanan örnekt
 alt sınır optimumun %13,5 altındaydı, CW+LS ise optimumdu; bu, kapanmayan örneklerdeki %17–27'lik üst tahminin büyük
 kısmının alt sınırdan gelebileceğini düşündürür ama kanıt değildir. HiGHS ikinci çözücü olarak denendi: OR-Tools 9.15 +
 HiGHS 1.12'de `SetHint` süreci çökertti; ipucusuz 600 sn'de 7 örneğin yalnız 1'inde çözüm buldu (onu da kapattı).
+Bu tahmin §5.9.8a'daki küme bölme modeliyle sınandı ve doğrulandı: kapanmayan 6 örneğin 5'inde gerçek CW farkı %0,00 / %0,09.
+
+#### 5.9.8a Küme bölme (`routing/set_partition.py`, K-26; `--method setpart`, yöntem adı `setpart_scip`)
+1. *Rota sayımı.* Bir rota = parça kümesi + sıra; uygunluk `evaluate.py` ile aynı (K-03 çizelgesi, T−90, 1,5·dᵢ,
+   etkin kapasite, şirket uyumu). Uygun bir sıranın ilk ziyareti çıkarılırsa kalan sıra da uygundur; bu yüzden rotalar
+   sondan başa eklenerek üretilir. Aynı küme ve aynı ilk parça için (süre, en erken varış sınırı, km) etiketinde baskın
+   olan kayıpsız eler; küme başına en kısa km tutulur. Sayımın eksiksizliği kaba kuvvetle test edilir.
+2. *Model.* Sütun = (küme, araç sınıfı = tip + sahip), maliyet = sabit + km bedeli. Her parça tam bir sütunda, sınıf başına
+   adet sınırı. Tek başına uygun olmayan parça MILP'teki gibi baştan karşılanamayan sayılır.
+3. *Kesin çözüm.* LP gevşetmesi sütun üretimiyle bütün sayılmış sütunlar üzerinden (numpy ile tam tarama fiyatlama) çözülür.
+   Kök LP araç sayısını kesirli seçtiği için zayıftır (ör. 35.776 TL; optimum 39.836 TL). Çözümler toplam araç sayısı k'ye
+   göre ayrıştırılır: her k için Σx = k kısıtlı LP (LB(k)); LB(k) k'de dışbükey olduğundan LB(k) ≥ UB olana dek iki yana
+   gidilir. Her açık k'de indirgenmiş maliyeti UB − LB(k)'den büyük sütun atılır, kalanlarla SCIP (gap 0). Örnekte
+   LB(6) = 39.833 TL, SCIP'e 1,23 M sütundan 482'si kaldı. GLOP sayısal hata verirse aynı sütunlarla CLP/HiGHS.
+4. *Durum.* Bütün açık k'ler kapanırsa `OPTIMAL`; süre sınırında `FEASIBLE` + alt sınır; sayım sınırı (12 M etiket)
+   aşılırsa `NO_SOLUTION`. Plan `build_plan` ile yeniden hesaplanır ve doğrulayıcıdan geçer.
+Kanıt (`results/milp_exact.md`): 12 alt örneğin 11'inde optimum kanıtlandı (0,1–284 sn); CW+LS 10'unda optimumun kendisi,
+birinde %0,09 uzak. Ş1/25 durak/tohum 2'de rota sayımı patladı (27 M etikette 19,5 M küme, eksik) → NO_SOLUTION.
 
 #### 5.9.9 Doğrulayıcı (`validate/checker.py`, K-11)
 Girdi ve plan JSON'unu okur, `routing`'i import etmez. Her rota için matristen mesafe, maliyet, CO₂, amaç; her grup için
@@ -311,7 +330,8 @@ olana ve değişikliği yapana gider (yanıt vermeyenin tahmini koltuğu garanti
   Lisanslı çözücü yok (Gurobi kullanılmaz, K-12). İnternet, API anahtarı ve harita karosu gerekmez.
 - Süreler (bu repodaki ölçümler; makineye göre değişir): toy3 tam sayım < 1 sn; sentetik tam gün (≈ 360 grup) CW+LS
   temel geçiş ≈ 4 sn, çok başlangıçla süre sınırına kadar; MILP 15–25 durak süreleri `results/milp_vs_heuristic.md` (60 sn)
-  ve `results/milp_long.md` (600 sn, 8 çekirdekli dizüstünde 7 paralel süreç).
+  ve `results/milp_long.md` (600 sn, 8 çekirdekli dizüstünde 7 paralel süreç); küme bölme `results/milp_exact.md`
+  (toplam ≈ 10 dk, 2 süreç; en büyük sayım ≈ 3 GB bellek).
 - Bellek: tam sentetik gün için matris 121 × 121; tüm deneyler dizüstü bilgisayarda çalışır.
 
 ### 5.11 Hedef üretim mimarisi (ÖNERİ — prototipte uygulanmadı)
@@ -381,7 +401,7 @@ yapıldı. **Sapma**: bilinçli olarak farklı yapıldı (gerekçeli). **EM**: d
 | 6.4 k3 | Garaj boş gidişi "ayrıca eklenir" | modellenmedi | Kısmen | garaj konumu yok (K-14) |
 | 6.4 | λ ile emisyon maliyeti | amaçta λ·CO₂; ızgara duyarlılığı | Tamam | λ değeri VARSAYIM (K-05); `results/lambda_sensitivity.md` |
 | 6.5 | Küçük örnek (15–25 durak) MILP, "Gurobi veya OR-Tools" | OR-Tools + SCIP | Tamam | lisanssız (K-12) |
-| 6.5 | Küçük örnekte kesin çözüm ve gap = (sezgisel − optimum)/optimum | Sentetik günden 12 alt örnek: 6'sında optimum kanıtlandı (5'i 60 sn, 1'i 600 sn) ve CW+LS altısında da optimumu buldu. Kalan 6'sını SCIP 600 sn'de kapatamadı, HiGHS 600 sn'de çözüm bile bulamadı; bunlarda CW farkı yalnız alt sınıra göre üst tahmindir (%17–27). Birinde tabu CW'den %0,09 iyi → CW orada optimum değil | Kısmen | `results/milp_vs_heuristic.md`, `results/milp_long.md` |
+| 6.5 | Küçük örnekte kesin çözüm ve gap = (sezgisel − optimum)/optimum | Sentetik günden 12 alt örnek. Rapor MILP'i (SCIP) 6'sını kapattı; rota sayımı + küme bölme (K-26) 11'ini kapattı: CW+LS 10'unda optimumun kendisi, birinde %0,09 uzak. 1 örnekte rota sayımı patladı, gerçek fark bilinmiyor | Kısmen | `results/milp_exact.md`, `results/milp_vs_heuristic.md`, `results/milp_long.md` |
 | 6.5 | Gerçek ölçek: CW + 2-opt + "Tabu Arama veya ALNS" | CW + yerel arama (2-opt dahil) + çok başlangıç (varsayılan); tabu seçenek | Tamam | ALNS yok ("veya"); varsayılan seçimi K-21 |
 | 6.6 | q_i = rezervasyon + yanıtsızlar için tahmin | K-07 kovaları, çift sayım yok | Tamam | `test_demand_toy.py`, `test_contract_toy.py` |
 | 6.6 | Tahmin "gün, hava durumu, çalışma düzeni" ile | kişi geçmişi oranı (M0) ve hafta günü sürümü | Kısmen | hava verisi yok (internetsiz); çalışma düzeni ayrı özellik değil, kişi oranı dolaylı yakalar; `results/forecast_eval.md` |
@@ -416,8 +436,8 @@ ile yeniden üretilir ve başlıklarında komut, tohum ve kod sürümü (git kı
 - Akşam dönüşleri (Ş2 17:45 / 19:00), garaj boş gidişi, gerçek trafik, gerçek GPS modellenmedi.
 - Km bedeli ile aylık ücretin birlikte kullanılması çift sayım riski taşır (K-04, EM onayı bekleniyor).
 - Tabu arama seçenek olarak uygulandı (`--method tabu`), varsayılan yöntem `cw` (K-21); ALNS uygulanmadı (K-12).
-  Sezgisel kalite kanıtı sınırlıdır: 12 MILP alt örneğinin 6'sında CW+LS kanıtlı optimumu buldu; diğer 6'sında MILP
-  600 sn'de kapanmadığı için gerçek fark bilinmiyor (üst tahmin %17–27; §5.9.8).
+  Sezgisel kalite kanıtı 15–25 duraklı alt örneklerle sınırlıdır: 12'nin 11'inde optimum kanıtlı, CW+LS farkı %0–0,09;
+  birinde rota sayımı patladığı için gerçek fark bilinmiyor (§5.9.8a). Tam ölçekte (≈ 360 grup) kanıt yoktur.
 - Mobil istemci demodur: kimlik doğrulama yok (çalışan numarası girilir), bildirim teslimi 2 sn'lik yoklama (gerçek push
   yok), haftalık plan yok. Aynı koşu klasörüne mobil sunucu ve Streamlit'ten aynı anda değişiklik yazılmamalıdır.
   Onarım art arda çok değişiklikte tam çözümden uzaklaşabilir; bu yüzden kesimde tam çözüm çalışır (K-24).

@@ -1,5 +1,5 @@
 {
-  "_aciklama": "Sentetik veri üreticisinin (servisnet.data.generate) parametreleri. Her parametre: value, label (GOZLEM = anket/şirket formu değeri, SENTETIK = üretim tasarımı, VARSAYIM = belgede olmayan değer), source (R = docs/kaynak/ara_rapor.txt bölümü). İlçe payları districts.csv, gün çarpanları day_multipliers.csv dosyasındadır. Süre/mesafe matrisi sabitleri src/servisnet/geo/matrix.py içindedir (K-06).",
+  "_aciklama": "Sentetik veri üreticisinin (servisnet.data.generate) parametreleri. Her parametre: value, label (GOZLEM = anket/şirket formu değeri, SENTETIK = üretim tasarımı, VARSAYIM = belgede olmayan değer), source (R = ara rapor bölümü, docs/kaynak/ara_rapor_revize_grup6.pdf). İlçe payları districts.csv, gün çarpanları day_multipliers.csv dosyasındadır. Süre/mesafe matrisi sabitleri src/servisnet/geo/matrix.py içindedir (K-06).",
   "seed": {"value": 496, "label": "SENTETIK", "source": "varsayılan tohum (ders kodu IND 496); aynı tohum -> bayt bayt aynı dosyalar"},
   "n_employees": {"value": {"S1": 350, "S2": 520}, "label": "GOZLEM", "source": "R 7.1; R 5 tablo (form soru 5: servise kayıtlı çalışan)"},
   "n_days": {"value": 66, "label": "SENTETIK", "source": "R 7.1: 3 aylık dönem (66 iş günü)"},

@@ -7,3 +7,9 @@ runs/
 build/
 .streamlit/secrets.toml
 data/synthetic/
+
+# LaTeX ara dosyaları
+*.aux
+*.log
+*.toc
+*.out

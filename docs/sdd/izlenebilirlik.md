@@ -1,6 +1,6 @@
 # Gereksinim – doğrulama izlenebilirliği
 
-Üretildi: 2026-12-06T20:44:53+03:00 · komut: `python scripts/trace.py` · kaynak: `docs/sdd/gereksinimler.csv`. Test sonucu bu komutun çalıştırdığı pytest koşusundan alınır.
+Üretildi: 2026-12-06T23:02:09+03:00 · komut: `python scripts/trace.py` · kaynak: `docs/sdd/gereksinimler.csv`. Test sonucu bu komutun çalıştırdığı pytest koşusundan alınır.
 
 | Kimlik | Kaynak | Gereksinim | Doğrulama | Sonuç |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@
 | G-08 | R 2, R 5 tablo, K-09 | Ş1 ve Ş2 varsayılan olarak aynı araçta olamaz; havuz yalnız karşılıklı izinle ve ayrı etiketli senaryoda | `test_validator_cases.py::test_n1_only_company_violations`<br>`test_validator_cases.py::test_one_sided_partner_not_enough`<br>`test_routing_toy.py::test_mutual_pool_merges_vehicles`<br>`test_routing_toy.py::test_one_sided_permission_is_not_pooling`<br>`results/scenarios.md` | GEÇTİ |
 | G-09 | R 6.4 amaç, K-04, K-05 | Amaç tutarlı günlük birimlerle: sabit + km + λ·CO₂; aylık filo ayrı raporlanır | `test_contract_toy.py::test_expected_plan_hand_values`<br>`test_validator_cases.py::test_cost_mismatch_objective_and_tolerance`<br>`test_validator_cases.py::test_totals_mismatch`<br>`results/scenarios.md` | GEÇTİ |
 | G-10 | R 6.4 | λ duyarlılığı maliyet ve CO₂ ayrı sütunlarda raporlanır | `results/lambda_sensitivity.md` | GEÇTİ |
-| G-11 | R 6.5, 5.d, S 28 | MILP 15–25 durakta; durum, alt sınır ve gap raporlanır; süre sınırındaki çözüm OPTIMAL denmez | `test_routing_milp.py::test_toy3_optimal`<br>`test_routing_milp.py::test_milp_equals_exact`<br>`test_routing_milp.py::test_scale`<br>`test_status_honesty.py::test_time_limited_milp_reports_bound_and_gap`<br>`results/milp_vs_heuristic.md`<br>`results/milp_long.md` | GEÇTİ |
+| G-11 | R 6.5, 5.d, S 28 | MILP 15–25 durakta; durum, alt sınır ve gap raporlanır; süre sınırındaki çözüm OPTIMAL denmez | `test_routing_milp.py::test_toy3_optimal`<br>`test_routing_milp.py::test_milp_equals_exact`<br>`test_routing_milp.py::test_scale`<br>`test_status_honesty.py::test_time_limited_milp_reports_bound_and_gap`<br>`test_routing_setpart.py::test_toy3_equals_exact`<br>`test_routing_setpart.py::test_enumeration_limit_is_honest`<br>`results/milp_vs_heuristic.md`<br>`results/milp_long.md`<br>`results/milp_exact.md` | GEÇTİ |
 | G-12 | R 6.5, K-12 | Tam ölçek için sezgisel (CW + yerel arama; seçenek olarak tabu arama); sezgisel sonuç FEASIBLE etiketlidir | `test_routing_cw.py::test_random_vs_exact_small`<br>`test_routing_tabu.py::test_tabu_vs_exact_and_cw`<br>`test_routing_cw.py::test_scale`<br>`test_status_honesty.py::test_heuristic_is_never_optimal` | GEÇTİ |
 | G-13 | Kullanıcı şartı, K-11 | Doğrulayıcı çözücüden bağımsızdır (routing import etmez) | `test_independence.py::test_no_routing_import_in_sources_ast`<br>`test_independence.py::test_checker_does_not_load_routing_module` | GEÇTİ |
 | G-14 | Kullanıcı şartı | Uygunsuz örnek: tek başına uygun rotası olmayan talep plandan düşmez, gerekçesiyle görünür | `test_routing_toy.py::test_infeasible_stop_reported_not_dropped`<br>`test_routing_cw.py::test_direct_95_min_stop_unserved`<br>`test_routing_milp.py::test_toy3_stop_C_alone_infeasible`<br>`test_validator_cases.py::test_n3_missing_demand_and_flag` | GEÇTİ |
@@ -36,7 +36,7 @@
 | G-30 | R 5.c, K-24 | Günlük bildirim yerine yalnız plan değişince bildirim: planı değişen kesin yolcuya ve değişikliği yapana; yanıt vermeyene tahmini koltuk için bildirim yok | `test_mobile.py::test_reservation_repairs_plan_and_notifies_only_affected`<br>`test_repair.py::test_no_change_keeps_plan` | GEÇTİ |
 | G-31 | R 6.7, K-24 | Kesim öncesi tek değişiklik yalnız ilgili aracı değiştirir; onarılan plan doğrulayıcıdan geçer; tam çözüm kesimde | `test_repair.py::test_cancel_removes_stop_only_on_that_vehicle`<br>`test_repair.py::test_new_rider_is_inserted_feasibly`<br>`test_repair.py::test_synthetic_single_cancel_touches_one_vehicle`<br>`results/plan_stability.md` | GEÇTİ |
 
-pytest: 132 test fonksiyonu (parametreli testin örnekleri tek sayılır, en kötü sonucu alınır), 132 geçti, 0 atlandı, 0 kaldı.
+pytest: 138 test fonksiyonu (parametreli testin örnekleri tek sayılır, en kötü sonucu alınır), 138 geçti, 0 atlandı, 0 kaldı.
 
 Bir gereksinime bağlanmamış testler (yardımcı/ayrıntı testleri):
 
@@ -66,6 +66,10 @@ Bir gereksinime bağlanmamış testler (yardımcı/ayrıntı testleri):
 - `tests/test_routing_milp.py::test_toy3_mutual_pool_one_vehicle`
 - `tests/test_routing_milp.py::test_warm_start_hint_accepted`
 - `tests/test_routing_milp.py::test_warm_start_same_stop_either_order`
+- `tests/test_routing_setpart.py::test_enumeration_matches_brute_force`
+- `tests/test_routing_setpart.py::test_matches_milp_optimum_on_synthetic_subinstances`
+- `tests/test_routing_setpart.py::test_random_equals_exact_and_validates`
+- `tests/test_routing_setpart.py::test_warm_start_is_upper_bound_and_never_beaten_upward`
 - `tests/test_routing_tabu.py::test_tabu_deterministic_without_time_pressure`
 - `tests/test_routing_tabu.py::test_tabu_escapes_cw_local_optimum_on_synthetic_subinstance`
 - `tests/test_routing_tabu.py::test_tabu_requires_local_search`
