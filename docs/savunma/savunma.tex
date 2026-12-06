@@ -1,0 +1,770 @@
+% ServisNet — jüri savunma dosyası
+% Derleme (repo kökünden):  xelatex -output-directory=<geçici klasör> docs/savunma/savunma.tex   (iki kez)
+% Yalnız temel paketler kullanılır (TinyTeX ile derlenir): fontspec, unicode-math, booktabs, tabularx, longtable,
+% framed, xcolor, fancyhdr, hyperref. Windows'ta Cambria/Calibri/Consolas, yoksa Latin Modern seçilir.
+% Bütün sayılar repo içindeki results/*.md, docs/*.md ve docs/sdd/*.md dosyalarından alınmıştır (kod de8faab).
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,left=2.1cm,right=2.1cm,top=2.5cm,bottom=2.3cm,headheight=15pt]{geometry}
+\usepackage{fontspec}
+\usepackage{amsmath}
+\usepackage{unicode-math}
+\IfFontExistsTF{Cambria}{\setmainfont{Cambria}}{\setmainfont{Latin Modern Roman}}
+\IfFontExistsTF{Cambria Math}{\setmathfont{Cambria Math}}{\setmathfont{Latin Modern Math}}
+\IfFontExistsTF{Calibri}{\setsansfont{Calibri}}{\setsansfont{Latin Modern Sans}}
+\IfFontExistsTF{Consolas}{\setmonofont[Scale=0.88]{Consolas}}{\setmonofont{Latin Modern Mono}}
+
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{framed}
+\usepackage{fancyhdr}
+\usepackage{needspace}
+\usepackage{float}
+\usepackage{url}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+\usepackage{bookmark}
+
+\hypersetup{pdftitle={ServisNet — Jüri Savunma Dosyası},pdfauthor={IND 496 Grup 6 — BM ekibi},
+  pdfsubject={Ara rapor taahhütleri, kanıtlar ve sınırlar},pdflang={tr-TR}}
+
+% ---------------------------------------------------------------- renkler (mobil uygulamayla aynı)
+\definecolor{brand}{HTML}{0E3A5B}
+\definecolor{brand2}{HTML}{155A8A}
+\definecolor{accent}{HTML}{C9831F}
+\definecolor{ink}{HTML}{15202B}
+\definecolor{muted}{HTML}{5B6B7A}
+\definecolor{line}{HTML}{C9D3DD}
+\definecolor{okc}{HTML}{1F6F43}
+\definecolor{warnc}{HTML}{8A5A00}
+\definecolor{simc}{HTML}{6B3FA0}
+\definecolor{calcc}{HTML}{1D4E89}
+\definecolor{datac}{HTML}{555555}
+\definecolor{dangerc}{HTML}{A33A2B}
+\definecolor{boxbg}{HTML}{EEF3F8}
+\definecolor{okbg}{HTML}{E8F4EC}
+\definecolor{warnbg}{HTML}{FFF5E2}
+
+% ---------------------------------------------------------------- Türkçe adlar, tireleme
+% Türkçe tireleme deseni kurulu değil: yanlış tirelemeyi önlemek için tireleme kapalı, satırlar esnetilir.
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+\emergencystretch=3em
+\tolerance=2000
+\renewcommand{\contentsname}{İçindekiler}
+\renewcommand{\tablename}{Tablo}
+\renewcommand{\figurename}{Şekil}
+\renewcommand{\appendixname}{Ek}
+\urlstyle{tt}
+
+% ---------------------------------------------------------------- bölüm başlıkları (titlesec olmadan)
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+  {-3.0ex \@plus -1ex \@minus -.2ex}{1.2ex \@plus .2ex}{\sffamily\LARGE\bfseries\color{brand}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+  {-2.4ex \@plus -.8ex \@minus -.2ex}{0.8ex \@plus .2ex}{\sffamily\Large\bfseries\color{brand2}}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}%
+  {-1.8ex \@plus -.5ex \@minus -.2ex}{0.5ex}{\sffamily\large\bfseries\color{ink}}}
+\renewcommand\@seccntformat[1]{\csname the#1\endcsname\hspace{0.7em}}
+\makeatother
+\setcounter{tocdepth}{2}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.15em}
+
+% ---------------------------------------------------------------- üst/alt bilgi
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{muted}ServisNet — Jüri savunma dosyası}
+\fancyhead[R]{\sffamily\small\color{muted}IND 496 · Grup 6 · BM (madde 6–9)}
+\fancyfoot[C]{\sffamily\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{line}\hrule width\headwidth height\headrulewidth}}
+
+% ---------------------------------------------------------------- küçük yardımcılar
+\newcommand{\ra}{\ensuremath{\rightarrow}}
+\newcommand{\COtwo}{CO\textsubscript{2}}
+\newcommand{\dosya}[1]{\nolinkurl{#1}}
+\newcommand{\phat}{\ensuremath{\hat p}}
+\newcommand{\etk}[2]{{\setlength{\fboxsep}{1.6pt}\colorbox{#1}{\textcolor{white}{\sffamily\scriptsize\bfseries\,#2\,}}}}
+\newcommand{\KESIN}{\etk{okc}{KESİN}}
+\newcommand{\TAHMIN}{\etk{warnc}{TAHMİN}}
+\newcommand{\HESAP}{\etk{calcc}{HESAPLANAN}}
+\newcommand{\SIM}{\etk{simc}{SİMÜLASYON}}
+\newcommand{\SENT}{\etk{datac}{SENTETİK}}
+\newcommand{\TOY}{\etk{datac}{TOY}}
+\newcommand{\VARS}{\etk{dangerc}{VARSAYIM}}
+\newcommand{\EMG}{\etk{brand2}{EM-GİRDİ}}
+\newcommand{\bas}[1]{\leavevmode\sffamily\bfseries\color{brand}#1}
+
+% Kutu ortamları (framed paketiyle)
+\newenvironment{kutu}[1][boxbg]{%
+  \def\FrameCommand{\setlength{\fboxsep}{9pt}\colorbox{#1}}%
+  \MakeFramed{\advance\hsize-\width\FrameRestore}\setlength{\parskip}{0.4em}}%
+  {\endMakeFramed}
+\newenvironment{serit}[1][accent]{%
+  \def\FrameCommand{{\color{#1}\vrule width 3pt}\hspace{9pt}}%
+  \MakeFramed{\advance\hsize-\width\FrameRestore}\setlength{\parskip}{0.35em}}%
+  {\endMakeFramed}
+
+% Gösterge kartı: #1 renk, #2 büyük değer, #3 açıklama
+\newlength{\kartgen}
+\newcommand{\kart}[3][brand]{%
+  \setlength{\fboxsep}{7pt}%
+  \setlength{\kartgen}{\dimexpr(\linewidth-18pt)/3-14pt\relax}%
+  \colorbox{boxbg}{\parbox[t][2.15cm][t]{\kartgen}{%
+    \raggedright{\sffamily\bfseries\fontsize{18}{21}\selectfont\color{#1}#2}\par\vspace{4pt}%
+    {\sffamily\small\color{ink}#3}}}}
+
+% Akış kutusu: #1 genişlik, #2 çerçeve rengi, #3 başlık, #4 metin
+\newcommand{\akis}[4]{{\setlength{\fboxsep}{5pt}\setlength{\fboxrule}{0.9pt}%
+  \fcolorbox{#2}{white}{\parbox[c][1.35cm][c]{#1}{\centering\sffamily{\small\bfseries\color{#2}#3}\\[1pt]
+  {\footnotesize\color{ink}#4}}}}}
+\newcommand{\asagi}{\par\vspace{1pt}{\centering\color{muted}\Large$\Downarrow$\par}\vspace{1pt}}
+
+% Soru–cevap
+\newcommand{\soru}[1]{\par\needspace{4\baselineskip}\vspace{0.3em}%
+  {\sffamily\bfseries\color{brand}#1}\par\nopagebreak}
+
+% Tablolar
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{N}[1]{>{\raggedleft\arraybackslash}p{#1}}
+\newcommand{\tablofont}{\footnotesize\renewcommand{\arraystretch}{1.22}}
+
+\begin{document}
+
+% ================================================================ KAPAK
+\begin{titlepage}
+\thispagestyle{empty}
+\vspace*{1.2cm}
+{\setlength{\fboxsep}{18pt}\colorbox{brand}{\parbox{\dimexpr\textwidth-36pt\relax}{%
+  \color{white}\sffamily
+  {\small IND 496 · GRUP 6 · BİLGİSAYAR MÜHENDİSLİĞİ KISMI (MADDE 6–9)}\par\vspace{14pt}
+  {\fontsize{34}{38}\selectfont\bfseries ServisNet}\par\vspace{6pt}
+  {\LARGE Jüri savunma dosyası}\par\vspace{12pt}
+  {\large Kurumsal servis için talep tahmini ve dinamik sabah rota planlaması — Maslak pilotu}\par}}}
+
+\vspace{1.2cm}
+{\sffamily\large\color{ink}
+Bu dosya, ara raporda BM ekibine verilen işlerin (model, sentetik veri, talep tahmini, rota kodu, arayüz demosu,
+IEEE SDD) neye dönüştüğünü, hangi sayının hangi kanıta dayandığını, nerede rapordan bilinçli olarak ayrıldığımızı ve
+jürinin sorabileceği sorulara hazır cevapları tek yerde toplar.\par}
+
+\vspace{1cm}
+\begin{kutu}[warnbg]
+{\sffamily\bfseries\color{warnc}Okuma kuralı}\par
+Bütün sonuçlar \SENT{} veridendir (870 çalışan × 66 iş günü, tohum 496); yöntemi gösterir, gerçek tasarruf iddiası
+değildir. Belgede olmayan her parametre \VARS{}, EM ekibinden beklenen her değer \EMG{} etiketlidir. Bir çözüm yalnız
+kanıt (tam sayım ya da kapanan MILP alt sınırı) varsa \textbf{OPTIMAL}, aksi hâlde \textbf{FEASIBLE} diye yazılır.
+Yolcu düşürerek elde edilen maliyet azalması tasarruf sayılmaz.
+\end{kutu}
+
+\vfill
+{\sffamily\color{muted}
+\begin{tabular}{@{}ll}
+Kurum & Galatasaray Üniversitesi, Endüstri Mühendisliği · IND 496 (2026 Güz)\\
+Kod sürümü & \texttt{de8faab} (deney tabloları başlıklarında kendi sürümlerini yazar)\\
+Kaynaklar & \dosya{docs/sdd/SDD.md}, \dosya{docs/KARARLAR.md}, \dosya{docs/PLAN.md}, \dosya{results/*.md}\\
+Tarih & Aralık 2026\\
+\end{tabular}\par}
+\end{titlepage}
+
+\tableofcontents
+\clearpage
+
+% ================================================================ 1
+\section{Tek bakışta}
+
+\noindent\kart{31 / 31}{gereksinim GEÇTİ — her biri en az bir teste ya da deney dosyasına bağlı (183 pytest testi)}\hfill
+\kart[okc]{0 ihlal}{yayınlanan her plan çözücüden bağımsız doğrulayıcıdan geçer}\hfill
+\kart{12.549,80 TL}{toy3 günlük maliyeti: 2 araç, 28 km, \textbf{OPTIMAL} (tam sayım), elle doğrulandı}
+
+\vspace{7pt}
+\noindent\kart{6 / 12}{MILP alt örneğinde optimum kanıtlandı; CW+LS altısında da aynı optimumu buldu}\hfill
+\kart[okc]{127,7 \ra{} 7,7}{günlük açık koltuk: yalnız rezervasyon \ra{} rezervasyon + M0 tahmini (22 gün)}\hfill
+\kart[okc]{0 \,\textnormal{\small/}\, 99–287}{başka çalışana bildirim: kesim öncesi onarım / baştan çözüm (10 değişiklik)}
+
+\vspace{7pt}
+\noindent\kart{870 × 66}{çalışan × iş günü sentetik geçmiş; binen ort. 185,2 / 258,5 (hedef 184 / 260)}\hfill
+\kart[warnc]{12\ra11 · 20\ra12}{sabah filosu Ş1 · Ş2, yalnız \emph{ilk alış T−150} \VARS{} ile; EM kararı bekliyor}\hfill
+\kart{0 bağlantı}{internet, API anahtarı ve lisanslı çözücü gerekmez; her tablo tek komutla yeniden üretilir}
+
+\subsection*{Savunmanın üç ana mesajı}
+\begin{enumerate}\setlength{\itemsep}{0.3em}
+\item \textbf{Uçtan uca çalışan bir sistem var.} Çalışanın bir gün önceki bildirimi ve geçmiş biniş verisinden durak
+  talebi kurulur, sabah rotaları çözülür, plan bağımsız bir doğrulayıcıdan geçer; çalışan uygulaması, şirket paneli ve
+  servis firması manifesti aynı \texttt{plan.json} dosyasını okur. Kesim öncesi değişiklik planı onarır ve yalnız
+  etkilenen çalışana bildirim gider.
+\item \textbf{Her sayının kanıtı ve etiketi var.} Optimum yalnız kanıtlandığında yazılır; sezgisel sonuç FEASIBLE'dır;
+  karşılanamayan koltuk gerekçesiyle görünür ve tasarruf hesabına girmez. Her tablo başında komut, tohum ve kod sürümü
+  yazar; 31 gereksinimin hepsi pytest koşusundan üretilen izlenebilirlik tablosunda GEÇTİ.
+\item \textbf{Rapordan sapmalar bilinçli ve gerekçeli; açık kararlar EM'e ait.} Gurobi yerine SCIP, OSRM yerine yerel
+  sentetik matris, mağaza uygulaması yerine telefon görünümlü web istemcisi: hepsi internetsiz ve lisanssız demo
+  şartından. T−90 kuralının uzak ilçelerde nasıl uygulanacağı, km bedeli ve servis düzeyi gibi kararlar EM ekibine
+  açıkça bırakıldı (Bölüm~\ref{sec:em}).
+\end{enumerate}
+
+% ================================================================ 2
+\section{Ara rapordaki taahhütler ve teslim edilenler}
+Ara rapor (R) bölüm 3'e göre madde 6–9 BM ekibinin sorumluluğundadır. Tablo~\ref{tab:taahhut} her taahhüdün
+prototipteki karşılığını ve kanıtını verir; ayrıntılı sapma tablosu SDD §6.1'dedir.
+
+{\tablofont
+\begin{longtable}{@{}P{2.2cm}P{2.4cm}P{5.6cm}P{5.2cm}@{}}
+\caption{Taahhüt \ra{} teslim \ra{} kanıt}\label{tab:taahhut}\\
+\toprule
+\bas{Madde} & \bas{Raporda} & \bas{Teslim edilen} & \bas{Kanıt}\\
+\midrule
+\endfirsthead
+\toprule
+\bas{Madde} & \bas{Raporda} & \bas{Teslim edilen} & \bas{Kanıt}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+M6 model & R 6.3–6.4, S 26–27 & MILP modeli (kısıt 1–7); aynı kısıtlar değerlendiricide ve bağımsız doğrulayıcıda &
+  \dosya{test_validator_cases.py}, \dosya{test_routing_*.py}\\
+M6 çözüm yaklaşımı & R 6.5, 5.d, S 28 & Küçük örnekte OR-Tools + SCIP MILP (alt sınır, gap); tam ölçekte Clarke–Wright +
+  yerel arama + çok başlangıç; tabu arama seçenek & \dosya{results/milp_vs_heuristic.md}, \dosya{results/milp_long.md},
+  \dosya{results/heuristics_compare.md}\\
+M6 emisyon & R 6.4 & Amaçta $\lambda\cdot$\COtwo; ızgara duyarlılığı & \dosya{results/lambda_sensitivity.md}\\
+M7 veri & R 7.1–7.4, 6.6, S 29 & 870 çalışan × 66 iş günü, sabit tohum, analitik kalibrasyon, alan etiketli veri sözlüğü &
+  \dosya{results/calibration.md}, \dosya{docs/VERI_SOZLUGU.md}, \dosya{test_generate.py}\\
+M8 tahmin & R 6.6 & M0 geçmiş oranı ve hafta günü sürümü; ileri tarihli değerlendirme, sızıntı testi &
+  \dosya{results/forecast_eval.md}, \dosya{test_forecast.py}\\
+M8 rota kodu & R 3, S 30 & Tam sayım, MILP, CW+LS, tabu, kesim öncesi onarım; ortak değerlendirici &
+  66 günün doğrulanmış planları, \dosya{test_routing_*.py}\\
+Arayüz: çalışan & R 1.3, 5.c, 6.7 & Telefon görünümlü mobil istemci + yerel API; Streamlit çalışan ekranı: durak, alış,
+  varış, araç, \SIM{} konum, \TAHMIN{} toplu taşıma, değişiklik bildirimi & \dosya{test_mobile.py}, \dosya{test_app.py},
+  \dosya{docs/DEMO.md}\\
+Arayüz: şirket & R 5.h–i, 6.7 & Panel: araç, doluluk, TL, \COtwo{} aynı plandan; manifest; günü simüle et (geri besleme) &
+  \dosya{test_app.py}, \dosya{test_pipeline.py}\\
+Senaryolar & R 2, 5.f, S 20–21 & Sabit hat / şirket içi dinamik / izinli havuz aynı talep üzerinde, 10 gün × 3 tohum &
+  \dosya{results/scenarios.md}\\
+M9 SDD & R 3, 4 & IEEE 1016 görünümleri, gerekçe, rapordan sapmalar, hedef üretim mimarisi; izlenebilirlik &
+  \dosya{docs/sdd/SDD.md}, \dosya{docs/sdd/izlenebilirlik.md}\\
+\end{longtable}}
+
+% ================================================================ 3
+\section{Sistem mimarisi}
+Sistem tek bir Python paketidir (\texttt{servisnet}); bütün ekranlar aynı koşu klasöründeki tek plan dosyasını okur.
+Dış sistem bağlantısı yoktur: OSRM, İBB açık verisi ve harita karoları yerine etiketli yerel sentetik veri kullanılır. Günlük akış Şekil~\ref{fig:akis}'dedir.
+
+\begin{figure}[tbp]
+\centering
+\akis{0.29\linewidth}{brand2}{reservations.csv}{bildirim olayları (zaman damgalı)}\hfill
+\akis{0.29\linewidth}{brand2}{history.csv}{geçmiş: geldi, bindi, ön bildirim}\hfill
+\akis{0.29\linewidth}{brand2}{config + matris}{filo, maliyet, süre/mesafe}
+\asagi
+\akis{0.44\linewidth}{brand}{Talep kurucu (K-07)}{son durum tek kova; koltuk = kesin + $\lceil\sum\hat p\rceil$}\hfill
+\akis{0.44\linewidth}{brand}{Tahmin M0 (K-08)}{yanıt vermeyenin binme olasılığı \phat{}, yalnız $t<D$}
+\asagi
+\akis{0.44\linewidth}{brand}{Çözücü}{tam sayım · MILP (SCIP) · CW + yerel arama · tabu · onarım}\hfill
+\akis{0.44\linewidth}{okc}{Bağımsız doğrulayıcı (K-11)}{\texttt{routing}'i import etmez; 16 ihlal kodu}
+\asagi
+\akis{0.95\linewidth}{brand}{runs/<veri>/<gün>/plan.json — tek plan}{validation.json · manifest.csv · notifications.jsonl}
+\asagi
+\akis{0.215\linewidth}{brand2}{Çalışan uyg.}{mobil istemci + Streamlit}\hfill
+\akis{0.215\linewidth}{brand2}{Şirket paneli}{araç, doluluk, TL, \COtwo}\hfill
+\akis{0.215\linewidth}{brand2}{Servis firması}{manifest (kimliksiz)}\hfill
+\akis{0.215\linewidth}{simc}{Simülasyon}{gerçekleşen biniş \ra{} ertesi gün \phat}
+\caption{Günlük akış. Ekranlar hesap yapmaz, yalnız okur; böylece çalışan ekranı ile şirket paneli aynı sayıyı gösterir.}\label{fig:akis}
+\end{figure}
+
+\begin{serit}[brand2]
+\textbf{Tasarım ilkeleri.}
+(1) \emph{Tek plan dosyası} (K-16): ekran başına ayrı hesap yok.
+(2) \emph{Bağımsız doğrulayıcı} (K-11): \texttt{validate/} paketi \texttt{routing/}'i import etmez; bu, kaynak kodun
+söz dizimi ağacı ve modül yüklemesiyle test edilir. Çözücüdeki bir hata doğrulayıcıya taşınmaz.
+(3) \emph{İnternetsiz ve lisanssız}: kurulumdan sonra hiçbir komut ağa çıkmaz; temiz klonda loopback dışı ağ
+engelliyken demo ve hızlı testler çalıştı.
+(4) \emph{Yeniden üretilebilirlik}: aynı tohum bayt bayt aynı veriyi verir; her sonuç tablosu tek komutla üretilir.
+\end{serit}
+
+% ================================================================ 4
+\section{Model ve yöntem}
+
+\subsection{Talep: rezervasyon + tahmin, çift sayım yok (K-07)}
+Kesim D−1 20:00'dir (saat \VARS{}). Her çalışanın kesimden önceki \emph{son} durumu tek bir kovaya düşer:
+EVET \ra{} seçtiği durakta 1 kesin koltuk, HAYIR \ra{} 0, yanıt yok \ra{} varsayılan durağında \phat{}.
+Grup $g$ = (durak, şirket, esneklik sınıfı) için planlanan koltuk:
+\begin{equation*}
+q_g \;=\; \bigl|E^{\text{EVET}}_g\bigr| \;+\; \Bigl\lceil \sum_{e\in E^{\text{yok}}_g} \hat p_e \Bigr\rceil .
+\end{equation*}
+Bir çalışan iki kovada olamaz (sözleşme doğrulaması); kesimden sonraki olay o günün planına girmez.
+
+\subsection{Tahmin M0 (K-08)}
+Yanıt vermeyen çalışanın binme olasılığı, kendi geçmişindeki \emph{yanıt vermediği} günlerdeki biniş oranıdır ve az
+gözlemde şirket oranına çekilir:
+\begin{equation*}
+\hat p_e \;=\; \frac{k_e + \alpha\, p_c}{n_e + \alpha}, \qquad \alpha = 5,
+\end{equation*}
+$n_e$: D'den önceki yanıtsız gün sayısı, $k_e$: bu günlerde bindiği gün sayısı, $p_c$: şirket ortalaması.
+Yalnız $\text{tarih} < D$ satırları kullanılır; aynı gün sızıntısı testle denetlenir.
+
+\subsection{Rota modeli (R 6.4)}
+Açık rota: araç ilk alıştan başlar, Maslak'ta ($M$) biter; depoya dönüş yoktur. Amaç günlük TL'dir:
+\begin{equation*}
+\min \sum_{k} \Bigl( f_k\, y_k + \bigl(c_{\text{km}} + \lambda\, e_k\bigr)\,\text{km}_k \Bigr),
+\qquad f_k = \frac{\text{aylık ücret}}{22},\; c_{\text{km}} = 50{,}48~\text{TL/km}.
+\end{equation*}
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}P{3.4cm}L@{}}
+\toprule
+\bas{Kısıt} & \bas{Kural}\\
+\midrule
+Kapasite & araç yükü $\le \lfloor 0{,}90 \times \text{koltuk}\rfloor$ (27 \ra{} 24, 45 \ra{} 40); kapasiteyi aşan grup parçalara bölünür\\
+Varış penceresi & sabit $[T-30,T]$, esnek $[T-30,T+30]$, tam esnek $[T-60,T+60]$; araçtaki her grup için ayrı\\
+İlk alış & $s_i \ge T - 90$ dk\\
+Araç içi süre & $A_k - s_i \le 1{,}5\, d_i$; $d_i$ = duraktan Maslak'a matris süresi (K-02)\\
+Şirket uyumu & Ş1 ile Ş2 varsayılan olarak aynı araçta olamaz; havuz yalnız karşılıklı izinle, ayrı senaryoda (K-09)\\
+Yürüme & $\le 10$ dk; araç içi süreye katılmaz\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Çizelge beklemesizdir (K-03 \VARS{}): ziyaret dizisi verildiğinde alış saatleri varıştan geriye kapalı biçimde
+hesaplanır. Bekleme hiçbir kısıtı gevşetmediği için bu, dizi uygunsa uygun bir çizelgedir.
+
+\subsection{Çözücüler ve durum etiketi}
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}P{3.7cm}P{3.6cm}P{2.6cm}L@{}}
+\toprule
+\bas{Yöntem} & \bas{Kullanım} & \bas{Durum etiketi} & \bas{Not}\\
+\midrule
+Tam sayım & $\le 8$ parça (toy3) & OPTIMAL & bütün bölümleme ve sıralamalar taranır; kanıtlı\\
+MILP (OR-Tools + SCIP) & 15–25 duraklı alt örnek & OPTIMAL ya da FEASIBLE + gap & süre sınırında kapanmazsa alt sınır ve gap yazılır\\
+CW + yerel arama + çok başlangıç & tam ölçek, varsayılan & FEASIBLE & 2-opt, relocate, swap, 2-opt*, rota boşaltma, çıkarma zinciri (K-17)\\
+Tabu arama & \texttt{--method tabu} & FEASIBLE & R 6.5; varsayılan yapılmadı (K-21)\\
+Kesim öncesi onarım & rezervasyon değişikliği & FEASIBLE & değişmeyen rotalar ve araç numaraları korunur (K-24)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Bağımsız doğrulayıcı (K-11)}
+Girdi ve plan JSON'unu okur; mesafe, maliyet, \COtwo{} ve amaç değerini matristen yeniden hesaplar; her grup için
+pencere, T−90, araç içi süre, kapasite, şirket ve araç sahibi uyumu, talep dengesi (planlanan = taşınan + karşılanamayan),
+atama tutarlılığı ve toplamları denetler. 16 ihlal kodu vardır. Elle hazırlanmış hatalı planları yakalar (ör. A\ra C\ra B
+tek araçta \ra{} yalnız şirket ihlali; B\ra A sırası \ra{} 42 > 30 dk araç içi süre ihlali; 25. yolcu \ra{} kapasite ihlali).
+Bekleme içeren tutarlı çizelgeleri de kabul eder; yani çözücünün çizelge kuralına bağımlı değildir.
+
+\subsection{Kesim öncesi onarım ve değişiklik bildirimi (K-24)}
+Kesimden önceki bir değişiklikte plan baştan çözülmez: önceki planın araç–ziyaret dizileri korunur, talebi azalan
+grubun koltukları ziyaretlerinden düşülür, talebi artan grup önce aynı ziyarete, olmazsa en ucuz uygun konuma, o da
+olmazsa boş araçla yeni rotaya yerleşir. Tam çözüm kesimde bir kez çalışır. Bildirim yalnız ekranda görünen bilgi
+(durak, alış, araç, varış, koltuk) değişince ve yalnız kesin rezervasyonu olana ya da değişikliği yapana gider; yanıt
+vermeyenin tahmini koltuğu garanti olmadığı için ona bildirim gönderilmez (R 5.c: “yalnızca değişiklik olduğunda”).
+
+% ================================================================ 5
+\section{Sonuçlar}
+\begin{serit}[warnc]
+Bütün tablolar \SENT{} veridendir ve \dosya{results/} altındaki dosyalardan aynen alınmıştır. Süre sınırlı sezgisel
+sonuçlar makineye ve tohuma duyarlıdır (K-22); bu yüzden senaryo tablosu her gün 3 tohumla çözülür.
+\end{serit}
+
+\subsection{Sentetik veri kalibrasyonu}
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}lrrrrL@{}}
+\toprule
+\bas{Şirket} & \bas{Kayıtlı} & \bas{Hedef binen/gün} & \bas{Üretilen ort.} & \bas{Std} & \bas{En yoğun gün / ort. (rapor 6.6: 1,2)}\\
+\midrule
+Ş1 & 350 & 184 & 185,2 & 15,2 & 1,188\\
+Ş2 & 520 & 260 & 258,5 & 19,9 & 1,137\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Çalışan sayıları, binen ortalamaları ve konut ilçesi payları rapordan ve anketten (GÖZLEM); konumlar, süreler ve
+günlük olaylar sentetiktir. Ofise gelme, servise binme ve ön bildirim ayrı olaylar olarak üretilir; hafta günü çarpanı
+\VARS{} desenidir (K-15). Kaynak: \dosya{results/calibration.md}.
+
+\subsection{Talep tahmini ve yuvarlama}
+Son 22 iş günü, her gün yalnız o günden önceki geçmişle (ileri tarihli değerlendirme). Gerçekleşen biniş ortalaması
+442,5 koltuk/gün.
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}Lrrrr@{}}
+\toprule
+\bas{Yöntem} & \bas{Planlanan/gün} & \bas{Açık koltuk/gün} & \bas{Boş planlı/gün} & \bas{MAE (durak×şirket)}\\
+\midrule
+Yalnız rezervasyon (yanıtsıza 0) & 314,7 & 127,7 & 0,0 & 0,63\\
+\textbf{M0}, grup başına $\lceil\sum\hat p\rceil$ (planlayıcıda) & 561,5 & \textbf{7,7} & 126,7 & 0,61\\
+Hafta günü sürümü & 561,7 & 7,6 & 126,9 & 0,61\\
+M0, grup başına en yakın tam sayı & 413,6 & 45,5 & 16,6 & —\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Okuma.} Yuvarlamasız beklenen talep (kesin + $\sum\hat p$) gerçekleşenden ortalama yalnız 10,5 koltuk/gün
+düşüktür; yani tahminin kendisi isabetlidir. Günde yaklaşık 127 boş planlı koltuk, grup başına yukarı yuvarlamadan
+gelir: yanıt vermeyen her olası yolcunun durağı ziyaret edilsin diye bilinçli seçilmiş temkinli kuraldır (rapor:
+“yedek kapasite”). Hangi servis düzeyinin hedefleneceği EM kararıdır (K-20 \EMG{}). Hafta günü sürümü M0'dan iyi değildir,
+çünkü sentetik veride hafta günü etkisi yalnız ofise gelme olasılığındadır. Kaynak: \dosya{results/forecast_eval.md},
+\dosya{results/rounding_compare.md}.
+
+\subsection{MILP ve sezgisel: optimumdan ne kadar uzağız?}
+Sentetik bir günün talebinden 15/20/25 duraklı 12 alt örnek. MILP rapor 6.4 modelidir (OR-Tools + SCIP, CW çözümü
+ipucu olarak); önce 60 sn, kapanmayanlar 600 sn ile (ayrıca HiGHS) yeniden çözüldü.
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}llrlrrL@{}}
+\toprule
+\bas{Şirket} & \bas{Durak} & \bas{Yolcu} & \bas{Optimum kanıtlı} & \bas{En iyi alt sınır TL} & \bas{CW+LS amaç TL} & \bas{CW farkı}\\
+\midrule
+Ş1 & 15 & 27 & evet (60 sn) & 32.918,51 & 32.918,51 & \textbf{\%0,00} (optimum)\\
+Ş1 & 15 & 31 & evet (60 sn) & 27.429,24 & 27.429,24 & \textbf{\%0,00} (optimum)\\
+Ş1 & 20 & 39 & evet (60 sn) & 26.888,49 & 26.888,49 & \textbf{\%0,00} (optimum)\\
+Ş2 & 15 & 39 & evet (60 sn) & 33.676,07 & 33.676,07 & \textbf{\%0,00} (optimum)\\
+Ş2 & 15 & 39 & evet (60 sn) & 27.284,91 & 27.284,91 & \textbf{\%0,00} (optimum)\\
+Ş2 & 20 & 60 & evet (600 sn) & 40.120,64 & 40.120,64 & \textbf{\%0,00} (optimum)\\
+\midrule
+Ş1 & 20 & 37 & hayır & 21.056,09 & 25.704,28 & $\le$ \%22,08 (üst tahmin)\\
+Ş1 & 25 & 53 & hayır & 20.993,15 & 26.653,51 & $\le$ \%26,96 (üst tahmin)\\
+Ş1 & 25 & 49 & hayır & 26.750,08 & 32.805,54 & $\le$ \%22,64 (üst tahmin)\\
+Ş2 & 20 & 66 & hayır & 26.672,36 & 32.899,34 & $\le$ \%23,35 (üst tahmin)\\
+Ş2 & 25 & 77 & hayır & 33.416,23 & 39.835,58 & $\le$ \%19,21 (üst tahmin)\\
+Ş2 & 25 & 77 & hayır & 34.471,05 & 40.321,10 & $\le$ \%16,97; tabu 40.283,95 buldu\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{kutu}[okbg]
+{\sffamily\bfseries\color{okc}Ne söyleyebiliriz, ne söyleyemeyiz?}\par
+\textbf{Söyleyebiliriz:} optimumun kanıtlandığı 6 örneğin 6'sında CW+LS aynı optimumu buldu; CW+LS bu örneklerin her birinde
+1 sn'nin altında, MILP 2,9–519 sn sürdü. \textbf{Söyleyemeyiz:} kalan 6 örnekte CW'nin \%17–27 kötü olduğunu. Bu fark
+alt sınıra göre üst tahmindir. 600 sn'de kapanan örnekte 60 sn'lik alt sınır optimumun \%13,5 altındaydı ama CW+LS
+optimumdu; 10 kat süre kalan örneklerde alt sınırı yalnız \%0,03–5,1 yükseltti. Darboğaz büyük olasılıkla MILP'in zayıf
+LP gevşemesidir (sınanmadı). Bir örnekte tabu CW'den \%0,09 iyi plan buldu: orada CW kesin olarak optimum değil.
+Gerçek farkı ölçmek için küme bölme (rota sayımı) modeli sonraki iştir (K-23).
+\end{kutu}
+
+\subsection{Tabu arama varsayılan olmalı mı? (K-21)}
+Rapor 6.5 “CW başlangıç, 2-opt ve Tabu Arama veya ALNS” der; tabu uygulandı. Varsayılan yönteme geçmek için karar kuralı
+\emph{sonuçlardan önce} kondu: hiçbir eşleşmede kötü olmamak, aynı talebi taşımak ve iyileşmenin tohum gürültüsünden büyük
+olması. Kural sağlanmadı.
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}LN{2.4cm}N{2.4cm}N{2.3cm}N{2.3cm}@{}}
+\toprule
+\bas{Senaryo (20 sn, 5 gün × 2 tohum)} & \bas{Ort. fark (tabu − CW)} & \bas{Tabu iyi / eşit / kötü} & \bas{Ort. araç CW / tabu} & \bas{Ort. km CW / tabu}\\
+\midrule
+Şirket içi, rapor kuralları (T−90) & +\%0,41 & 5 / 0 / 5 & 26,7 / 27,1 & 692 / 662\\
+Şirket içi, ilk alış T−150 & +\%0,11 & 6 / 0 / 4 & 22,8 / 23,2 & 668 / 626\\
+İzinli havuz (karşı-olgusal) & −\%0,31 & 10 / 0 / 0 & 21,2 / 21,2 & 443 / 434\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Tabu km'yi kısaltır ama araç sayısını CW+LS kadar düşüremez (40 eşleşmenin 13'ünde +1 araç). Aylık filo en çok günlük
+araç sayısıyla hesaplandığı için bu belirleyicidir: varsayılan \texttt{cw}, tabu \texttt{--method tabu} seçeneği.
+Kaynak: \dosya{results/heuristics_compare.md}, \dosya{results/scenarios_tabu.md}.
+
+\subsection{Senaryo karşılaştırması: sabit hat, şirket içi dinamik, izinli havuz}
+Son 10 iş günü; dört senaryo her gün \emph{aynı} talebi taşır. Dinamik planların hepsi doğrulayıcıdan 0 ihlalle geçti.
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}LN{1.3cm}N{1.1cm}N{1.4cm}N{1.3cm}N{1.6cm}N{2.3cm}@{}}
+\toprule
+\bas{İki şirket toplamı} & \bas{Ort. araç} & \bas{En çok} & \bas{Doluluk} & \bas{km/gün} & \bas{TL/gün} & \bas{Karşılanamayan (10 gün)}\\
+\midrule
+S0 sabit hat (bugünkü sistemin kurgusu, K-13) & 32,0 & 32 & \%60 & 804 & 226.936 & 0\\
+S1 şirket içi — rapor kuralları (T−90) & 26,3 & 27 & \%68 & 682 & 187.699 & \textbf{353}\\
+S1 şirket içi — ilk alış T−150 \VARS & 22,2 & 23 & \%83 & 682 & 165.400 & 0\\
+S2 izinli havuz, karşı-olgusal (T−150) & 21,2 & 22 & \%87 & 423 & 146.343 & 0\\
+\bottomrule
+\end{tabularx}
+\end{center}
+T−90 satırı yolcu düşürdüğü için maliyeti diğerleriyle karşılaştırılmaz. Aylık sabah filosu (en yüksek günlük araç ×
+aylık ücret) ve rapordaki referans:
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}llrrrL@{}}
+\toprule
+\bas{Şirket} & \bas{Senaryo} & \bas{Bugün (rapor)} & \bas{Fizibilite (R 5.f)} & \bas{Gereken} & \bas{Aylık fark}\\
+\midrule
+Ş1 & T−90 (rapor kuralı) & 12 & 10 & 12 & hesaplanmadı: 151 koltuk karşılanamadı\\
+Ş1 & ilk alış T−150 \VARS & 12 & 10 & 11 & \textbf{−\%8,3} (her gün tüm talep taşındı)\\
+Ş2 & T−90 (rapor kuralı) & 20 & 14 & 15 & hesaplanmadı: 202 koltuk karşılanamadı\\
+Ş2 & ilk alış T−150 \VARS & 20 & 14 & 12 & \textbf{−\%37,6} (her gün tüm talep taşındı)\\
+İkisi & havuz, karşı-olgusal & 32 & 24 & 22 & bilinçli boş: paylaşımlı ücret bölüşümü EM konusu\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{serit}[dangerc]
+\textbf{Bu bir tasarruf iddiası değildir.} Rapor kuralıyla (ilk alış T−90) bazı uzak Anadolu yakası duraklarının
+Maslak'a doğrudan süresi pencerenin izin verdiğini aşar; bu talep tek başına bile uygun rota bulamaz ve
+\texttt{TEK\_BASINA\_UYGUN\_ROTA\_YOK} gerekçesiyle görünür (K-18). Bu, çözücü hatası değil kural ile coğrafyanın
+çatışmasıdır. T−150 satırları yalnız ilk alış sınırını gevşetir (1,5 kat ve pencere kuralları aynı). Sonuç ayrıca yalnız
+sabahı kapsar (Ş2'nin 17:45/19:00 dönüşleri yok, K-10) ve tohuma duyarlıdır: tek tohumla Ş1 T−150 için 12 araç (\%0)
+çıkıyordu, 3 tohumdan en iyisiyle 11 (K-22). Kaynak: \dosya{results/scenarios.md}.
+\end{serit}
+
+\subsection{Emisyon ağırlığı \texorpdfstring{$\lambda$}{lambda}}
+$\lambda \in \{0, 1, 2, 5, 10, 50\}$ TL/kg \COtwo{} (\VARS{} ızgara, K-05): ortalama araç sayısı her satırda 26,7;
+km 681,9–703,5; \COtwo{} 426,2–437,8 kg/gün. Araç tipinin km başına \COtwo'si sabit olduğundan $\lambda$ yalnız km
+ağırlığını artırır; bu veride etkisi sezgisel arama gürültüsüyle aynı büyüklüktedir. Karşılanamayan koltuk satırlar
+arasında 105–108 arasında değiştiği için maliyet farkı yalnız $\lambda$'ya bağlanamaz. Kaynak:
+\dosya{results/lambda_sensitivity.md}.
+
+\subsection{Plan kararlılığı: kesim öncesi tek değişiklik}
+Sentetik demo günü, rastgele seçilmiş 10 tek değişiklik (5 kesin yolcu iptali, 5 “bineceğim”).
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}LN{3.6cm}N{2.5cm}N{1.0cm}N{1.6cm}@{}}
+\toprule
+\bas{Yöntem} & \bas{Bildirim alan diğer çalışan (en az / ortanca / en çok)} & \bas{Değişen araç (26 araçtan)} & \bas{İhlal} & \bas{Süre}\\
+\midrule
+Baştan çözüm (CW+LS, 20 sn) & 99 / 272 / 287 & 6 / 24 / 26 & 0 & $\approx$ 19 sn\\
+Kesim öncesi onarım & \textbf{0 / 0 / 0} & \textbf{0 / 1 / 1} & 0 & < 0,1 sn\\
+\bottomrule
+\end{tabularx}
+\end{center}
+Karşılanamayan koltuğu eşit olan 5 satırda onarımın amacı baştan çözümden ortanca \%0,18, en çok \%2,82 yüksektir;
+baştan çözüm de süre sınırlı sezgisel olduğundan bu fark kısmen tohum gürültüsüdür. Onarım art arda çok değişiklikte
+tam çözümden uzaklaşabilir; bu yüzden tam çözüm kesimde çalışır. Kaynak: \dosya{results/plan_stability.md}.
+
+% ================================================================ 6
+\section{Dürüstlük ilkeleri ve etiketler}
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}P{2.6cm}LL@{}}
+\toprule
+\bas{Etiket} & \bas{Anlamı} & \bas{Nerede görünür}\\
+\midrule
+\KESIN & Rezervasyonla ayrılmış koltuk & çalışan uygulaması, panel (kesin / tahmini yolcu)\\
+\TAHMIN & Geçmişe göre ayrılan koltuk (garanti değil); toplu taşıma süresi kaba formülü & çalışan uygulaması\\
+\HESAP & Plandan hesaplanan saat ve süre (alış, varış, yolculuk, kapıdan kapıya servis süresi) & çalışan uygulaması, panel\\
+\SIM & Araç konumu, demo saati, bildirim teslimi, günün gerçekleşmesi & Aracım ekranı, panelde “Günü simüle et”\\
+\SENT{} / \TOY & Veri kaynağı: sentetik tam ölçek / elle denetlenebilir küçük örnek & her ekran, her tablo başlığı\\
+\VARS & Belgede olmayan, açıkça parametre yapılmış değer & \dosya{docs/KARARLAR.md}, tablolar\\
+\EMG & EM ekibinden beklenen değer ya da karar & Bölüm~\ref{sec:em}\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\begin{itemize}\setlength{\itemsep}{0.2em}
+\item \textbf{OPTIMAL} yalnız kanıt varsa; süre sınırında duran MILP \textbf{FEASIBLE} + alt sınır + gap; sezgisel her zaman FEASIBLE (test: \dosya{test_status_honesty.py}).
+\item Karşılanamayan koltuk plandan sessizce düşmez, gerekçesiyle listelenir; yolcu düşürerek elde edilen maliyet azalması tasarruf sayılmaz (G-14, G-15).
+\item Kişi adı ve ev adresi yoktur; çalışanlar yalnız \texttt{E<şirket>-<no>} kimliğiyle tanınır; servis firması manifestinde çalışan kimliği yoktur (G-20, test).
+\item Her sonuç tablosunun başında komut, tohum ve kod sürümü yazar (G-28).
+\end{itemize}
+
+% ================================================================ 7
+\section{Ara rapordan bilinçli sapmalar}
+{\tablofont
+\begin{longtable}{@{}P{1.2cm}P{3.3cm}P{4.4cm}P{6.5cm}@{}}
+\toprule
+\bas{Rapor} & \bas{Raporda} & \bas{Prototipte} & \bas{Gerekçe}\\
+\midrule
+\endfirsthead
+\toprule
+\bas{Rapor} & \bas{Raporda} & \bas{Prototipte} & \bas{Gerekçe}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+6.8 & Gurobi & OR-Tools + SCIP & jüri makinesinde lisans gerekmez (K-12)\\
+6.8 & OR-Tools Routing (CVRPTW) & kendi CW + yerel arama & açık rota, şirket uyumu, grup başına 1,5 kat kuralı; doğrulayıcıyla aynı kuralları paylaşan tek değerlendirici (K-12)\\
+6.8 & OSM + OSRM süre matrisi & yerel sentetik matris (kuş uçuşu × 1,35; 22 km/sa; Boğaz +15 dk) & internetsiz demo (K-06); ortalama doğrudan süre 40,8 dk + yürüme 5,5 dk; üretimde OSRM\\
+7.2 & İBB açık veri & kullanılmadı & internetsiz; hafta günü etkisi \VARS{} deseni (K-15)\\
+6.8 & Mobil arayüz & telefon görünümlü web istemcisi + yerel API; şirket paneli Streamlit & rapor teslimi “arayüz demosu”; kurulumsuz ve internetsiz (K-25); mağaza uygulaması, kimlik doğrulama, gerçek push üretim mimarisinde (SDD §5.11)\\
+6.5 & Tabu \emph{veya} ALNS & tabu var (seçenek), ALNS yok & raporda “veya”; varsayılan seçimi K-21\\
+\midrule
+\multicolumn{4}{@{}l}{\sffamily\bfseries\color{brand}Kısmen yapılanlar}\\
+6.4 k3 & garaj boş gidişi & modellenmedi & garaj konumu yok (K-14 \EMG)\\
+6.6 & hava durumu, çalışma düzeni & kişi geçmişi oranı, hafta günü sürümü & hava verisi yok (internetsiz)\\
+6.7 a6 & gerçek süre geri beslemesi & yalnız biniş geri beslemesi & sentetik ortamda gerçek süre yok; üretimde GPS\\
+5 tablo & Ş2 17:45 / 19:00 dönüşleri & yalnız sabah & K-10; aylık filo iddiası sabah filosuyla sınırlı\\
+KE1 H7 & konum 30 sn'de güncellenir & \SIM{} konum & üretimde sürücü uygulaması\\
+5.c & haftalık plan, bildirime ödül & yalnız değişiklikte bildirim; ödül yok & rapor ikinci aşamaya bırakır\\
+\end{longtable}}
+
+% ================================================================ 8
+\section{EM ekibinin kararını bekleyen konular}\label{sec:em}
+Bu konular kodda parametre olarak açıktır; EM kararı geldiğinde yalnız değer değişir.
+\begin{enumerate}\setlength{\itemsep}{0.3em}
+\item \textbf{T−90 ve uzak duraklar (K-18, K-19).} Rapor kuralıyla 10 günde Ş1'de 151, Ş2'de 202 koltuk
+  karşılanamıyor. Kural uzak ilçelerde nasıl uygulanacak: daha erken ilk alış mı, aktarma mı, o duraklar kapsam dışı mı?
+\item \textbf{Km bedeli ve aylık ücret birlikte (K-04).} Amaç aylık ücret/22 + 50,48 TL/km kullanıyor; ikisi aynı
+  maliyeti iki kez sayıyor olabilir.
+\item \textbf{$\lambda$ değeri (K-05).} Rapor değer vermiyor; temel koşu $\lambda = 0$, ızgara duyarlılığı hazır.
+\item \textbf{Servis düzeyi ve yuvarlama (K-20).} Temkinli kural günde $\approx$127 boş planlı, 7,7 açık koltuk;
+  en yakın tam sayı 16,6 boş, 45,5 açık koltuk. Hangisi hedeflenecek?
+\item \textbf{Sabit hat tabanı (K-13), garaj konumu (K-14), havuzda aylık ücret bölüşümü.} Gerçek hat ve garaj verisi gelirse
+  S0 ve boş gidiş doğrudan hesaplanır.
+\end{enumerate}
+
+% ================================================================ 9
+\section{Demo akışı (8–10 dakika, internetsiz)}
+İki terminal: \texttt{python -m servisnet app} (Streamlit, \texttt{localhost:8501}) ve
+\texttt{python -m servisnet mobile --data toy3 --fresh} (mobil, \texttt{localhost:8600/ikili}: iki telefon yan yana).
+\begin{enumerate}\setlength{\itemsep}{0.35em}
+\item \textbf{Giriş sayfası (toy3).} 2 araç, 9 koltuk (7 kesin + 2 tahmini); çözücü tam sayım / OPTIMAL; doğrulayıcı
+  0 ihlal. Söz: “Planlanan koltuk = kesin rezervasyon + yanıt vermeyenler için geçmişten tahmin; bir kişi iki kez sayılmaz.”
+\item \textbf{Mobil uygulama, Yarın sekmesi.} Sol telefon E1-006: durak B, alış 08:10, Maslak'a varış 08:30, yolculuk
+  20 dk (sınır 30), \KESIN. Sağ telefon E1-001: durak A, alış 07:58. Altta servis–toplu taşıma karşılaştırması
+  (toplu taşıma \TAHMIN).
+\item \textbf{Aracım sekmesi.} Güzergâh şeması ve \SIM{} konum (“alışınıza 6 dk”); gerçek GPS değildir.
+\item \textbf{Değişiklik ve bildirim.} E1-006 “Binmeyeceğim” \ra{} sağ telefon bildirim \emph{almaz} (B'de hâlâ E1-007 var,
+  E1-001'in saati değişmedi). Sol telefonda E1-007 açılıp aynı iptal yapılır \ra{} B durağı rotadan çıkar, sağ telefona
+  birkaç saniyede “Planınız değişti: alış 07:58 \ra{} 08:00” gelir. Söz: “Kesim öncesi değişiklik planı onarır; yalnız
+  etkilenen aracın kesin yolcuları bildirim alır.”
+\item \textbf{Şirket paneli.} Aynı \texttt{plan.json}: yöntem \texttt{repair}, 0 ihlal; şirket başına araç, kesin/tahmini
+  yolcu, doluluk, TL/gün, \COtwo/gün; manifest (çalışan kimliği yok); “Günü simüle et” ile ertesi gün \phat{} geri beslemesi.
+\item \textbf{Tam ölçek (sentetik).} 870 çalışan; CW+LS / FEASIBLE (“optimum” denmez); karşılanamayan koltuklar
+  gerekçesiyle tabloda; senaryo tablosu (yalnız sabah).
+\end{enumerate}
+
+% ================================================================ 10
+\section{Olası jüri soruları ve hazır cevaplar}
+
+\soru{Bu gerçek bir mobil uygulama mı?}
+Telefon görünümlü bir web istemcisi ve yerel bir API sunucusu; PWA manifestiyle telefonda da açılır. Rapordaki teslim
+“arayüz demosu (çalışan uygulaması ve şirket paneli)” idi ve rapor 6.8 mobil teknoloji seçimini BM'ye bırakıyor. Demo
+internetsiz ve kurulumsuz olmalıydı. Mağaza uygulaması, kimlik doğrulama ve gerçek push hedef üretim mimarisinde
+(SDD §5.11, K-25).
+
+\soru{Bulduğunuz çözüm optimum mu?}
+toy3'te evet: tam sayım bütün alanı tarar, kanıtlıdır. 15–25 duraklı 12 alt örneğin 6'sında MILP optimumu kanıtladı ve
+CW+LS altısında da aynı değeri buldu. Tam ölçekte (yaklaşık 360 grup) sezgisel kullanıyoruz ve sonucu FEASIBLE
+diye yazıyoruz; optimum demiyoruz.
+
+\soru{Kapanmayan örneklerde \%17–27 fark var; sezgiseliniz bu kadar mı kötü?}
+Hayır, o sayı gerçek fark değil, alt sınıra göre üst tahmin. 600 sn'de kapanan örnekte 60 sn'deki alt sınır optimumun
+\%13,5 altındaydı ama CW+LS zaten optimumdu. Kalan örneklerde 10 kat süre alt sınırı yalnız \%0,03–5,1 oynattı; bu,
+sorunun büyük olasılıkla MILP'in zayıf gevşemesinde olduğunu düşündürür. Kanıt değil; bunu ölçmek için küme bölme
+modeli sonraki iş. Dürüst olmak için: bir örnekte tabu CW'den \%0,09 iyi plan buldu, orada CW optimum değil.
+
+\soru{Neden Gurobi ya da OR-Tools Routing kullanmadınız?}
+Gurobi'nin lisansı jüri makinesinde yok; SCIP açık kaynak ve OR-Tools içinde geliyor. OR-Tools Routing yerine kendi
+CW + yerel aramamızı yazdık, çünkü açık rota, şirket uyumu, her grubun kendi 1,5 kat kuralı ve penceresi tek bir
+değerlendiricide; tam sayım, MILP karşılaştırması ve onarım aynı kuralları kullanıyor. Doğrulayıcı bu kuralları ayrıca,
+bağımsız olarak hesaplıyor.
+
+\soru{Veriler gerçek mi?}
+Hayır. Çalışan sayıları (350 / 520), binen ortalamaları (184 / 260) ve ilçe payları rapordan ve anketten; konumlar,
+süreler ve günlük olaylar sentetik. Her alanın GÖZLEM / SENTETİK / VARSAYIM etiketi veri sözlüğünde. Üretilen veri
+hedefe yakın: binen ortalaması 185,2 / 258,5.
+
+\soru{Tasarruf ne kadar? Rapordaki 12\ra10 ve 20\ra14 tuttu mu?}
+Rapor kuralıyla (T−90) tasarruf hesaplamadık, çünkü uzak duraklarda 10 günde 353 koltuk taşınamıyor ve yolcu düşürerek
+tasarruf saymıyoruz. İlk alışı T−150'ye gevşeten varsayımla bütün talep taşınıyor ve sabah filosu Ş1'de 12\ra11
+(−\%8,3), Ş2'de 20\ra12 (−\%37,6) çıkıyor. Bu sayılar sentetik coğrafyadan, yalnız sabah için ve tohuma göre ±1 araç
+oynayabilir; gerçek tasarruf iddiası değil. Kuralın nasıl uygulanacağı EM kararı.
+
+\soru{Uzak duraklar neden karşılanamıyor, çözücü hatası mı?}
+Değil. Süre varsayımımızla bazı Anadolu yakası duraklarının Maslak'a doğrudan süresi, pencerenin izin verdiğinden uzun
+(ör. sabit pencerede 90 dk'yı aşıyor). Bu talep tek başına bile uygun rota bulamaz ve plan bunu
+\texttt{TEK\_BASINA\_UYGUN\_ROTA\_YOK} gerekçesiyle gösterir. Süre varsayımı ankette bildirilen 56 dakikalık kapıdan kapıya
+ortalamayla uyumlu (ortalama doğrudan süre 40,8 dk + yürüme 5,5 dk).
+
+\soru{Tahmin neden günde 127 boş koltuk planlıyor?}
+Tahmin isabetli: yuvarlamasız beklenen talep gerçekleşenden günde ortalama yalnız 10,5 koltuk düşük. Boş koltuklar grup
+başına yukarı yuvarlamadan geliyor; yanıt vermeyen her olası yolcunun durağı ziyaret edilsin diye bilinçli seçtik. En
+yakın tam sayıya yuvarlarsak boş koltuk 16,6'ya iner ama açıkta kalan 45,5'e çıkar. Bu ödünleşimin hedefi EM kararı.
+
+\soru{Bir kişi iptal edince herkesin servis saati değişir mi?}
+Hayır. Kesimden önceki değişiklik planı onarır: 10 değişiklikte başka çalışana giden bildirim 0, değişen araç en çok 1,
+süre 0,1 saniyenin altında. Baştan çözseydik her seferinde 99–287 kişinin planı değişirdi. Tam çözüm kesimde bir kez çalışır.
+
+\soru{Doğrulayıcı gerçekten bağımsız mı?}
+Evet. \texttt{validate/} paketi \texttt{routing/}'i import etmez; bu, kaynak kodun söz dizimi ağacıyla ve çalışma anında
+yüklenen modüllerle test ediliyor. Kısıtları sözleşmeden yeniden hesaplıyor, bekleme içeren çizelgeleri de kabul ediyor,
+elle bozulmuş planlarda doğru ihlal kodunu veriyor.
+
+\soru{Neden tabu arama varsayılan değil? Rapor tabu diyor.}
+Tabu uygulandı ve seçenek olarak var. Varsayılan yapmak için kuralı sonuçlardan önce koyduk; sağlanmadı. Tabu km'yi
+kısaltıyor ama araç sayısını düşüremiyor (40 eşleşmenin 13'ünde bir araç fazla). Aylık filo en çok araçla hesaplandığı
+için bu belirleyici. Havuz senaryosunda ise 10/10 daha ucuz.
+
+\soru{Akşam dönüşleri? Hava durumu?}
+Akşam modellenmedi (K-10): rapordaki model sabah varışlı; bu yüzden aylık filo iddiası sabah filosuyla sınırlı. Hava
+verisi internetsiz demoda yok; gerçek veri gelince tahmine özellik olarak eklenebilir. Sentetik veride hafta günü sürümü
+M0'dan iyi değil (MAE 0,611 / 0,610).
+
+\soru{Sonuçlar tekrar üretilebilir mi? Kişisel veri?}
+Her tablo tek komutla üretiliyor; başında komut, tohum ve kod sürümü yazıyor; aynı tohum bayt bayt aynı veriyi veriyor.
+Süre sınırlı sezgisel makineye duyarlı olduğu için senaryolar 3 tohumla çözülüyor. Kişi adı ve ev adresi yok;
+manifestte çalışan kimliği yok. Üretimde açık rıza ve verinin yurt içinde barındırılması gerekiyor (SDD §5.11).
+
+% ================================================================ 11
+\section{Yeniden üretim}
+Windows PowerShell, repo kökünden (\texttt{python} yerine \texttt{.venv\textbackslash Scripts\textbackslash python}).
+Kurulum yalnız PyPI paketlerini indirir; sonrasında hiçbir komut internete çıkmaz.
+{\small
+\begin{verbatim}
+python -m venv .venv ; .venv\Scripts\python -m pip install -e ".[dev]"
+$env:PYTHONIOENCODING="utf-8"
+python -m pytest -q                        # 183 test
+python scripts/trace.py                    # izlenebilirlik tablosu (31 gereksinim)
+python -m servisnet demo-toy               # toy3: 2 araç, 28 km, OPTIMAL, 0 ihlal
+python -m servisnet generate --seed 496    # sentetik veri (aynı tohum = aynı bayt)
+python -m servisnet plan --data sentetik --method cw
+\end{verbatim}}
+\begin{center}\tablofont
+\begin{tabularx}{\linewidth}{@{}P{5.2cm}Lr@{}}
+\toprule
+\bas{Tablo} & \bas{Komut} & \bas{Süre (yaklaşık)}\\
+\midrule
+\dosya{results/forecast_eval.md} & \texttt{python -m servisnet experiment forecast} & 5 sn\\
+\dosya{results/rounding_compare.md} & \texttt{python scripts/rounding\_compare.py} & 5 sn\\
+\dosya{results/scenarios.md} & \texttt{python -m servisnet experiment scenarios --days 10} & 35 dk\\
+\dosya{results/lambda_sensitivity.md} & \texttt{python -m servisnet experiment lambda} & 6 dk\\
+\dosya{results/milp_vs_heuristic.md} & \texttt{python -m servisnet experiment milp} & 15 dk\\
+\dosya{results/milp_long.md} & \texttt{python -m servisnet experiment milp-long} & 25 dk\\
+\dosya{results/heuristics_compare.md} & \texttt{python -m servisnet experiment heuristics} & 35 dk\\
+\dosya{results/plan_stability.md} & \texttt{python -m servisnet experiment stability} & 4 dk\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+% ================================================================ 12
+\section{Bilinen sınırlar ve sonraki adımlar}
+\textbf{Sınırlar.} Coğrafya, süreler ve talep sentetiktir. Rapor kuralı T−90 ile bazı uzak duraklar doğrudan servisle
+karşılanamaz. Akşam dönüşleri, garaj boş gidişi, gerçek trafik ve gerçek GPS modellenmedi. Km bedeli ile aylık ücretin
+birlikte kullanılması çift sayım riski taşır. Sezgisel kalite kanıtı 12 alt örnekle sınırlıdır. Mobil istemci demodur:
+kimlik doğrulama yok, bildirim teslimi 2 saniyelik yoklama. Sezgisel sonuç tohuma bağlıdır (aynı gün \%1 mertebesi).
+
+\textbf{Sonraki adımlar.}
+\begin{enumerate}\setlength{\itemsep}{0.2em}
+\item \textbf{Küme bölme MILP:} uygun rotaları mevcut değerlendiriciyle sayıp küme bölme modeliyle çözmek; 12 alt
+  örneğin hepsinde gerçek CW farkını ölçmek.
+\item \textbf{Gerçek veriyle kalibrasyon:} OSRM süre matrisi, gerçek hat verisi (S0), GPS ile gerçek süre geri beslemesi.
+\item \textbf{Üretim mimarisi (SDD §5.11):} API sunucusu + veritabanı, kimlik doğrulama ve rol yetkisi, gerçek push/SMS,
+  doğrulayıcının yayın kapısı olması, gece planlama işi.
+\end{enumerate}
+
+% ================================================================ EK
+\clearpage
+\appendix
+\section{Karar günlüğü özeti}
+Tam metin, dayanak ve durum: \dosya{docs/KARARLAR.md}. R = ara rapor, S = ara sunum.
+{\tablofont
+\begin{longtable}{@{}P{1.1cm}P{3.3cm}P{8.7cm}P{2.4cm}@{}}
+\toprule
+\bas{Kod} & \bas{Konu} & \bas{Karar (özet)} & \bas{Durum}\\
+\midrule
+\endfirsthead
+\toprule
+\bas{Kod} & \bas{Konu} & \bas{Karar (özet)} & \bas{Durum}\\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+K-01 & Sözleşme & \texttt{contract.py} v0.1 + toy3 örneği & KARAR\\
+K-02 & Doğrudan süre $d_i$ & duraktan Maslak'a matris süresi; araç içi süre = varış − alış, yürüme hariç & KARAR\\
+K-03 & Çizelge & beklemesiz sürüş; durakta bekleme ve emniyet payı 0 dk & VARSAYIM\\
+K-04 & Maliyet & aylık ücret/22 + km × 50,48 TL + $\lambda$·\COtwo; aylık filo ayrı tablo & km bedeli EM\\
+K-05 & $\lambda$ & temel koşu 0; ızgara \{0, 1, 2, 5, 10, 50\} TL/kg & VARSAYIM / EM\\
+K-06 & Süre / mesafe & yerel sentetik matris: kuş uçuşu × 1,35; 22 km/sa; Boğaz +15 dk & VARSAYIM\\
+K-07 & Rezervasyon & kesim D−1 20:00; son durum tek kova; koltuk = kesin + $\lceil\sum\hat p\rceil$ & kural KARAR\\
+K-08 & Tahmin & M0: yanıtsız günlerdeki biniş oranı, şirket oranına $\alpha=5$ ile çekilir & KARAR\\
+K-09 & Paylaşım & Ş1–Ş2 aynı araçta değil; havuz ayrı, karşı-olgusal senaryo & KARAR\\
+K-10 & Kapsam & yalnız sabah & KARAR\\
+K-11 & Doğrulayıcı & \texttt{validate/} \texttt{routing/}'i import etmez & KARAR\\
+K-12 & Çözücüler & tam sayım, CW + yerel arama, MILP (SCIP); Gurobi yok; tabu seçenek & KARAR\\
+K-13 & Sabit hat tabanı & açısal süpürmeyle Ş1 12, Ş2 20 hat & VARSAYIM / EM\\
+K-14 & Garaj boş gidişi & garaj konumu yok, hesaplanmıyor & EM\\
+K-15 & Gün etkisi & hafta günü çarpanı deseni (ort. 1) & VARSAYIM\\
+K-16 & Arayüz & tek paket, aynı \texttt{plan.json}; harita karosu yok & KARAR\\
+K-17 & Sezgisel ayrıntısı & 2-opt, relocate, swap, rota boşaltma, 2-opt*, çıkarma zinciri; çok başlangıç & KARAR\\
+K-18 & Uzak durak – T−90 & tek başına uygun rota yok, gerekçesiyle görünür; K-06 değiştirilmedi & KARAR / EM\\
+K-19 & T−150 varyantı & yalnız ilk alış sınırı gevşer; tasarruf yalnız tüm talep taşınırsa & VARSAYIM\\
+K-20 & Yuvarlama & grup başına yukarı yuvarlama tutuldu (temkinli) & KARAR / EM\\
+K-21 & Varsayılan sezgisel & tabu varsayılan yapılmadı; önceden konan kural sağlanmadı & KARAR\\
+K-22 & Tohum & senaryolar 3 tohumla, en iyi plan seçilir; tek tohum ayrıca gösterilir & KARAR\\
+K-23 & MILP kanıt kapsamı & 12 örneğin 6'sında optimum kanıtlı; kalanında yalnız üst tahmin & KARAR\\
+K-24 & Kesim öncesi değişiklik & onarım + yalnız değişiklikte bildirim; tam çözüm kesimde & KARAR\\
+K-25 & Mobil istemci & telefon görünümlü web istemcisi + yerel API; dış kaynak yok & KARAR\\
+\end{longtable}}
+
+\end{document}
